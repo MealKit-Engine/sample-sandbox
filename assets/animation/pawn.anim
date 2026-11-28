@@ -1,0 +1,23 @@
+# Animation states of 'pawn' (asset/AnimStates.h). The first state is the entry state.
+@format anim 1
+
+state idle
+  clip idle
+  -> move if speed > 0.6
+  -> wave on push
+
+state move
+  blend speed
+    idle 0
+    run 3
+  blendIn 0.2
+  event 0.25 Footstep
+  event 0.75 Footstep
+  -> idle if speed < 0.4
+  -> wave on push
+
+state wave
+  clip wave
+  loop false
+  blendIn 0.1
+  -> idle if end

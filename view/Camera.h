@@ -16,7 +16,7 @@ namespace sandbox {
 
 struct GameCamera {
     mealkit::camera::Brain brain;
-    mealkit::asset::Cutscenes cutscenes; // assets/tables/cutscenes.table
+    mealkit::asset::Cutscenes cutscenes; // assets/cutscenes/*.cutscene
     camrig::OrbitControl orbit; // source module modules/camrig
 
     void load(const mealkit::scene::Scene& flat, const CameraTuning& tuning);

@@ -41,7 +41,7 @@ MEALKIT_STRUCT(CameraTuning) {
     MEALKIT_FIELD(f32, farPlane, 1000.0f, "먼 자르기 면 (m)");
     MEALKIT_FIELD(mealkit::scene::VirtualCameraFields, fallback, defaultFollowCamera(), "기본 카메라 (씬에 가상 카메라가 없을 때)");
     MEALKIT_FIELD(mealkit::scene::VirtualCameraFields, menu, defaultMenuCamera(), "메뉴 뒤 카메라");
-    MEALKIT_FIELD(std::string, introCutscene, "intro", "카운트다운 컷신 (tables/cutscenes.table 행, 비면 없음)");
+    MEALKIT_FIELD(std::string, introCutscene, "intro", "카운트다운 컷신 (assets/cutscenes/<이름>.cutscene, 비면 없음)");
     MEALKIT_FIELD(std::string, resultsCamera, "results", "결과 화면 가상 카메라 (씬 물체 이름)");
 };
 
@@ -62,7 +62,7 @@ MEALKIT_STRUCT(PawnLook) {
     // Skinned model (if empty, box body + face). Feet are at the origin, drawn footOffset below the body center
     MEALKIT_FIELD(std::string, model, "models/characters/rig_figure.glb", "캐릭터 모델 (스킨, 비면 상자)");
     MEALKIT_FIELD(f32, footOffset, 0.9f, "몸 중심에서 발까지 (m)");
-    MEALKIT_FIELD(std::string, animSet, "pawn", "애니메이션 상태 세트 (assets/tables/animation.table)");
+    MEALKIT_FIELD(std::string, animSet, "pawn", "애니메이션 상태 세트 (assets/animation/<set>.anim)");
 };
 
 MEALKIT_STRUCT(ShockwaveLook) {

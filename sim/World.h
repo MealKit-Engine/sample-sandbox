@@ -127,7 +127,7 @@ MEALKIT_STRUCT(Pad) {
 };
 
 // Simulation → view notifications (sound/effects/shake). sim/ only writes them and never reads.
-// It's a field declaration, so the editor [Feedback] panel shows kind names and fields, and the feedback table (assets/feedback.table) chooses feedback by kind name.
+// It's a field declaration, so the editor [Feedback] panel shows kind names and fields, and the feedback table (assets/game.feedback) chooses feedback by kind name.
 MEALKIT_ENUM(EventKind, u8, Push, Bounce, Spawn, Fall, Jump, Impact, Countdown, MatchStart, MatchEnd, RoundEnd);
 inline constexpr u8 kNoPlayer = 0xFF;
 

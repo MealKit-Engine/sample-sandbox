@@ -139,7 +139,7 @@ void drawWorld(const WorldState& previous, const WorldState& current, f32 alpha,
             for (u32 i = 0; i < sim::kRagdollParts; ++i)
                 out.add(box, {lerp(ra.partPositions[i], rb.partPositions[i], alpha) + offset, color.value,
                               nlerp(ra.partRotations[i], rb.partRotations[i], alpha), sim::ragdollPartSize(i, rb.height), flags});
-        } else if (figure) { // skinned character: the state table picks clips from movement parameters (assets/tables/animation.table)
+        } else if (figure) { // skinned character: the state table picks clips from movement parameters (assets/animation/<set>.anim)
             WorldView::Anim& anim = view.anims[id.slot];
             if (!before) anim.instance = {};
             anim.params.set("speed", std::sqrt(b.velocity.x * b.velocity.x + b.velocity.z * b.velocity.z));

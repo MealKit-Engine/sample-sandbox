@@ -23,7 +23,7 @@ struct WorldView {
         mealkit::f64 time;
     };
     std::vector<Flash> flashes; // push lights (view time; applyLights turns them into point lights)
-    // Skinned character animation (per Pawn slot): state table playback (assets/tables/animation.table) and the parameters it reads
+    // Skinned character animation (per Pawn slot): state table playback (assets/animation/<set>.anim) and the parameters it reads
     struct Anim {
         mealkit::asset::AnimInstance instance;
         mealkit::asset::AnimParams params;

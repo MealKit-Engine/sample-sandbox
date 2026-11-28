@@ -34,7 +34,7 @@ class GameSession final : public mealkit::game::SimulationGame<World> {
 public:
     using ProjectSettingsType = ProjectSettings; // game items in the editor [Project Settings] window
     using ViewTuningType = ViewTuning;           // view tuning (assets/view.tuning, "View" tab of the [Tuning] panel)
-    using EventType = GameEvent;                 // tick events ([Feedback] panel, assets/feedback.table)
+    using EventType = GameEvent;                 // tick events ([Feedback] panel, assets/game.feedback)
 
     GameSession() = default;
     GameSession(const GameSession&) = delete;

@@ -65,14 +65,14 @@ void GameSession::start(game::GameContext& ctx, const scene::Scene& scene, const
     sim().start(options, game::tickDt(), [&](World& world, u32 physicsThreads) {
         Headless::startWorld(world, match, tuning, m_scene, ctx.models, physicsThreads); // same match start as headless
     });
-    m_camera.load(m_scene, ctx.viewTuning<ViewTuning>().camera); // the scene's virtual cameras, assets/tables/cutscenes.table
+    m_camera.load(m_scene, ctx.viewTuning<ViewTuning>().camera); // the scene's virtual cameras, assets/cutscenes/*.cutscene
     m_lastPhase = MatchPhase::Waiting;
     m_input.clearLatches();
     m_prediction.reset();
     m_effects = {};
     m_view.anims.clear();
     m_view.animTime = -1.0;
-    m_view.animStates.load(); // assets/tables/animation.table (character animation states)
+    m_view.animStates.load(); // assets/animation/<set>.anim (character animation states)
     m_hudVm = {};
     // Music (assets/sounds.events "music arena"): bass alone until the round starts, the tension parameter brings in drums and arpeggio
 #if MEALKIT_HAS_AUDIO
@@ -142,7 +142,7 @@ void GameSession::update(game::GameContext& ctx, f64 dt) {
         m_camera.release(ctx.window);
     const bool hitStop = ctx.feedback.hitStop(); // freezes only the view: view clock/effects/camera focus (the simulation continues)
     if (!hitStop) m_viewTime += dt;
-    m_view.animStates.poll(dt); // edits to animation.table apply while playing
+    m_view.animStates.poll(dt); // edits to the .anim files apply while playing
     m_camera.cutscenes.poll(dt);
     m_effects.prune(m_viewTime, look.shockwave);
 
