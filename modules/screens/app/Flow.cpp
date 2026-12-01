@@ -1,3 +1,4 @@
+// Vendored copy of module-screens 0.1.1; change it in that repo (tools\module.ps1 update), not here.
 #include "screens/app/Flow.h"
 
 #include "mealkit/core/Version.h"

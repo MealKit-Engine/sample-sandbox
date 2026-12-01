@@ -1,3 +1,4 @@
+// Vendored copy of module-cooldown 0.1.1; change it in that repo (tools\module.ps1 update), not here.
 #pragma once
 
 #include "cooldown/sim/Cooldown.h"
