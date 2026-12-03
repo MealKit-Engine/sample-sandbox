@@ -6,6 +6,21 @@ Tick-based cooldowns for skills and actions: "push can be used again 0.5 s after
 - State: `cooldown::Cooldown` (two `u32` fields)
 - Simulation: `sim/Cooldown.h`, screen: `view/CooldownView.h`, UI: `modules/cooldown/ui/cooldown_bar.ui`
 
+## Designer surface
+
+System `cooldown`. Registered for module composition (engine docs/MODULES.md "Registered systems"); the engine does not run composition yet, so today a programmer still connects the module as below.
+
+| | |
+|---|---|
+| Attaches to | any object |
+| Numbers | `length` (`cooldown::Tuning`) |
+| Rows | none |
+| Scene objects | none |
+| Events | `used`, `ready` |
+| Actions | `use`, `reset` |
+| UI bindings | fill ratio for `cooldown_bar.ui` |
+| Rule conditions and effects | none yet |
+
 ## Adding
 
 ```
@@ -76,4 +91,5 @@ Both fields are declared with `MEALKIT_FIELD`. When the cooldown is a field of y
 
 ## Version history
 
+- 0.2.0: registered system `cooldown` and `cooldown::Tuning` (needs an engine with `mealkit/core/SystemRegistry.h`)
 - 0.1.0: first version (`Cooldown`, `tryUse`, `start`, `ready`, `remaining`, `reset`, `readiness`, `secondsLeft`, `cooldown_bar.ui`)

@@ -1,0 +1,10 @@
+# Which source module systems each kind has and the order they step (engine docs/MODULES.md "Composition").
+@format compose 1
+
+kind Pawn
+  # push cooldown
+  use cooldown
+    length 0.5
+
+order
+  cooldown

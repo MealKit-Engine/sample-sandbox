@@ -174,7 +174,8 @@ void knockRagdolls(World& world, const Vec3& center, u32 attacker) {
     }
 }
 
-void movePawn(World& world, Pawn& p, const Intent& intent, u8 player, u32 selfId) {
+void movePawn(World& world, Id<Pawn> pawnId, Pawn& p, const Intent& intent, u8 player) {
+    const u32 selfId = pawnId.slot + 1; // AI and noise ids (0 = nobody)
     const Tuning& t = world.tuning;
     const BodyKind* body = bodyOf(world, player);
     // body kind (loadout) times the speed stat (daze lowers it)
@@ -183,7 +184,8 @@ void movePawn(World& world, Pawn& p, const Intent& intent, u8 player, u32 selfId
         world.events.push(makeEvent(EventKind::Jump, player, p.position, 0.0f));
 
     const bool dazed = tags::has(p.effects.granted, world.dazedTag); // "can act" check by tag
-    if (intent.push && !dazed && cooldown::tryUse(p.push, world.state.tick, t.pushCooldown.value)) {
+    if (intent.push && !dazed && 
+        world.systems.act(world.state.parts, "Pawn", pawnId, "cooldown", "use", 0.0f, world.state.tick)) {
         pushProps(world, p.position);
         ai::emit(world.state.noises, p.position, t.pushNoise, selfId, world.state.tick); // AI hears it
         knockRagdolls(world, p.position, player == kNoPlayer ? 0u : player + 1u);
@@ -200,6 +202,12 @@ Vec3 spawnPosition(const World& world, u32 index) {
     const u32 n = static_cast<u32>(world.spawns.size());
     const f32 offset = static_cast<f32>(index / n) * t.spawnSpacing;
     return world.spawns[index % n] + Vec3{offset, 0.0f, 0.0f};
+}
+
+const cooldown::Cooldown* playerPushCooldown(const WorldState& state, u32 slot) {
+    if (slot >= state.playerCount) return nullptr;
+    const Controller* c = state.controllers.get(state.slots[slot].controller);
+    return c && state.pawns.get(c->pawn) ? state.parts.find<cooldown::Cooldown>("Pawn", c->pawn.slot, "cooldown") : nullptr;
 }
 
 const Pawn* playerPawn(const WorldState& state, u32 slot) {
@@ -298,9 +306,9 @@ void controlPawns(World& world) {
         Pawn* p = s.pawns.get(c.pawn);
         if (!p) continue;
         if (c.kind == ControllerKind::Player)
-            movePawn(world, *p, playing ? intentFromInput(world.inputs[c.slot]) : Intent{}, static_cast<u8>(c.slot), c.pawn.slot + 1);
-        else if (c.kind == ControllerKind::AI) movePawn(world, *p,
-                     playing ? thinkAI(world, c, *p, c.pawn.slot + 1, candidates, candidateCount, pathBudget) : Intent{}, kNoPlayer, c.pawn.slot + 1);
+            movePawn(world, c.pawn, *p, playing ? intentFromInput(world.inputs[c.slot]) : Intent{}, static_cast<u8>(c.slot));
+        else if (c.kind == ControllerKind::AI) movePawn(world, c.pawn, *p,
+                     playing ? thinkAI(world, c, *p, c.pawn.slot + 1, candidates, candidateCount, pathBudget) : Intent{}, kNoPlayer);
     }
 }
 

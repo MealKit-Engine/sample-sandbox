@@ -1,6 +1,7 @@
 #pragma once
 
 #include "mealkit/asset/ModelCache.h"
+#include "mealkit/core/Composition.h"
 #include "mealkit/core/Math.h"
 #include "mealkit/core/Random.h"
 #include "mealkit/session/Session.h"
@@ -77,7 +78,6 @@ MEALKIT_STRUCT(Pawn) {
     MEALKIT_FIELD(Id<Controller>, owner, {}, "조종하는 컨트롤러");
     MEALKIT_FIELD(Vec3, position, {}, "위치");
     MEALKIT_FIELD(Vec3, velocity, {}, "속도");
-    MEALKIT_FIELD(cooldown::Cooldown, push, {}, "밀치기 쿨타임");
     MEALKIT_FIELD(health::Health, health, {}, "체력");
     MEALKIT_FIELD(stats::Stats, stats, {}, "능력치 (0 = 이동 속도 배율, 1000 = 1.0)");
     MEALKIT_FIELD(effects::EffectList, effects, {}, "걸린 효과 (어지러움)");
@@ -164,6 +164,7 @@ MEALKIT_STRUCT(WorldState) {
     MEALKIT_FIELD(ai::NoiseList, noises, {}, "최근 소리 (AI가 들음)");
     MEALKIT_FIELD(mealkit::sim::Pool<Prop>, props, {}, "상자");
     MEALKIT_FIELD(mealkit::sim::Pool<Pad>, pads, {}, "점프대");
+    MEALKIT_FIELD(mealkit::systems::ComponentStore, parts, {}, "모듈 컴포넌트 (assets/game.compose)");
 };
 
 // The whole simulation. sim/ system functions (Systems.h) take only this (World&).
@@ -178,10 +179,11 @@ struct World {
     // Pool capacities are set at match start: boxes = box count, controllers = players + AI, Pawns = controllers × 2.
     // propKinds: box kind table (app/ reads it from tables/props.table and passes it)
     // playerBodies: bodies.table row index per player (loadout, 0 if none)
+    // composition: assets/game.compose (the app reads it)
     void reset(u64 seed, u32 playerCount, u32 propOverride, const Tuning& tuning,
                const mealkit::sim::Table<PropKind>& propKinds, const mealkit::sim::Table<BodyKind>& bodyKinds,
                const std::vector<u32>& playerBodies, const mealkit::scene::Scene& scene, mealkit::asset::ModelCache& models,
-               u32 tickRate, u32 physicsThreads = 0);
+               u32 tickRate, const mealkit::systems::Composition& composition, u32 physicsThreads = 0);
     // Changes tuning mid-match (editor solo play only: in multiplayer, differing per peer would desync)
     void setTuning(const Tuning& value);
     void step(const mealkit::session::TickInputs& inputs);
@@ -216,6 +218,9 @@ struct World {
     mealkit::sim::NavGrid nav;          // AI pathfinding grid baked from the scene's static bodies at reset (same on every peer, not state)
     mealkit::sim::NavSearch navSearch;  // A* scratch memory (not state)
 
+    // Runs the module systems of state.parts as assets/game.compose says (set up at reset, the same on every peer, not state)
+    mealkit::systems::Runner systems;
+
     // State
     WorldState state;
     GameInput inputs[mealkit::session::kMaxPlayers] = {}; // this tick's inputs (filled at the start of step)
@@ -228,6 +233,8 @@ struct World {
 // Lookups also used by the view side (read only)
 // The Pawn a player slot currently controls (nullptr while waiting to respawn)
 const Pawn* playerPawn(const WorldState& state, u32 slot);
+// The push cooldown of the Pawn a player slot controls (nullptr while waiting to respawn)
+const cooldown::Cooldown* playerPushCooldown(const WorldState& state, u32 slot);
 // The player slot controlling a Pawn (kNoPlayer for AI or empty controllers)
 u8 pawnPlayer(const WorldState& state, const Pawn& pawn);
 

@@ -5,7 +5,6 @@ move.groundAccel 12
 move.airAccel 3
 move.jumpSpeed 8
 gravity 0 -20 0
-pushCooldown 0.5
 pushRadius 7
 pushSpeed 18
 pushLift 7

@@ -27,7 +27,6 @@ MEALKIT_STRUCT(Tuning) {
     MEALKIT_FIELD(mealkit::sim::MoveTuning, move, {}, "이동|group=이동과 중력");
     MEALKIT_FIELD(mealkit::Vec3, gravity, (mealkit::Vec3{0.0f, -20.0f, 0.0f}), "중력 (m/s²)");
     // Pushing
-    MEALKIT_FIELD(mealkit::Ticks, pushCooldown, mealkit::Ticks::seconds(0.5f), "밀치기 재사용 대기 (초)|group=밀치기");
     MEALKIT_FIELD(mealkit::f32, pushRadius, 7.0f, "밀치기 범위|range=0..30|unit=m");
     MEALKIT_FIELD(mealkit::f32, pushSpeed, 18.0f, "밀치기 수평 속도|range=0..60|unit=m/s");
     MEALKIT_FIELD(mealkit::f32, pushLift, 7.0f, "밀치기 위로 속도|range=0..30|unit=m/s");

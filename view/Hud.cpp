@@ -32,7 +32,8 @@ void fillHud(const WorldState& state, const Tuning& tuning, u8 localPlayer, cons
     }
     const Pawn* pawn = playerPawn(state, localPlayer);
     vm.alive = pawn != nullptr;
-    vm.pushReady = pawn ? cooldown::readiness(pawn->push, state.tick) : 1.0f;
+    const cooldown::Cooldown* push = playerPushCooldown(state, localPlayer);
+    vm.pushReady = push ? cooldown::readiness(*push, state.tick) : 1.0f;
 }
 
 } // namespace sandbox

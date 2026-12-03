@@ -3,6 +3,8 @@
 #include "sim/Loadout.h"
 #include "sim/Commands.h"
 
+#include "mealkit/core/Composition.h"
+#include "mealkit/core/Log.h"
 #include "mealkit/data/Tables.h"
 #include "mealkit/game/Loadout.h"
 #include "mealkit/sim/Commands.h"
@@ -35,8 +37,12 @@ void Headless::startWorld(World& world, const game::MatchInfo& match, const Tuni
         Loadout l;
         if (game::readLoadout(match, p, l)) bodies[p] = l.body;
     }
+    systems::Composition composition; // assets/game.compose: which module systems the Pawns have
+    std::vector<std::string> problems;
+    if (!systems::loadComposition(composition, problems))
+        for (const std::string& problem : problems) MEALKIT_ERROR("%s", problem.c_str());
     world.reset(match.seed, match.playerCount, match.matchData, tuning, propKinds, bodyKinds, bodies, flatScene, models,
-                reflect::tickRate(), physicsThreads); // tick rate: mealkit.project (goes into the content hash)
+                reflect::tickRate(), composition, physicsThreads); // tick rate: mealkit.project (goes into the content hash)
 }
 
 // Outside the simulation, so trig is fine (only the resulting bytes go in as input)

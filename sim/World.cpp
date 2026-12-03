@@ -160,7 +160,7 @@ void overridePropCount(std::vector<World::PropSpawn>& spawns, u32 total) {
 void World::reset(u64 seed, u32 playerCount, u32 propOverride, const Tuning& tuningValue,
                   const mealkit::sim::Table<PropKind>& propKindTable, const mealkit::sim::Table<BodyKind>& bodyKindTable,
                   const std::vector<u32>& playerBodies, const scene::Scene& scene, mealkit::asset::ModelCache& models,
-                  u32 tickRateValue, u32 physicsThreads) {
+                  u32 tickRateValue, const mealkit::systems::Composition& composition, u32 physicsThreads) {
     physics.init(16384, physicsThreads);
     tickRate = tickRateValue ? tickRateValue : 30u;
     tickDt = 1.0f / static_cast<f32>(tickRate);
@@ -176,6 +176,9 @@ void World::reset(u64 seed, u32 playerCount, u32 propOverride, const Tuning& tun
     propSpawns.clear();
     state = WorldState{};
     events.clear();
+    std::vector<std::string> problems;
+    if (!systems.setup(composition, {"Pawn"}, state.parts, problems))
+        for (const std::string& problem : problems) MEALKIT_ERROR("%s", problem.c_str());
 
     // Fixed body creation order: scene → Pawns → boxes. The scene must be read first to know the box count (= Pool capacity, physics body count).
     loadScene(*this, scene, models);
@@ -197,6 +200,7 @@ void World::reset(u64 seed, u32 playerCount, u32 propOverride, const Tuning& tun
     state.controllers.endTick();
     respawnPawns(*this); // controllers with a 0 respawn wait = all of them: first Pawns
     state.pawns.endTick();
+    systems.sync(state.parts, "Pawn", state.pawns, state.tick);
     spawnProps(*this, seed);
     state.props.endTick(); // boxes created at start also appear in iteration from tick 0
     sensePawns(*this);
@@ -216,6 +220,7 @@ void World::step(const mealkit::session::TickInputs& tickInputs) {
     MEALKIT_ZONE("World::step");
     for (u32 i = 0; i < state.playerCount; ++i) std::memcpy(&inputs[i], tickInputs.players[i].bytes, sizeof(GameInput));
     events.clear();
+    systems.clearEvents();
 
     applyCommands(*this, tickInputs); // confirmed commands (debug cheats etc.): player index → send order
     updateMatch(*this);               // waiting → countdown → playing → round end → results
@@ -230,10 +235,12 @@ void World::step(const mealkit::session::TickInputs& tickInputs) {
     recoverFallenProps(*this);
     sensePawns(*this);
     senseProps(*this);
+    systems.step(state.parts, state.tick); // module systems, in the order of assets/game.compose
     // End of tick: delete bodies of objects deleted this tick in slot order, and put objects created this tick into iteration from the next tick
     state.controllers.endTick();
     state.pawns.endTick([this](Pawn& pawn) { mealkit::sim::destroyMover(physics, pawn.mover); });
     state.props.endTick([this](Prop& prop) { physics.destroy(prop.body); });
+    systems.sync(state.parts, "Pawn", state.pawns, state.tick);
     ++state.tick;
 }
 

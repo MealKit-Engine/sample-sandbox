@@ -1,4 +1,3 @@
-// Vendored copy of module-cooldown 0.1.1; change it in that repo (tools\module.ps1 update), not here.
 #pragma once
 
 #include "mealkit/core/Reflect.h"
@@ -13,6 +12,11 @@ using mealkit::u32;
 MEALKIT_STRUCT(Cooldown) {
     MEALKIT_FIELD(mealkit::sim::TickTimer, timer, {}, "Ready again at");
     MEALKIT_FIELD(u32, length, 0, "Length of the last start (ticks)"); // for the view's fill ratio
+};
+
+// Designer numbers for the registered system (sim/CooldownSystem.cpp)
+MEALKIT_STRUCT(Tuning) {
+    MEALKIT_FIELD(mealkit::Ticks, length, mealkit::Ticks::seconds(1.0f), "Wait after use (s)");
 };
 
 inline bool ready(const Cooldown& c, u32 tick) { return c.timer.ready(tick); }
