@@ -1,11 +1,11 @@
 # MealKit module files (sha256  path). tools\module.ps1 update replaces a file only while its hash matches.
-source registry ai 0.2.0 9e0702e5541a18b2b0bcd08a80f73f78ce4fdb63 https://github.com/KingProtea99/module-ai v0.2.0
+source registry ai 0.2.1 f25228906e744d0da45f001e8a9d8ec151f4e4ba https://github.com/KingProtea99/module-ai v0.2.1
 bcb397e71ba4cc9fa025539e8a93c55eaa2ada887ce9ed39ba582f6b5a4185a7  docs/index.md
 f6f4c6eac2951520252a60a045ac4a2b0f6b6c65b345021dd2870212027187eb  LICENSE
-0716ff23b47ccd848b61dd1726fef4dfe82fd258bfb12714904899ee4c56039a  module.txt
+4497d3802b0c041f8dc0c9ef60a725c943de744191f5739eccda53878f746b0e  module.txt
 34127f26a0e9a92a2e476c7564a05cb83364c6e93ea17eb8d1c7fc7d38fc70ae  README.md
 8a5e53a6b3ba35db80704e79adcb0d587adddc5039eec45a805acb26603b3b0a  sim/Debug.h
 e91a95892681677c6cb476a86e4a475030290dc8855d1aaa21eea5ed838eae1d  sim/Patrol.h
 da1e03423d1df3bf011106a51a6a7b6f318f4a47b5738c3ffe49ee6f84f96e7e  sim/Perception.h
-ea54f1c1fc6f1a70e40005ced60f9841e990f22e245fe1a4899af26a1a1057c3  sim/Route.h
+f24b138d0d366d18e018c3cefb409ad42cda25cfd4c26efaf147aaaf50351938  sim/Route.h
 24d0eeee4f9b07ca97d79e3b3a0fe5b856d9fc30748cac62bce3205bc9f62a86  sim/Utility.h
