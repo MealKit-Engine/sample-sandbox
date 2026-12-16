@@ -63,7 +63,7 @@ void drawScene(const scene::Scene& scene, asset::ModelCache& models, const Vec3&
                 render::addTerrain(out, models, *terrain, e.position, e.scale, e.color, e.flags, eye);
             continue;
         }
-        const asset::Model* model = e.model.empty() ? nullptr : models.get(e.model);
+        const asset::Model* model = e.model.empty() ? nullptr : models.view(e.model);
         const render::MeshId mesh = model ? models.pickLod(*model, eye, position, e.scale) : box;
         if (model) render::addModel(out, *model, mesh, {position, e.color, rotation, e.scale, e.flags}, scene::animField(e), viewTime);
         else out.add(mesh, {position, e.color, rotation, e.scale, e.flags});
@@ -97,7 +97,7 @@ void drawWorld(const WorldState& previous, const WorldState& current, f32 alpha,
                const ViewTuning& look, asset::ModelCache& models, WorldView& view, render::DrawList& out, const Vec3& localOffset) {
     const PawnLook& pl = look.pawn;
     const render::MeshId box = models.boxMesh();
-    const asset::Model* figure = pl.model.empty() ? nullptr : models.get(pl.model);
+    const asset::Model* figure = pl.model.empty() ? nullptr : models.view(pl.model);
     if (figure && !figure->skinned()) figure = nullptr;
     view.anims.resize(current.pawns.capacity());
     // Animation advances by view time (stops during hitstop like the rest of the view)
