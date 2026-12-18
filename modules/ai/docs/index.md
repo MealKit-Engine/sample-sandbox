@@ -2,7 +2,7 @@
 
 Decision making for AI characters: utility scoring, an `enum` state machine, sight and hearing, and walking along the engine's nav grid. No graph editor and no allocation; every number is a plain value in state, so hashes, snapshots and replays include it. Scores are fixed-point integers (1000 = 1.0), like `stats` and `health`.
 
-- Version 0.2.0, engine 0.9, no required modules
+- Version 0.2.1, engine 0.9, no required modules
 - State: `ai::Brain`, `ai::Awareness`, `ai::Route` and `ai::Patrol` (one each per AI Controller), `ai::NoiseList` (one per match), tuning `ai::Tuning`
 - Simulation: `sim/Utility.h` (curves, scores, brain), `sim/Perception.h` (sight, hearing, memory), `sim/Route.h` (path following), `sim/Patrol.h` (walking a scene `path` object)
 - Debug drawing: `sim/Debug.h`

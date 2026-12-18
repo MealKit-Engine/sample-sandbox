@@ -2,13 +2,13 @@
 
 Tick-based cooldowns for skills and actions: "push can be used again 0.5 s after the last push". Includes a fill bar `.ui` component for the HUD.
 
-- Version 0.1.0, engine 0.5, no required modules
+- Version 0.2.0, engine 0.9, no required modules
 - State: `cooldown::Cooldown` (two `u32` fields)
 - Simulation: `sim/Cooldown.h`, screen: `view/CooldownView.h`, UI: `modules/cooldown/ui/cooldown_bar.ui`
 
 ## Designer surface
 
-System `cooldown`. Registered for module composition (engine docs/MODULES.md "Registered systems"); the engine does not run composition yet, so today a programmer still connects the module as below.
+System `cooldown`. Registered for module composition (engine docs/MODULES.md "Registered systems"); a game that uses `assets/game.compose` (engine docs/MODULES.md "Composition") runs it through `systems::Runner`; without composition a programmer connects the module as below.
 
 | | |
 |---|---|
