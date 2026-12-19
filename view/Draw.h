@@ -16,6 +16,13 @@ namespace sandbox {
 
 // State that exists only in the view (kept between frames)
 struct WorldView {
+    // The pose each prop and Pawn slot was drawn with last frame (generation 0 = none), for the velocity pass of TAA and motion blur (render::setPreviousTransform)
+    struct DrawnPose {
+        Vec3 position;
+        Quat rotation;
+        u32 generation = 0;
+    };
+    std::vector<DrawnPose> propPoses, pawnPoses;
     std::vector<f32> facing;      // facing direction per Pawn slot (radians)
     std::vector<mealkit::f64> hitTime; // view time each Pawn slot was last pushed (flash, negative if none)
     struct Flash {

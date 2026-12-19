@@ -93,6 +93,19 @@ void drawFigure(const asset::Model& figure, const asset::AnimStates& states, con
     out.addSkinned(figure.lods[0], instance, palette.data(), static_cast<u32>(palette.size()));
 }
 
+// The instance with last frame's pose of the same prop or Pawn (when it moved), then remembers this frame's pose
+static void trackMotion(render::InstanceData& instance, std::vector<WorldView::DrawnPose>& poses, u32 slot, u32 generation) {
+    if (slot >= poses.size()) poses.resize(slot + 1);
+    WorldView::DrawnPose& last = poses[slot];
+    const Vec3 p = instance.position;
+    const Quat q = instance.rotation;
+    const bool moved = last.position.x != p.x || last.position.y != p.y || last.position.z != p.z || last.rotation.x != q.x || last.rotation.y != q.y ||
+                       last.rotation.z != q.z || last.rotation.w != q.w;
+    if (last.generation == generation && moved)
+        render::setPreviousTransform(instance, last.position, last.rotation);
+    last = {instance.position, instance.rotation, generation};
+}
+
 void drawWorld(const WorldState& previous, const WorldState& current, f32 alpha, u8 localPlayer, f64 now, f64 viewTime,
                const ViewTuning& look, asset::ModelCache& models, WorldView& view, render::DrawList& out, const Vec3& localOffset) {
     const PawnLook& pl = look.pawn;
@@ -110,8 +123,10 @@ void drawWorld(const WorldState& previous, const WorldState& current, f32 alpha,
     for (auto [id, b] : current.props) {
         const Prop* before = previous.props.get(id); // boxes created this tick have no previous state
         const Prop& a = before ? *before : b;
-        out.add(box, {lerp(a.position, b.position, alpha), look.propColors[b.colorIndex % kPropColorCount].value,
-                      nlerp(a.rotation, b.rotation, alpha), b.halfExtents * 2.0f, 0});
+        render::InstanceData instance{lerp(a.position, b.position, alpha), look.propColors[b.colorIndex % kPropColorCount].value,
+                                      nlerp(a.rotation, b.rotation, alpha), b.halfExtents * 2.0f, 0};
+        trackMotion(instance, view.propPoses, id.slot, id.generation);
+        out.add(box, instance);
     }
     view.facing.resize(current.pawns.capacity(), 0.0f);
     for (auto [id, b] : current.pawns) {
@@ -149,8 +164,15 @@ void drawWorld(const WorldState& previous, const WorldState& current, f32 alpha,
             for (size_t i = firstEvent; i < events.size(); ++i) view.animEvents.push_back({std::move(events[i]), pos});
             drawFigure(*figure, view.animStates, anim.instance, {pos - Vec3{0, pl.footOffset, 0}, color.value, facing, {1, 1, 1}, flags}, out);
         } else {
-            out.add(box, {pos, color.value, facing, pl.bodySize, flags});
-            out.add(box, {pos + rotate(facing, pl.visorOffset), pl.visorColor.value, facing, pl.visorSize, flags});
+            render::InstanceData body{pos, color.value, facing, pl.bodySize, flags};
+            trackMotion(body, view.pawnPoses, id.slot, id.generation);
+            render::InstanceData visor{pos + rotate(facing, pl.visorOffset), pl.visorColor.value, facing, pl.visorSize, flags};
+            if (body.flags & render::kInstancePrev) { // the visor moved with the body
+                const Vec3 before = body.prevPosition - body.position;
+                render::setPreviousTransform(visor, visor.position + before, facing);
+            }
+            out.add(box, body);
+            out.add(box, visor);
         }
         if (player == localPlayer) { // my character indicator
             const Quat spin = quatFromAxisAngle({0, 1, 0}, static_cast<f32>(now) * pl.markerSpin);
