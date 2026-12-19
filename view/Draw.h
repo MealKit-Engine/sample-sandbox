@@ -23,6 +23,7 @@ struct WorldView {
         u32 generation = 0;
     };
     std::vector<DrawnPose> propPoses, pawnPoses;
+    std::vector<std::vector<mealkit::asset::BoneMatrix>> figurePalettes; // the skinned character's palette of last frame per Pawn slot (empty = none)
     std::vector<f32> facing;      // facing direction per Pawn slot (radians)
     std::vector<mealkit::f64> hitTime; // view time each Pawn slot was last pushed (flash, negative if none)
     struct Flash {

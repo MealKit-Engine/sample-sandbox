@@ -84,13 +84,16 @@ void onWorldEvent(const GameEvent& e, const WorldState& state, f64 viewTime, Wor
 }
 
 // One skinned character: the state table's current pose (with its crossfade) into a palette
+// and last frame's palette (kept in lastPalette) for the velocity pass of TAA and motion blur
 void drawFigure(const asset::Model& figure, const asset::AnimStates& states, const asset::AnimInstance& anim,
-                const render::InstanceData& instance, render::DrawList& out) {
+                const render::InstanceData& instance, render::DrawList& out, std::vector<asset::BoneMatrix>& lastPalette) {
     thread_local std::vector<asset::JointPose> pose;
     thread_local std::vector<asset::BoneMatrix> palette;
     asset::animPose(states, figure.skeleton, figure.clips, anim, pose);
     asset::skinPalette(figure.skeleton, pose, palette);
-    out.addSkinned(figure.lods[0], instance, palette.data(), static_cast<u32>(palette.size()));
+    const bool hasLast = lastPalette.size() == palette.size();
+    out.addSkinned(figure.lods[0], instance, palette.data(), static_cast<u32>(palette.size()), hasLast ? lastPalette.data() : nullptr);
+    lastPalette = palette;
 }
 
 // The instance with last frame's pose of the same prop or Pawn (when it moved), then remembers this frame's pose
@@ -162,7 +165,11 @@ void drawWorld(const WorldState& previous, const WorldState& current, f32 alpha,
             const size_t firstEvent = events.size();
             asset::updateAnim(view.animStates, set, figure->clips, anim.instance, anim.params, dt, &events);
             for (size_t i = firstEvent; i < events.size(); ++i) view.animEvents.push_back({std::move(events[i]), pos});
-            drawFigure(*figure, view.animStates, anim.instance, {pos - Vec3{0, pl.footOffset, 0}, color.value, facing, {1, 1, 1}, flags}, out);
+            if (view.figurePalettes.size() <= id.slot) view.figurePalettes.resize(id.slot + 1);
+            if (!before) view.figurePalettes[id.slot].clear(); // a new Pawn has no last palette
+            render::InstanceData body{pos - Vec3{0, pl.footOffset, 0}, color.value, facing, {1, 1, 1}, flags};
+            trackMotion(body, view.pawnPoses, id.slot, id.generation);
+            drawFigure(*figure, view.animStates, anim.instance, body, out, view.figurePalettes[id.slot]);
         } else {
             render::InstanceData body{pos, color.value, facing, pl.bodySize, flags};
             trackMotion(body, view.pawnPoses, id.slot, id.generation);
