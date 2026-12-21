@@ -56,6 +56,7 @@ void loadScene(World& world, const scene::Scene& scene, mealkit::asset::ModelCac
     u32 padCount = 0;
     for (const scene::Entity& e : scene.entities) padCount += e.is<JumpPad>() ? 1u : 0u;
     world.state.pads.init(padCount);
+    world.waters = mealkit::sim::readWaterVolumes(scene);
     bool arena = false;
 
     // `joint` objects name their solids: a solid a joint marks dynamic is created as a moving body (docs/DECISIONS.md 2026-11-25 "E7 joints")
@@ -228,6 +229,7 @@ void World::step(const mealkit::session::TickInputs& tickInputs) {
     updateEffects(*this);
     controlPawns(*this);
     usePads(*this);
+    floatProps(*this); // water forces go in before the physics step
     physics.step(tickDt, 2); // splits a tick into 2 physics substeps for stability
     for (const mealkit::physics::ContactEvent& c : physics.contacts()) // strongest first (order independent of thread count)
         events.push(makeEvent(EventKind::Impact, kNoPlayer, c.point, c.speed));

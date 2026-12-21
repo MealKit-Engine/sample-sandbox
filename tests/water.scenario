@@ -1,0 +1,9 @@
+# Boxes dropped into the pool of assets/scenes/water.scene: resting positions after 20 s. The surface is y = -0.3 and the bed y = -2.5,
+# so floating boxes rest near -0.3 (update with --update-expected when rules change)
+seed 7
+scene scenes/water.scene
+ticks 600
+tick 599 props[0].position == 6.512306 -0.442148 -0.87550074
+tick 599 props[5].position == 7.536475 -0.37584713 -2.1879387
+tick 599 props[12].position == -2.2563884 -0.46762866 -3.9122653
+tick 599 props[23].position == 1.0362061 -0.40048468 -2.8553467

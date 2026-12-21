@@ -63,6 +63,11 @@ void recoverFallenProps(World& world) {
     }
 }
 
+void floatProps(World& world) {
+    if (world.waters.empty()) return;
+    for (auto [id, prop] : world.state.props) mealkit::sim::applyWater(world.physics, world.waters, prop.body, world.tickDt);
+}
+
 void senseProps(World& world) {
     for (auto [id, prop] : world.state.props) {
         prop.position = world.physics.position(prop.body);

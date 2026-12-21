@@ -40,6 +40,7 @@ void applyCommands(World& world, const mealkit::session::TickInputs& inputs); //
 void spawnProps(World& world, u64 seed); // count boxes per box spawn area (scene order, same random sequence)
 void pushProps(World& world, const Vec3& center);
 void recoverFallenProps(World& world);
+void floatProps(World& world); // buoyancy and drag on boxes in the scene's water, in Pool slot order
 void senseProps(World& world); // physics results → position, rotation
 
 } // namespace sandbox

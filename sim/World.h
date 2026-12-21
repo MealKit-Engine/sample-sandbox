@@ -13,6 +13,7 @@
 #include "mealkit/sim/Pool.h"
 #include "mealkit/sim/TickEvents.h"
 #include "mealkit/sim/TickTimer.h"
+#include "mealkit/sim/Water.h"
 #include "ai/sim/Perception.h" // source module modules/ai (G3): brain, awareness, route, noises
 #include "ai/sim/Patrol.h"
 #include "ai/sim/Route.h"
@@ -215,6 +216,7 @@ struct World {
     };
     std::vector<LinkedSolid> linkedSolids;
     std::vector<mealkit::scene::ScenePath> paths; // scene `path` objects an AI patrols while wandering (same on every peer, not state)
+    std::vector<mealkit::sim::WaterVolume> waters; // scene `water` objects (same on every peer, not state)
     mealkit::sim::NavGrid nav;          // AI pathfinding grid baked from the scene's static bodies at reset (same on every peer, not state)
     mealkit::sim::NavSearch navSearch;  // A* scratch memory (not state)
 
