@@ -33,7 +33,7 @@ entity
 id 2
 name Water pool
 kind decoration
-position -4.5 0.02 0
+position -4.5 0 0
 rotation 0 0 0 1
 scale 1 1 1
 model models/props/water_pool.glb
@@ -45,7 +45,7 @@ entity
 id 3
 name Lava pool
 kind decoration
-position 4.5 0.02 0
+position 4.5 0 0
 rotation 0 0 0 1
 scale 1 1 1
 model models/props/lava_pool.glb
