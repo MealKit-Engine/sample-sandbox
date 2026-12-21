@@ -1,0 +1,9 @@
+# Boxes in the circling current of assets/scenes/current.scene (four water volumes with a flow each): where the drag has carried them after
+# 20 s (update with --update-expected when rules change)
+seed 7
+scene scenes/current.scene
+ticks 600
+tick 599 props[0].position == -1.5096998 -0.44896224 -3.601225
+tick 599 props[5].position == -2.316968 -0.36544192 -2.3057494
+tick 599 props[12].position == -2.96942 -0.47415647 1.3879015
+tick 599 props[23].position == -0.4304861 -0.3576873 -0.47392076

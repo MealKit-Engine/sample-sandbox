@@ -70,6 +70,11 @@ private:
     mealkit::f64 m_cameraTime = 0.0, m_menuTime = 0.0; // last buildFrame times (camera dt)
     Effects m_effects;              // tick events → view effects
     WaterView m_water;              // splashes, ripples and the view from under water
+#if MEALKIT_HAS_AUDIO
+    void underwaterSound(mealkit::game::GameContext& ctx, bool on); // muffled, with a low ambience
+    mealkit::audio::Handle m_underSound{};
+    bool m_underSoundOn = false;
+#endif
     mealkit::f64 m_viewTime = 0.0;  // clock for view effects (sum of update dt)
     // Game screen UI (assets/ui): HUD and name tags above characters (world-space UI)
     mealkit::u32 m_hud = 0, m_nameTag = 0;

@@ -18,6 +18,7 @@ constexpr f32 kSplashSpeed = 2.0f; // m/s downward: slower than this only ripple
 void WaterView::load(const scene::Scene& scene) {
     volumes = sim::readWaterVolumes(scene);
     splashes.clear();
+    under = false;
     m_pawns.clear();
     m_props.clear();
     m_rings.clear();
@@ -27,7 +28,7 @@ void WaterView::ring(Vec3 position, f32 strength, f64 viewTime) {
     const sim::WaterVolume* v = sim::waterAt(volumes, position);
     if (!v) return;
     if (m_rings.size() >= render::kMaxRipplesPerFrame) m_rings.erase(m_rings.begin());
-    m_rings.push_back({{position.x, v->max.y, position.z}, viewTime, strength});
+    m_rings.push_back({{position.x, v->max.y, position.z}, v->water.flow, viewTime, strength});
 }
 
 // bottom: the lowest point of the body, height: from there to its top
@@ -75,11 +76,32 @@ bool WaterView::footstep(Vec3 position, f64 viewTime) {
 void WaterView::apply(f64 viewTime, const WaterLook& look, render::FrameParams& frame, render::DrawList& out) {
     std::erase_if(m_rings, [&](const Ring& r) { return viewTime - r.start >= kRingSeconds; });
     m_drawn.clear();
-    for (const Ring& r : m_rings) m_drawn.push_back({r.position, static_cast<f32>(viewTime - r.start), r.strength});
+    for (const Ring& r : m_rings) {
+        const f32 age = static_cast<f32>(viewTime - r.start);
+        m_drawn.push_back({r.position + r.flow * age, age, r.strength});
+    }
     frame.ripples = m_drawn.data();
     frame.rippleCount = static_cast<u32>(m_drawn.size());
 
-    if (sim::waterDepth(volumes, frame.cameraPos) <= 0.0f) return;
+    // What the renderer draws around each body of water. The reflection is of one height: the surface nearest the camera, seen from above
+    m_areas.clear();
+    f32 nearest = 0.0f;
+    for (const sim::WaterVolume& v : volumes) {
+        m_areas.push_back({v.min, v.max, v.water.flow, look.caustics, look.wetBand});
+        if (!look.reflection || frame.cameraPos.y <= v.max.y) continue;
+        const Vec3 to = {std::clamp(frame.cameraPos.x, v.min.x, v.max.x) - frame.cameraPos.x, v.max.y - frame.cameraPos.y,
+                         std::clamp(frame.cameraPos.z, v.min.z, v.max.z) - frame.cameraPos.z};
+        if (!frame.planarReflection || lengthSq(to) < nearest) {
+            nearest = lengthSq(to);
+            frame.planarReflection = true;
+            frame.reflectionHeight = v.max.y;
+        }
+    }
+    frame.waterAreas = m_areas.data();
+    frame.waterAreaCount = static_cast<u32>(m_areas.size());
+
+    under = sim::waterDepth(volumes, frame.cameraPos) > 0.0f;
+    if (!under) return;
     frame.fogColor = look.underColor;
     frame.fogDensity = look.underFog;
     frame.heightFogDensity = 0.0f;

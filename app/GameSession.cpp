@@ -88,12 +88,23 @@ void GameSession::start(game::GameContext& ctx, const scene::Scene& scene, const
     ctx.ui.bind(m_hud, m_hudVm);
 }
 
+#if MEALKIT_HAS_AUDIO
+void GameSession::underwaterSound(game::GameContext& ctx, bool on) {
+    if (on == m_underSoundOn) return;
+    m_underSoundOn = on;
+    ctx.audio.setSnapshot("underwater", on);
+    if (on) m_underSound = ctx.audio.play("underwater", Vec3{});
+    else ctx.audio.stop(m_underSound, 0.3f);
+}
+#endif
+
 // Match end (back to lobby, left, disconnected): discard the World and close match screens. The save remains
 void GameSession::stop(game::GameContext& ctx) {
     sim().stop();
 #if MEALKIT_HAS_AUDIO
     ctx.audio.stopMusic(1.0f);
     ctx.audio.setSnapshot("pause", false);
+    underwaterSound(ctx, false);
 #endif
     if (m_hud) ctx.ui.close(m_hud);
     if (m_nameTag) ctx.ui.close(m_nameTag);
@@ -191,6 +202,7 @@ void GameSession::update(game::GameContext& ctx, f64 dt) {
     if (!m_flow.pausesSimulation()) sim().update(session, dt, sample, onTick); // pause in solo play halts the match
 #if MEALKIT_HAS_AUDIO
     ctx.audio.setSnapshot("pause", m_flow.blocksInput()); // menus over the match: music and effects muffled (snapshot "pause")
+    underwaterSound(ctx, m_water.under);
 #endif
 
     // Moving my character ahead: by my movement inputs sent but not yet executed (view only, only during play)

@@ -182,7 +182,8 @@ void movePawn(World& world, Id<Pawn> pawnId, Pawn& p, const Intent& intent, u8 p
     const f32 speedScale = (body ? body->speedScale : 1.0f) * (static_cast<f32>(stats::value(p.stats, kStatSpeed)) / static_cast<f32>(stats::kOne));
     // Water at the feet: everyone wades, Kinematic bodies swim
     const f32 wet = mealkit::sim::waterDepth(world.waters, p.position - Vec3{0.0f, p.mover.halfHeight, 0.0f});
-    if (mealkit::sim::move(world.physics, p.mover, intent.move, t.move, speedScale, t.gravity, world.tickDt, wet))
+    const Vec3 current = mealkit::sim::waterFlow(world.waters, p.position - Vec3{0.0f, p.mover.halfHeight, 0.0f});
+    if (mealkit::sim::move(world.physics, p.mover, intent.move, t.move, speedScale, t.gravity, world.tickDt, wet, {}, current))
         world.events.push(makeEvent(EventKind::Jump, player, p.position, 0.0f));
 
     const bool dazed = tags::has(p.effects.granted, world.dazedTag); // "can act" check by tag

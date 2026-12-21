@@ -76,8 +76,11 @@ MEALKIT_STRUCT(ShockwaveLook) {
     MEALKIT_FIELD(Color, color, (Color::rgb(255, 240, 200)), "색");
 };
 
-// The camera below a water surface (view/Water.cpp)
+// How water looks (view/Water.cpp): the surface and what is around it, and the camera below it
 MEALKIT_STRUCT(WaterLook) {
+    MEALKIT_FIELD(bool, reflection, true, "수면 평면 반사 (한 번 더 그림, 그래픽 품질 높음에서만)");
+    MEALKIT_FIELD(f32, caustics, 0.7f, "물속 바닥의 빛 무늬 (0 = 끔)");
+    MEALKIT_FIELD(f32, wetBand, 0.25f, "수면 위로 젖어 보이는 높이 (m, 0 = 끔)");
     MEALKIT_FIELD(Vec3, underColor, (Vec3{0.015f, 0.11f, 0.15f}), "물속 색 (선형)");
     MEALKIT_FIELD(f32, underFog, 0.11f, "물속 안개 밀도 (1/m)");
     MEALKIT_FIELD(f32, underVignette, 0.35f, "물속 가장자리 어둡게 (0..1)");
@@ -99,7 +102,7 @@ MEALKIT_STRUCT(ViewTuning) {
     MEALKIT_FIELD(PawnLook, pawn, {}, "캐릭터 겉모습");
     MEALKIT_FIELD(ShockwaveLook, shockwave, {}, "충격파 효과");
     MEALKIT_FIELD(PredictionLook, prediction, {}, "내 캐릭터 미리 움직이기");
-    MEALKIT_FIELD(WaterLook, water, {}, "물속 화면");
+    MEALKIT_FIELD(WaterLook, water, {}, "물");
     MEALKIT_FIELD(PlayerColors, playerColors,
                   (PlayerColors{Color::rgb(66, 135, 245), Color::rgb(235, 64, 52), Color::rgb(52, 199, 89),
                                 Color::rgb(250, 204, 21), Color::rgb(168, 85, 247), Color::rgb(236, 72, 153),
