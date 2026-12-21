@@ -70,6 +70,7 @@ void GameSession::start(game::GameContext& ctx, const scene::Scene& scene, const
     m_input.clearLatches();
     m_prediction.reset();
     m_effects = {};
+    m_water.load(m_scene);
     m_view.anims.clear();
     m_view.animTime = -1.0;
     m_view.animStates.load(); // assets/animation/<set>.anim (character animation states)
@@ -168,6 +169,9 @@ void GameSession::update(game::GameContext& ctx, f64 dt) {
             onWorldEvent(e, world.state, m_viewTime, m_view); // flash on a pushed character
             ctx.feedback.trigger(e, session.localPlayer()); // sound/shake/flash/hitstop are decided by the feedback table
         }
+        m_water.onTick(world, m_viewTime);
+        for (const WaterView::Splash& s : m_water.splashes) ctx.feedback.play(s.row, s.position);
+        m_water.splashes.clear();
         if (saveNow) game::writeSave(m_save, ctx.userFolder, "progress", kSaveVersion);
         // Staging from simulation phases: every peer sees the same tick, so shared cutscenes start together
         const MatchPhase phase = world.state.flow.phase;
@@ -284,7 +288,11 @@ void GameSession::buildFrame(game::GameContext& ctx, f64 now, render::FrameParam
     drawScene(m_scene, ctx.models, frame.cameraPos, m_viewTime, out, &sim().world());
     m_view.animEvents.clear();
     drawWorld(previous, current, alpha, localPlayer, now, m_viewTime, look, ctx.models, m_view, out, m_prediction.offset);
-    for (const WorldView::AnimEvent& e : m_view.animEvents) ctx.feedback.play(e.row, e.position); // footsteps etc. (feedback table rows)
+    for (const WorldView::AnimEvent& e : m_view.animEvents) { // footsteps etc. (feedback table rows)
+        if (e.row == "Footstep" && m_water.footstep(e.position, m_viewTime)) continue;
+        ctx.feedback.play(e.row, e.position);
+    }
+    m_water.apply(m_viewTime, look.water, frame, out);
     // Name tags above characters (world-space UI): above the interpolated position
     for (u32 slot = 0; slot < current.playerCount && slot < m_tagVms.size(); ++slot) {
         const Pawn* pawn = playerPawn(current, slot);

@@ -11,6 +11,7 @@
 #include "view/LocalInput.h"
 #include "view/Prediction.h"
 #include "view/ViewTuning.h"
+#include "view/Water.h"
 
 #include "mealkit/asset/ModelCache.h"
 #if MEALKIT_HAS_AUDIO // the audio engine module is optional (tools/module.ps1 remove audio)
@@ -68,6 +69,7 @@ private:
     std::vector<mealkit::render::PointLight> m_lights;      // point lights (filled every frame)
     mealkit::f64 m_cameraTime = 0.0, m_menuTime = 0.0; // last buildFrame times (camera dt)
     Effects m_effects;              // tick events → view effects
+    WaterView m_water;              // splashes, ripples and the view from under water
     mealkit::f64 m_viewTime = 0.0;  // clock for view effects (sum of update dt)
     // Game screen UI (assets/ui): HUD and name tags above characters (world-space UI)
     mealkit::u32 m_hud = 0, m_nameTag = 0;

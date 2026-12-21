@@ -108,5 +108,6 @@ settings.gameplay.flashScale = Screen flashes
 settings.gameplay.hitStop = Hit stop (brief freeze on hits)
 sub.push = [push]
 sub.bounce = [jump pad bounce]
+sub.splash = [splash]
 sub.spawn = [someone appears]
 sub.fall = [falling scream]

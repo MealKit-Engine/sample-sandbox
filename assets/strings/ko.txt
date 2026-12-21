@@ -108,5 +108,6 @@ settings.gameplay.flashScale = 화면 번쩍임
 settings.gameplay.hitStop = 화면 정지 (타격 순간 잠깐 멈춤)
 sub.push = [밀치는 소리]
 sub.bounce = [점프대 튕기는 소리]
+sub.splash = [첨벙 소리]
 sub.spawn = [나타나는 소리]
 sub.fall = [떨어지는 비명]

@@ -22,6 +22,11 @@ reaction Bounce
   shake 0.08
   shakeRange 10
 
+# Not a tick event: view/Water.cpp plays it where a character or box falls into water
+reaction Splash
+  sound splash
+  effect splash
+
 reaction Spawn
   sound spawn
 
