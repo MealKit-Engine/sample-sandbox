@@ -1,10 +1,46 @@
 # Which source module systems each kind has and the order they step (engine docs/MODULES.md "Composition").
 @format compose 1
 
+kind Match
+  # the match: phases, rounds and how a round is won (times in seconds, 0 turns a rule off)
+  # elimination goes with lives in game.tuning: a side whose players are all out of lives is out
+  use matchflow
+    minPlayers 1
+    countdown 3
+    roundLength 120
+    roundEndDelay 3
+    rounds 1
+    scoreLimit 0
+    elimination false
+    teamCount 0
+
 kind Pawn
   # push cooldown
   use cooldown
     length 0.5
+  # effects: 1 daze (a push applies it: slower, and can't push), 2 vulnerable, 3 poison, 4 tough
+  # (the flow action effects.apply takes the number)
+  use effects
+    effect[0].changes Speed
+    effect[0].percent -40
+    effect[0].duration 1.5
+    effect[1].changes DamageTaken
+    effect[1].percent 50
+    effect[1].duration 5
+    effect[2].duration 4
+    effect[2].period 1
+    effect[2].points 5
+    effect[3].changes MaxHealth
+    effect[3].percent 25
+    effect[3].duration 10
+  # at 0 a Pawn is out as if it fell. Without `use health` Pawns can't be hurt and have no health bar
+  use health
+    maxHealth @effects.maxHealth
+    damageTaken @effects.damageTaken
 
 order
+  matchflow
   cooldown
+  effects
+  health
+  flow

@@ -3,7 +3,7 @@
 seed 7
 scene scenes/water.scene
 ticks 600
-tick 599 props[0].position == 6.512306 -0.442148 -0.87550074
-tick 599 props[5].position == 7.536475 -0.37584713 -2.1879387
-tick 599 props[12].position == -2.2563884 -0.46762866 -3.9122653
-tick 599 props[23].position == 1.0362061 -0.40048468 -2.8553467
+tick 599 props[0].position == 7.25379 -0.42256016 -1.8330399
+tick 599 props[5].position == 7.66257 -0.37788555 -2.8625474
+tick 599 props[12].position == -1.2411917 -0.5181441 -4.141021
+tick 599 props[23].position == 2.8397086 -0.3962599 -3.9147346

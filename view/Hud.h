@@ -42,10 +42,12 @@ MEALKIT_VIEWMODEL(NameTagVm) {
     MEALKIT_FIELD(std::string, name, {}, "이름");
     MEALKIT_FIELD(bool, you, false, "나");
     MEALKIT_FIELD(mealkit::Color, color, {}, "플레이어 색");
+    MEALKIT_FIELD(bool, hasHealth, false, "체력이 있다 (체력 바를 보인다)");
+    MEALKIT_FIELD(mealkit::f32, healthRatio, 1.0f, "체력 (0..1)");
 };
 
-// State → HUD (every frame). names: a name per player index (set in the lobby)
-void fillHud(const WorldState& state, const Tuning& tuning, u8 localPlayer, const ViewTuning& look,
+// State → HUD (every frame). roundLength: ticks (0 = no time limit). names: a name per player index (set in the lobby)
+void fillHud(const WorldState& state, u32 roundLength, u8 localPlayer, const ViewTuning& look,
              const std::array<std::string, mealkit::session::kMaxPlayers>& names, HudVm& vm);
 
 } // namespace sandbox

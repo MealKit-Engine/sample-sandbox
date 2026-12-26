@@ -2,10 +2,16 @@
 
 Hierarchical names such as `State.Stunned` turned into small integer ids when a match starts, plus counted grants. Use them for "can this pawn act?" checks and for finding effects ("everything under `State`"). Part of the combat set (`tags`, `stats`, `effects`, `health`).
 
-- Version 0.1.0, engine 0.9, no required modules
+- Version 0.2.0, engine 0.9, no required modules
 - Match setup data: `tags::Registry` (not a field; rebuild it from the same name list at match start)
 - State: `tags::TagCounts` (one `u8` per tag id)
 - Simulation: `sim/Tags.h`
+
+## In the editor
+
+[Modules] > tags > **Demo**, once the project's game code is built. A tag tree with the number of sources on every tag, things that grant them, and two questions a game asks. The window ends with the code a game needs for it.
+
+![The tags demo](images/demo.png)
 
 ## How it works
 
@@ -41,3 +47,7 @@ if (tags::allows(pawn.tags, required, nRequired, blocked, nBlocked)) { /* can ac
 | `find(name)`, `name(id)`, `parent(id)`, `isUnder(id, ancestor)` | Lookups |
 | `add` / `remove(TagCounts&, registry, id)` | Counted grant, with parents |
 | `has`, `hasAny`, `allows(required, blocked)` | Queries |
+
+## Version history
+
+- 0.2.0: demo in the editor (`editor/`)

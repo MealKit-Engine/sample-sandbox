@@ -26,7 +26,7 @@ struct Headless {
     // Bot match start data: a different body per player (puts the loadout path into determinism tests)
     static void botLoadout(u8 player, mealkit::session::Session& session);
     // Learning-agent environment (--gym, mealkit/game/Gym.h): action = {moveX, moveZ, buttons} as input bytes (moveX/Z -127..127)
-    // observation = this player's pawn {x, y, z, vx, vy, vz, health fraction} + {score, falls, matchPhase}; reward = score - falls; done at Results
+    // observation = this player's pawn {x, y, z, vx, vy, vz} + {score, falls, matchPhase}; reward = score - falls; done at Results
     static void gymObserve(const World& world, u8 player, std::vector<f32>& out);
     static f32 gymReward(const World& world, u8 player);
     static bool gymDone(const World& world);

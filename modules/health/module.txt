@@ -1,10 +1,14 @@
 # MealKit source module (docs/MODULES.md in the engine). Read by the engine build and tools\module.ps1.
 @format module 1
 name health
-version 0.2.0
+version 0.5.0
 engine 0.9
 title Health
-summary Hit points, damage, healing, invulnerability, death and respawn wait, hit queries, health bar .ui
+summary Hit points, damage, healing, death and respawn
+category combat
+features Damage and healing | Protection after a hit or respawn | Sphere, capsule and ray hits | Health bar and damage numbers
+summary.ko 체력, 피해, 회복, 사망과 부활
+features.ko 피해와 회복 | 피격과 부활 뒤 보호 시간 | 구, 캡슐, 레이 판정 | 체력 막대와 피해 숫자
 tags gameplay combat health
 icon health
 requires

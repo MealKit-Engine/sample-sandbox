@@ -1,5 +1,6 @@
 #pragma once
 
+#include "mealkit/core/Composition.h"
 #include "mealkit/core/Reflect.h"
 #include "mealkit/sim/Movement.h"
 #include "mealkit/sim/Table.h"
@@ -29,5 +30,9 @@ MEALKIT_STRUCT(BodyKind) {
     MEALKIT_FIELD(mealkit::sim::MoveMode, movement, mealkit::sim::MoveMode::Capsule, "이동 방식");
 };
 MEALKIT_TABLE(BodyKind, "tables/bodies.table", 0);
+
+// Flow rows: one event of a composed system -> one action (engine docs/MODULES.md "Flow rows"). None yet: kits and designers add them
+using mealkit::systems::FlowRow;
+MEALKIT_TABLE(FlowRow, "tables/flow.table", 0);
 
 } // namespace sandbox

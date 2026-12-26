@@ -2,10 +2,31 @@
 
 Timed or permanent changes to stats: stacking rules, periodic ticks (poison, regeneration) and tags granted while active. Definitions are table rows; active effects are a flat array in slot order, no components attached at run time. Part of the combat set (`tags`, `stats`, `effects`, `health`).
 
-- Version 0.1.1, engine 0.9, requires `tags`, `stats`
+- Version 0.3.0, engine 0.9, requires `tags`, `stats`
 - Definition row: `effects::EffectDef` (ids are row index + 1, 0 = none)
 - State: `effects::EffectList` (32 `ActiveEffect`, granted `TagCounts`)
 - Simulation: `sim/Effects.h`
+
+## In the editor
+
+[Modules] > effects > **Demo**, once the project's game code is built. Put haste, poison, slow and stun on a character, from two sources, and watch the stacks, the time left and the stats they change. The window ends with the code a game needs for it.
+
+![The effects demo](images/demo.png)
+
+## Designer surface
+
+System `effects` (engine docs/MODULES.md "Composition"; the engine's `combat` kit adds it wired to `health`).
+
+| | |
+|---|---|
+| Attaches to | any object |
+| Numbers | `maxHealth`, `speed`, `damageTaken`, `effect[0..3]` (duration, stacking, maxStacks, changes, percent, period, points) |
+| Rows | none |
+| Scene objects | none |
+| Events | `applied`, `expired`, `tick` (value: points × stacks) |
+| Actions | `apply`, `remove` (amount: effect number 1~4), `clear` |
+| Outputs | `maxHealth`, `speed`, `damageTaken` |
+| UI bindings | none |
 
 ## Rules
 
@@ -47,3 +68,8 @@ bool stunned = tags::has(pawn.effects.granted, stunnedId);
 | `setGrantTag(def, registry, name)` | Resolves a table row's tag name to an id at match start |
 | `rebuild(...)` | Recompute after loading a snapshot |
 | `stacksOf(list, id)`, `countGranting(list, defs, n, registry, tag)` | Queries |
+
+## Version history
+
+- 0.3.0: demo in the editor (`editor/`)
+- 0.2.0: registered system `effects`, `effects::Tuning` and `effects::Unit` (needs an engine with value wires in `mealkit/core/SystemRegistry.h`)

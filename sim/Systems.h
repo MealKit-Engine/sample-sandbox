@@ -19,15 +19,13 @@ void respawnPawns(World& world);      // a new Pawn for controllers without one 
 void controlPawns(World& world);      // input/AI → movement mode (velocity, jump), push
 void usePads(World& world);           // launches Pawns on jump pads upward
 void removeFallenPawns(World& world); // removes fallen Pawns and waits for respawn
-void updateEffects(World& world);     // pawn effects: expire, periodic ticks, stats and tags rebuild
-void buildCombat(World& world);       // tag registry and effect definitions from tuning (reset, setTuning)
 void sensePawns(World& world);        // physics results → position, velocity, grounded
 void setPresence(World& world, const mealkit::sim::Presence& presence); // connect/disconnect mid-match (engine command)
 
 // Match.cpp
-matchflow::MatchRules matchRules(const Tuning& tuning); // tuning → flow rules (World::reset, setTuning)
 void startMatch(World& world);         // match start: waiting/countdown (World::reset)
 void updateMatch(World& world);        // phase changes (at the start of step, after commands)
+void onPhaseChange(World& world, MatchPhase before); // round start, round end, results: called wherever the phase can change
 bool matchPlaying(const World& world); // in play (input/AI/scoring only then)
 bool slotOut(const World& world, u32 slot); // out of lives this round (no respawn)
 void onPlayerFell(World& world, u32 slot);  // scoring and lives (removeFallenPawns)

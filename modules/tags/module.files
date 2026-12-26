@@ -1,7 +1,9 @@
 # MealKit module files (sha256  path). tools\module.ps1 update replaces a file only while its hash matches.
-source registry tags 0.1.0 83c05f0211c2edd8c7c529a620ca4bd120d8d5f6 https://github.com/KingProtea99/module-tags v0.1.0
-2535240ae1829313b6bd65711600177b443681930bf210781a97e42dd86fc711  docs/index.md
+source registry tags 0.2.0 a395cded8dbd8d048c05b1799906d93905032df9 https://github.com/KingProtea99/module-tags v0.2.0
+42286752de871fdf61e85f891e4df399925b921f2ff3f694b6890745174c384e  docs/images/demo.png
+4a999fcd1dcbe28b536ef5d8fab61a5a55f38f0866f034c987e8971e8779e26d  docs/index.md
+3a9fea1e7a092ea69dad0281cffbd56a89f5e2efe6ec22d54da41a7c590d91b2  editor/Demo.cpp
 f6f4c6eac2951520252a60a045ac4a2b0f6b6c65b345021dd2870212027187eb  LICENSE
-f6088fafa787749d397e22cb7203f517cfd0c5d51a190ad2eab6b6d84ebe92d9  module.txt
+1412b74a568a793bc5f131a228bf035b63a3307c00fd1ff21b9a464b68a1a015  module.txt
 f28354d056976a56569e90edfab4773ba6ab31ceda5b9a576967147b671b2ba9  README.md
 00808574f0afc0f3716314d441103f91475d3a9dbff1631b701cc3f29fc8a3e8  sim/Tags.h

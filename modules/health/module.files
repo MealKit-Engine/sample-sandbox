@@ -1,11 +1,14 @@
 # MealKit module files (sha256  path). tools\module.ps1 update replaces a file only while its hash matches.
-source registry health 0.2.0 463111a0b920018ef27f71e633846a79de0a4524 https://github.com/KingProtea99/module-health v0.2.0
+source registry health 0.5.0 89b5e5adb45f4689e2bb06cf55612c34604a9230 https://github.com/KingProtea99/module-health v0.5.0
 cee5540f5185701fc918f02d5dfb502e49f0f124bc71587debf025287398a088  assets/ui/damage_number.ui
 0a2c13278639c6f707aaee2794ef8cb3949976720777ce8d8899a71f326cc5a7  assets/ui/health_bar.ui
-39d50749a3b6b0876e8a22d404a43500e1a1a9b273f281adb81d37d7ae004316  docs/index.md
+6a40ea495c9eab89573a69c805b26ae06c141dbcf57a38dffa5134e40ce02b1d  docs/images/demo.png
+4dc80500ef65ede34d792837865c3ccab1699fcaaeb37a3f6823d9340221fcb0  docs/index.md
+5df29f2cf896f5f83e8687ea024208425764a4212123b4b51380c7092e1231a6  editor/Demo.cpp
 f6f4c6eac2951520252a60a045ac4a2b0f6b6c65b345021dd2870212027187eb  LICENSE
-c844f49ee2cc3a70233ed9d0f09eba67dc83ec2be629e755e7873b91759ac3c4  module.txt
+3b8d2210f6deb43d72b6a3d6c33bfeb81d3ca9c94fda925c09a9c46468549ae6  module.txt
 d03dc310ba009d35e20a6b64afa9bc996ad7d9f2f9e33792362e99e731ef9011  README.md
-4d13ff753775b8db05a511bba6123c4505173bbf32c73bdd847dc06e379430bb  sim/Health.h
+92932345bb14655fff9be5308c316a6c99da442a4db073d980108b14b635740c  sim/Health.h
+5e778ce736e2c0b85b6945478d0500966abf28af8424c3dcea70648efd2df6a9  sim/HealthSystem.cpp
 8901cd8febbd1f2cc6a235f48676f2ca3d94e97fc9ed5c1096bd4decceda4527  sim/Hit.h
 1c45a1ca5455590e322f2d0d7b27acdc7bbe548c1f3e4035cc1822dee4d6e58f  view/HealthView.h

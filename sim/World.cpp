@@ -161,13 +161,12 @@ void overridePropCount(std::vector<World::PropSpawn>& spawns, u32 total) {
 void World::reset(u64 seed, u32 playerCount, u32 propOverride, const Tuning& tuningValue,
                   const mealkit::sim::Table<PropKind>& propKindTable, const mealkit::sim::Table<BodyKind>& bodyKindTable,
                   const std::vector<u32>& playerBodies, const scene::Scene& scene, mealkit::asset::ModelCache& models,
-                  u32 tickRateValue, const mealkit::systems::Composition& composition, u32 physicsThreads) {
+                  u32 tickRateValue, const mealkit::systems::Composition& composition,
+                  const mealkit::sim::Table<FlowRow>& flowRows, u32 physicsThreads) {
     physics.init(16384, physicsThreads);
     tickRate = tickRateValue ? tickRateValue : 30u;
     tickDt = 1.0f / static_cast<f32>(tickRate);
     tuning = tuningValue;
-    rules = matchRules(tuning);
-    buildCombat(*this);
     propKinds = propKindTable;
     bodyKinds = bodyKindTable;
     physics.setContactEvents(tuning.impactSpeed, tuning.impactsPerTick); // collision sounds (view notifications)
@@ -178,7 +177,8 @@ void World::reset(u64 seed, u32 playerCount, u32 propOverride, const Tuning& tun
     state = WorldState{};
     events.clear();
     std::vector<std::string> problems;
-    if (!systems.setup(composition, {"Pawn"}, state.parts, problems))
+    systems.stepByGame({"matchflow"}); // updateMatch steps it where the match rule sits among the others
+    if (!systems.setup(composition, {"Pawn"}, state.parts, problems) || !systems.setFlow(flowRows, problems))
         for (const std::string& problem : problems) MEALKIT_ERROR("%s", problem.c_str());
 
     // Fixed body creation order: scene → Pawns → boxes. The scene must be read first to know the box count (= Pool capacity, physics body count).
@@ -212,8 +212,6 @@ void World::reset(u64 seed, u32 playerCount, u32 propOverride, const Tuning& tun
 
 void World::setTuning(const Tuning& value) {
     tuning = value;
-    rules = matchRules(tuning);
-    buildCombat(*this);
     physics.setGravity(tuning.gravity);
 }
 
@@ -226,7 +224,6 @@ void World::step(const mealkit::session::TickInputs& tickInputs) {
     applyCommands(*this, tickInputs); // confirmed commands (debug cheats etc.): player index → send order
     updateMatch(*this);               // waiting → countdown → playing → round end → results
     respawnPawns(*this);
-    updateEffects(*this);
     controlPawns(*this);
     usePads(*this);
     floatProps(*this); // water forces go in before the physics step
@@ -237,7 +234,9 @@ void World::step(const mealkit::session::TickInputs& tickInputs) {
     recoverFallenProps(*this);
     sensePawns(*this);
     senseProps(*this);
-    systems.step(state.parts, state.tick); // module systems, in the order of assets/game.compose
+    const MatchPhase phase = matchFlow(state).phase;
+    systems.step(state.parts, state.tick); // module systems and flow rows, in the order of assets/game.compose
+    onPhaseChange(*this, phase);           // a flow row can end the round (matchflow.finishRound)
     // End of tick: delete bodies of objects deleted this tick in slot order, and put objects created this tick into iteration from the next tick
     state.controllers.endTick();
     state.pawns.endTick([this](Pawn& pawn) { mealkit::sim::destroyMover(physics, pawn.mover); });

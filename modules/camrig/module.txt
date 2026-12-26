@@ -1,7 +1,7 @@
 # MealKit source module (docs/MODULES.md in the engine). Read by the engine build and tools\module.ps1.
 @format module 1
 name camrig
-version 0.1.0
+version 0.3.0
 engine 0.9
 title Camera rigs
 summary Player camera controls: orbit and zoom over the engine's camera brain, and a 2D side-view follow camera

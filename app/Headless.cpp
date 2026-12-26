@@ -32,17 +32,19 @@ void Headless::startWorld(World& world, const game::MatchInfo& match, const Tuni
     data::loadTable(propKinds);
     sim::Table<BodyKind> bodyKinds;
     data::loadTable(bodyKinds);
+    sim::Table<FlowRow> flowRows; // tables/flow.table: what the composed systems' events do
+    data::loadTable(flowRows);
     std::vector<u32> bodies(match.playerCount, 0u); // match start data (players who didn't send one get the first body)
     for (u32 p = 0; p < match.playerCount; ++p) {
         Loadout l;
         if (game::readLoadout(match, p, l)) bodies[p] = l.body;
     }
-    systems::Composition composition; // assets/game.compose: which module systems the Pawns have
+    systems::Composition composition; // assets/game.compose: which module systems the match and the Pawns have
     std::vector<std::string> problems;
     if (!systems::loadComposition(composition, problems))
         for (const std::string& problem : problems) MEALKIT_ERROR("%s", problem.c_str());
     world.reset(match.seed, match.playerCount, match.matchData, tuning, propKinds, bodyKinds, bodies, flatScene, models,
-                reflect::tickRate(), composition, physicsThreads); // tick rate: mealkit.project (goes into the content hash)
+                reflect::tickRate(), composition, flowRows, physicsThreads); // tick rate: mealkit.project (goes into the content hash)
 }
 
 // Outside the simulation, so trig is fine (only the resulting bytes go in as input)
@@ -78,7 +80,7 @@ void Headless::gymObserve(const World& world, u8 player, std::vector<f32>& out) 
     else out.assign(6, 0.0f);
     out.push_back(static_cast<f32>(slot.score));
     out.push_back(static_cast<f32>(slot.falls));
-    out.push_back(static_cast<f32>(s.flow.phase));
+    out.push_back(static_cast<f32>(matchFlow(s).phase));
 }
 
 f32 Headless::gymReward(const World& world, u8 player) {
@@ -86,7 +88,7 @@ f32 Headless::gymReward(const World& world, u8 player) {
     return static_cast<f32>(slot.score) - static_cast<f32>(slot.falls); // cumulative: the trainer differences it
 }
 
-bool Headless::gymDone(const World& world) { return world.state.flow.phase == MatchPhase::Results; }
+bool Headless::gymDone(const World& world) { return matchFlow(world.state).phase == MatchPhase::Results; }
 
 void Headless::defaults(game::MatchOptions& options, const ProjectSettings& project) {
     if (options.port == 0) options.port = project.defaultPort;

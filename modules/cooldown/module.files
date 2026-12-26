@@ -1,9 +1,12 @@
 # MealKit module files (sha256  path). tools\module.ps1 update replaces a file only while its hash matches.
-source registry cooldown 0.2.0 f5f90b71fa6304bad5828b03b9e8f3eb33521348 https://github.com/KingProtea99/module-cooldown v0.2.0
+source registry cooldown 0.3.0 08b7c94f58f340decf0d4298d7f4a43a3052e444 https://github.com/KingProtea99/module-cooldown v0.3.0
 001d7911aa7f1d5b0707ba778ca97bc74f45ce3e46f6c0ba787769af3f701749  assets/ui/cooldown_bar.ui
-f05f12c6c2f35a955f741b586cd7dae94dd1d85f8e39bff3641760a0eef65bfc  docs/index.md
+caa19691341ce3ebd5cca00cc22b7aba24e51023f6eef4e54445f44c80bbbf11  docs/images/demo.png
+928b1304ef06dea2df1f08d69d558ed27e98015f717631ca08df66d0ccfab5ed  docs/index.md
+4c4764d5c095739ec269180fcc67ed89f0c7562e222024f122296531bb305935  editor/Demo.cpp
 f6f4c6eac2951520252a60a045ac4a2b0f6b6c65b345021dd2870212027187eb  LICENSE
-f81278ffb9ad9f43d516e9005cbff58121f43f42180ab8a0f0bdcb714f7a99cc  module.txt
+0ec11089dcea1043d08a62803420e4d10143f0f011c91cd1f3768fdca30f0cc6  module.txt
 3d0cdc37f16f2ec9cfd13130bb4e7c800f0815bfb67fbee7388c5bd2fad393b3  README.md
 f63f626028f0bd2d172c3970ee2a4b3b5c033e460ff85d43018a68bf014417ea  sim/Cooldown.h
+4bfb2cec4415f410c95c07a36b2707a8b66a681ef5a7975b5e35f9d6fce40980  sim/CooldownSystem.cpp
 6f4fb30f020e8f7ce41ef05ade3a639c5d82a441d3473de1d5be90cb2184a145  view/CooldownView.h

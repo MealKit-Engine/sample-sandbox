@@ -2,9 +2,15 @@
 
 Attributes with a base value and modifiers (speed, armor, max health), recomputed in one fixed order. All values are **fixed-point integers, 1000 = 1.0**, so results are bit-identical on every platform. Part of the combat set (`tags`, `stats`, `effects`, `health`).
 
-- Version 0.1.0, engine 0.9, no required modules
+- Version 0.2.0, engine 0.9, no required modules
 - State: `stats::Stats` (16 `Stat`: `base`, `value`, `min`, `max`)
 - Simulation: `sim/Stats.h`
+
+## In the editor
+
+[Modules] > stats > **Demo**, once the project's game code is built. One attack value and six modifiers to switch on, with the value after each step of the evaluation order. The window ends with the code a game needs for it.
+
+![The stats demo](images/demo.png)
 
 ## Evaluation order
 
@@ -43,3 +49,7 @@ Normally the `effects` module collects the modifiers for you.
 | `mod(stat, op, amount)` | Builds a `Modifier` (reflected structs aren't aggregates) |
 | `recompute(stats, mods, n)` | Recomputes every value |
 | `value(stats, index)`, `fromWhole(n)`, `toFloat(v)` | Reading and conversion |
+
+## Version history
+
+- 0.2.0: demo in the editor (`editor/`)

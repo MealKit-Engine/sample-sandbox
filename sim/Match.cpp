@@ -1,23 +1,11 @@
-// Match flow: the matchflow module's matchflow::advanceMatch decides phases (waiting → countdown → playing → round end → results)
-// from tuning rules and the PlayerSlot scoreboard; this file calls the game's own functions on each transition.
-// All peers reach the same phase on the same tick (state field). The screen flow (app/) only reads the phase.
+// Match flow: the matchflow module decides the phases (waiting → countdown → playing → round end → results). It is composed under
+// `kind Match` in assets/game.compose, where its rules are edited. The system sees only its own component, so updateMatch writes the
+// PlayerSlot scoreboard into it and steps it itself (Runner::stepByGame), and this file calls the game's own functions on each phase change.
+// All peers reach the same phase on the same tick (state.parts). The screen flow (app/) only reads the phase.
 #include "sim/Systems.h"
 
 namespace sandbox {
 namespace {
-
-using matchflow::FlowEvent;
-
-std::array<matchflow::MatchPlayer, mealkit::session::kMaxPlayers> matchPlayers(const World& world) {
-    std::array<matchflow::MatchPlayer, mealkit::session::kMaxPlayers> players{};
-    for (u32 i = 0; i < world.state.playerCount; ++i) {
-        const PlayerSlot& slot = world.state.slots[i];
-        players[i].present = slot.connected;
-        players[i].alive = !slotOut(world, i);
-        players[i].score = slot.score;
-    }
-    return players;
-}
 
 // New round: clear round scores, refill lives, and put everyone back at the spawn points (the first round's Pawns come from World::reset)
 void onRoundStart(World& world) {
@@ -26,7 +14,8 @@ void onRoundStart(World& world) {
         s.slots[i].score = 0;
         s.slots[i].lives = world.tuning.lives;
     }
-    if (s.flow.round > 1) {
+    const u32 round = matchFlow(s).round;
+    if (round > 1) {
         for (auto [id, c] : s.controllers) {
             const Id<Pawn> pawn = c.pawn;
             unpossess(world, id);
@@ -34,60 +23,71 @@ void onRoundStart(World& world) {
             c.respawn = {};                                  // respawnPawns makes a new one this tick
         }
     }
-    world.events.push(makeEvent(EventKind::MatchStart, kNoPlayer, {}, static_cast<f32>(s.flow.round)));
+    world.events.push(makeEvent(EventKind::MatchStart, kNoPlayer, {}, static_cast<f32>(round)));
 }
 
 void onRoundEnd(World& world) {
-    const u32 winner = world.state.flow.roundWinner;
+    const u32 winner = matchFlow(world.state).roundWinner;
     world.events.push(makeEvent(EventKind::RoundEnd, kNoPlayer, {}, winner == matchflow::kNoSide ? -1.0f : static_cast<f32>(winner)));
 }
 
 void onMatchEnd(World& world) { world.events.push(makeEvent(EventKind::MatchEnd, kNoPlayer, {}, 0.0f)); }
 
-void handle(World& world, FlowEvent event) {
-    switch (event) {
-    case FlowEvent::RoundStart: onRoundStart(world); break;
-    case FlowEvent::RoundEnd: onRoundEnd(world); break;
-    case FlowEvent::MatchEnd: onMatchEnd(world); break;
-    case FlowEvent::CountdownStart:
-    case FlowEvent::None: break;
+// Tells the system who is playing and steps it
+void stepMatch(World& world) {
+    WorldState& s = world.state;
+    matchflow::Match* match = s.parts.edit<matchflow::Match>("Match", 0, "matchflow");
+    if (!match) return; // not in game.compose: no phases (matchFlow)
+    match->present = match->alive = 0;
+    for (u32 i = 0; i < s.playerCount; ++i) {
+        if (s.slots[i].connected) match->present |= 1u << i;
+        if (!slotOut(world, i)) match->alive |= 1u << i;
+        match->score[i] = s.slots[i].score;
     }
+    const MatchPhase before = match->flow.phase;
+    world.systems.stepSystem(s.parts, s.tick, "matchflow");
+    onPhaseChange(world, before);
 }
 
 } // namespace
 
-matchflow::MatchRules matchRules(const Tuning& t) {
-    matchflow::MatchRules r;
-    r.minPlayers = t.minPlayers;
-    r.countdown = t.countdown.value;
-    r.roundLength = t.roundLength.value;
-    r.roundEndDelay = t.roundEndDelay.value;
-    r.rounds = t.rounds;
-    r.scoreLimit = t.scoreLimit;
-    r.elimination = t.lives > 0;
-    r.teamCount = t.teams;
-    return r;
+matchflow::MatchFlow matchFlow(const WorldState& state) {
+    if (const matchflow::Match* match = state.parts.find<matchflow::Match>("Match", 0, "matchflow")) return match->flow;
+    matchflow::MatchFlow endless;
+    endless.phase = MatchPhase::Playing;
+    return endless;
+}
+
+void onPhaseChange(World& world, MatchPhase before) {
+    const MatchPhase phase = matchFlow(world.state).phase;
+    if (phase == before) return;
+    switch (phase) {
+    case MatchPhase::Playing: onRoundStart(world); break;
+    case MatchPhase::RoundEnd: onRoundEnd(world); break;
+    case MatchPhase::Results: onMatchEnd(world); break;
+    case MatchPhase::Waiting:
+    case MatchPhase::Countdown: break;
+    }
 }
 
 void startMatch(World& world) {
     WorldState& s = world.state;
     for (u32 i = 0; i < s.playerCount; ++i) s.slots[i].lives = world.tuning.lives;
-    const auto players = matchPlayers(world);
-    handle(world, matchflow::startMatchFlow(s.flow, world.rules, s.tick, players));
+    stepMatch(world); // the first transition (countdown, or straight into a round)
 }
 
 void updateMatch(World& world) {
     WorldState& s = world.state;
-    const auto players = matchPlayers(world);
-    handle(world, matchflow::advanceMatch(s.flow, world.rules, s.tick, players));
-    if (s.flow.phase == MatchPhase::Countdown) { // 3, 2, 1
-        const u32 left = s.flow.phaseEnd.remaining(s.tick);
+    stepMatch(world);
+    const matchflow::MatchFlow flow = matchFlow(s);
+    if (flow.phase == MatchPhase::Countdown) { // 3, 2, 1
+        const u32 left = flow.phaseEnd.remaining(s.tick);
         if (left > 0 && left % world.tickRate == 0)
             world.events.push(makeEvent(EventKind::Countdown, kNoPlayer, {}, static_cast<f32>(left / world.tickRate)));
     }
 }
 
-bool matchPlaying(const World& world) { return world.state.flow.phase == MatchPhase::Playing; }
+bool matchPlaying(const World& world) { return matchFlow(world.state).phase == MatchPhase::Playing; }
 
 bool slotOut(const World& world, u32 slot) { return world.tuning.lives > 0 && world.state.slots[slot].lives == 0; }
 
@@ -95,9 +95,11 @@ bool slotOut(const World& world, u32 slot) { return world.tuning.lives > 0 && wo
 void onPlayerFell(World& world, u32 slot) {
     WorldState& s = world.state;
     ++s.slots[slot].falls;
-    const u32 side = matchflow::matchSide(world.rules, slot);
+    matchflow::MatchRules sides; // only who plays for whom
+    if (const matchflow::Tuning* t = world.systems.matchSettings<matchflow::Tuning>("matchflow")) sides.teamCount = t->teamCount, sides.coop = t->coop;
+    const u32 side = matchflow::matchSide(sides, slot);
     for (u32 i = 0; i < s.playerCount; ++i)
-        if (s.slots[i].connected && matchflow::matchSide(world.rules, i) != side) ++s.slots[i].score;
+        if (s.slots[i].connected && matchflow::matchSide(sides, i) != side) ++s.slots[i].score;
     if (s.slots[slot].lives > 0) --s.slots[slot].lives;
 }
 

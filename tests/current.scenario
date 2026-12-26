@@ -3,7 +3,7 @@
 seed 7
 scene scenes/current.scene
 ticks 600
-tick 599 props[0].position == -1.5096998 -0.44896224 -3.601225
-tick 599 props[5].position == -2.316968 -0.36544192 -2.3057494
-tick 599 props[12].position == -2.96942 -0.47415647 1.3879015
-tick 599 props[23].position == -0.4304861 -0.3576873 -0.47392076
+tick 599 props[0].position == -0.71335226 -0.44107422 -3.1165469
+tick 599 props[5].position == -1.1090158 -0.37880284 -2.00435
+tick 599 props[12].position == -2.1979058 -0.4510246 1.540109
+tick 599 props[23].position == 0.62848157 -0.39823255 0.49732423

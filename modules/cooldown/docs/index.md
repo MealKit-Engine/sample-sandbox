@@ -2,13 +2,19 @@
 
 Tick-based cooldowns for skills and actions: "push can be used again 0.5 s after the last push". Includes a fill bar `.ui` component for the HUD.
 
-- Version 0.2.0, engine 0.9, no required modules
+- Version 0.3.0, engine 0.9, no required modules
 - State: `cooldown::Cooldown` (two `u32` fields)
 - Simulation: `sim/Cooldown.h`, screen: `view/CooldownView.h`, UI: `modules/cooldown/ui/cooldown_bar.ui`
 
+## In the editor
+
+[Modules] > cooldown > **Demo**, once the project's game code is built. Three skills to press, with their waits as sliders: a refused press, a wait changed while it runs, and a reset. The window ends with the code a game needs for it.
+
+![The cooldown demo](images/demo.png)
+
 ## Designer surface
 
-System `cooldown`. Registered for module composition (engine docs/MODULES.md "Registered systems"); a game that uses `assets/game.compose` (engine docs/MODULES.md "Composition") runs it through `systems::Runner`; without composition a programmer connects the module as below.
+System `cooldown`. Registered for module composition (engine docs/MODULES.md "Registered systems"); the engine does not run composition yet, so today a programmer still connects the module as below.
 
 | | |
 |---|---|
@@ -91,5 +97,6 @@ Both fields are declared with `MEALKIT_FIELD`. When the cooldown is a field of y
 
 ## Version history
 
+- 0.3.0: demo in the editor (`editor/`)
 - 0.2.0: registered system `cooldown` and `cooldown::Tuning` (needs an engine with `mealkit/core/SystemRegistry.h`)
 - 0.1.0: first version (`Cooldown`, `tryUse`, `start`, `ready`, `remaining`, `reset`, `readiness`, `secondsLeft`, `cooldown_bar.ui`)

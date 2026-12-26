@@ -1,7 +1,10 @@
 # MealKit module files (sha256  path). tools\module.ps1 update replaces a file only while its hash matches.
-source registry effects 0.1.1 ff57dfe57f5a773580b6103e89c691b4c551e8ab https://github.com/KingProtea99/module-effects v0.1.1
-87ac6029960e8349bed06e6f8241c9284e02b2d9a32fde477e08bb6abd758fae  docs/index.md
+source registry effects 0.3.0 e9de0133afc2540c8808d5bd9ca08ff3943cb868 https://github.com/KingProtea99/module-effects v0.3.0
+065507690ba16ecb67dbf89c03d40d51cfb9e88d1d0fe9df659a721c921b82c4  docs/images/demo.png
+a3998a5b2390b37d506f2d1c911ae663b3109a5a53432d2c93530d7e110c1907  docs/index.md
+1a2bd570611cebc72e389593440f71b5b4d456345b9eb9db1b14b6d3671f7969  editor/Demo.cpp
 f6f4c6eac2951520252a60a045ac4a2b0f6b6c65b345021dd2870212027187eb  LICENSE
-806826149c7c737363ac17725bceb00c32d5c02a5a1e03471586a39109761c50  module.txt
+c31cb563cf22a39a71a6d442c83f2094a3b608b408abda4843511b465fd812de  module.txt
 500c100d97a4cbe95e901c4abc57ccf0292f173355f643fb23943df72c19eefe  README.md
-75fb1982486e0a1dc4d75d9fb5e151d54971c1f445382d9d447d8fb10f560e4b  sim/Effects.h
+8f0cebf2804666d7702788f40e1350467e572da4702df3e8c25ff4cdb4b32825  sim/Effects.h
+d6de3c4024984f8a90aed64df450ef02d3a286fc27266d64c6da62922a703b3c  sim/EffectsSystem.cpp

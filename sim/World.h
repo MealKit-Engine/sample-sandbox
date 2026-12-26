@@ -7,7 +7,7 @@
 #include "mealkit/session/Session.h"
 #include "mealkit/physics/PhysicsWorld.h"
 #include "mealkit/scene/Scene.h"
-#include "matchflow/sim/MatchFlow.h" // source module modules/matchflow
+#include "matchflow/sim/MatchFlowSystem.h" // source module modules/matchflow, composed in assets/game.compose
 #include "mealkit/sim/Movement.h"
 #include "mealkit/sim/NavGrid.h"
 #include "mealkit/sim/Pool.h"
@@ -19,10 +19,7 @@
 #include "ai/sim/Route.h"
 #include "ai/sim/Utility.h"
 #include "cooldown/sim/Cooldown.h" // source module modules/cooldown (docs/MODULES.md)
-#include "effects/sim/Effects.h"   // combat modules (G2): tags, stats, effects, health
-#include "health/sim/Health.h"
-#include "stats/sim/Stats.h"
-#include "tags/sim/Tags.h"
+#include "effects/sim/Effects.h"   // the combat kit (tags, stats, effects, health) is composed under `kind Pawn`
 #include "sim/Objects.h"
 #include "sim/Tables.h"
 #include "sim/Tuning.h"
@@ -67,7 +64,6 @@ static_assert(sizeof(GameInput) == mealkit::session::kInputBytes);
 using mealkit::sim::Id;
 using mealkit::sim::TickTimer;
 struct Controller;
-inline constexpr u32 kStatSpeed = 0; // stats index: movement speed scale (1000 = 1.0)
 struct Pawn;
 
 enum class PawnKind : u8 { Runner }; // the movement mode comes from the body kind (tables/bodies.table movement)
@@ -79,9 +75,6 @@ MEALKIT_STRUCT(Pawn) {
     MEALKIT_FIELD(Id<Controller>, owner, {}, "조종하는 컨트롤러");
     MEALKIT_FIELD(Vec3, position, {}, "위치");
     MEALKIT_FIELD(Vec3, velocity, {}, "속도");
-    MEALKIT_FIELD(health::Health, health, {}, "체력");
-    MEALKIT_FIELD(stats::Stats, stats, {}, "능력치 (0 = 이동 속도 배율, 1000 = 1.0)");
-    MEALKIT_FIELD(effects::EffectList, effects, {}, "걸린 효과 (어지러움)");
     MEALKIT_FIELD(mealkit::sim::Mover, mover, {}, "이동 (모드, 물리 바디, 땅에 닿음)");
 };
 
@@ -149,14 +142,14 @@ inline GameEvent makeEvent(EventKind kind, u8 player, Vec3 position, f32 value) 
 }
 inline constexpr u32 kMaxEventsPerTick = 64;
 
-// Match phase (matchflow module modules/matchflow, driven by sim/Match.cpp): nobody moves outside Playing. The screen flow opens the results screen at Results
+// Match phase (matchflow module modules/matchflow, composed under `kind Match`, driven by sim/Match.cpp): nobody moves outside Playing. The screen flow
+// opens the results screen at Results. Read it with matchFlow(state).
 using MatchPhase = matchflow::FlowPhase;
 
 // The whole simulation state (the real state of physics bodies is inside PhysicsWorld; positions/rotations are copied here every tick).
 // The view draws by interpolating the WorldState of the previous tick and this tick.
 MEALKIT_STRUCT(WorldState) {
     MEALKIT_FIELD(u32, tick, 0, "틱");
-    MEALKIT_FIELD(matchflow::MatchFlow, flow, {}, "매치 흐름 (단계, 라운드, 승자)");
     MEALKIT_FIELD(u32, playerCount, 0, "플레이어 수");
     MEALKIT_ARRAY(PlayerSlot, mealkit::session::kMaxPlayers, slots, "플레이어 슬롯");
     MEALKIT_FIELD(mealkit::sim::Pool<Controller>, controllers, {}, "컨트롤러");
@@ -180,11 +173,12 @@ struct World {
     // Pool capacities are set at match start: boxes = box count, controllers = players + AI, Pawns = controllers × 2.
     // propKinds: box kind table (app/ reads it from tables/props.table and passes it)
     // playerBodies: bodies.table row index per player (loadout, 0 if none)
-    // composition: assets/game.compose (the app reads it)
+    // composition, flowRows: assets/game.compose and tables/flow.table (the app reads them)
     void reset(u64 seed, u32 playerCount, u32 propOverride, const Tuning& tuning,
                const mealkit::sim::Table<PropKind>& propKinds, const mealkit::sim::Table<BodyKind>& bodyKinds,
                const std::vector<u32>& playerBodies, const mealkit::scene::Scene& scene, mealkit::asset::ModelCache& models,
-               u32 tickRate, const mealkit::systems::Composition& composition, u32 physicsThreads = 0);
+               u32 tickRate, const mealkit::systems::Composition& composition, const mealkit::sim::Table<FlowRow>& flowRows,
+               u32 physicsThreads = 0);
     // Changes tuning mid-match (editor solo play only: in multiplayer, differing per peer would desync)
     void setTuning(const Tuning& value);
     void step(const mealkit::session::TickInputs& inputs);
@@ -203,12 +197,8 @@ struct World {
     std::vector<PropSpawn> propSpawns;
     Vec3 arenaMin, arenaMax; // match area (MatchArea): width/depth = AI/box range, bottom = death, top = dropping boxes again
     Tuning tuning;
-    matchflow::MatchRules rules; // from tuning (sim/Match.cpp matchRules)
     mealkit::sim::Table<PropKind> propKinds; // box kinds (a table that goes into the content hash)
     mealkit::sim::Table<BodyKind> bodyKinds; // character body kinds (a player slot's body is the row index)
-    tags::Registry tagRegistry;                      // gameplay tags interned at reset (not state: rebuilt the same way on every peer)
-    tags::u16 dazedTag = tags::kNone;                // "State.Dazed"
-    std::array<effects::EffectDef, 1> effectDefs;    // effect 1 = dazed (built from tuning at reset and setTuning)
     // Scene solids a `joint` object makes dynamic: the view draws them at their physics pose instead of the placed one (same on every peer, not state)
     struct LinkedSolid {
         u32 entity = 0; // scene object id
@@ -233,8 +223,12 @@ struct World {
 };
 
 // Lookups also used by the view side (read only)
+// Phase, round and winners. Without matchflow in game.compose the match has no phases: always Playing, no rounds
+matchflow::MatchFlow matchFlow(const WorldState& state);
 // The Pawn a player slot currently controls (nullptr while waiting to respawn)
 const Pawn* playerPawn(const WorldState& state, u32 slot);
+// A value the composition gives the Pawn a player slot controls ("speed", "healthRatio"; ComponentStore::value). fallback without one
+f32 playerValue(const WorldState& state, u32 slot, const char* output, f32 fallback);
 // The push cooldown of the Pawn a player slot controls (nullptr while waiting to respawn)
 const cooldown::Cooldown* playerPushCooldown(const WorldState& state, u32 slot);
 // The player slot controlling a Pawn (kNoPlayer for AI or empty controllers)

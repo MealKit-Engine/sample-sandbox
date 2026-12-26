@@ -1,4 +1,4 @@
-// Vendored copy of module-health 0.2.0; change it in that repo (tools\module.ps1 update), not here.
+// Vendored copy of module-health 0.5.0; change it in that repo (tools\module.ps1 update), not here.
 #pragma once
 
 #include "mealkit/core/Reflect.h"
@@ -16,6 +16,14 @@ using mealkit::u8;
 
 MEALKIT_ENUM(DamageResult, u8, Ignored, Hit, Killed)
 
+// Designer numbers for the registered system (sim/HealthSystem.cpp), in health points (not fixed-point)
+MEALKIT_STRUCT(Tuning) {
+    MEALKIT_FIELD(mealkit::f32, maxHealth, 100.0f, "Max health|range=1..100000");
+    MEALKIT_FIELD(mealkit::Ticks, hitProtection, {}, "No damage after a hit (s)");
+    MEALKIT_FIELD(mealkit::Ticks, respawnDelay, mealkit::Ticks::seconds(3.0f), "Respawn wait (s)");
+    MEALKIT_FIELD(mealkit::Ticks, spawnProtection, mealkit::Ticks::seconds(1.0f), "No damage after respawn (s)");
+};
+
 MEALKIT_STRUCT(Health) {
     MEALKIT_FIELD(i32, current, 0, "Current health");
     MEALKIT_FIELD(i32, max, 0, "Max health");
@@ -24,6 +32,7 @@ MEALKIT_STRUCT(Health) {
     MEALKIT_FIELD(mealkit::sim::TickTimer, respawn, {}, "Respawn allowed at");
     MEALKIT_FIELD(u32, lastAttacker, 0, "Game id of the last attacker (0 = none)");
     MEALKIT_FIELD(u8, lastKind, 0, "Damage kind of the last hit");
+    MEALKIT_FIELD(i32, taken, 1000, "Share of damage taken by the registered system (1000 = as dealt)");
 };
 
 // Full health. Use at spawn.

@@ -39,9 +39,8 @@ Intent intentFromInput(const GameInput& in) {
 // aiPathsPerTick per tick. Wander picks a new nearby point every aiThink and sometimes jumps or pushes then.
 constexpr u32 kMaxCandidates = 32; // Pawns an AI can look at (more are ignored, in slot order)
 
-mealkit::i32 healthFixed(const Pawn& pawn) { // 0..1000
-    return pawn.health.max > 0 ? static_cast<mealkit::i32>(static_cast<mealkit::i64>(pawn.health.current) * ai::kOne / pawn.health.max) : ai::kOne;
-}
+// 0 (dead) to 1, from whichever system of the composition gives it (the health module); 1 without one: that Pawn can't be hurt
+f32 healthRatio(const World& world, u32 pawnSlot) { return world.state.parts.value("Pawn", pawnSlot, "healthRatio", 1.0f); }
 
 Intent thinkAI(World& world, Controller& c, const Pawn& pawn, u32 selfId, const ai::Candidate* candidates, u32 candidateCount,
                u32& pathBudget) {
@@ -67,7 +66,7 @@ Intent thinkAI(World& world, Controller& c, const Pawn& pawn, u32 selfId, const 
         if (known) {
             const mealkit::i32 near = ai::response(ai::Curve::Inverse, ai::normalize(static_cast<mealkit::i32>(dist * 1000.0f), 0, // const-ok: m → mm
                                                                                       static_cast<mealkit::i32>(t.aiChaseRange * 1000.0f))); // const-ok: m → mm
-            const mealkit::i32 healthy = healthFixed(pawn);
+            const mealkit::i32 healthy = static_cast<mealkit::i32>(healthRatio(world, c.pawn.slot) * static_cast<f32>(ai::kOne));
             chase = ai::Score().mul(near).mul(healthy).done(2);
             flee = ai::Score().mul(near).mul(ai::kOne - healthy).done(2);
         }
@@ -153,9 +152,9 @@ void drawNav(const World& world) {
 }
 
 // Pushing knocks nearby ragdoll Pawns down (other movement modes aren't pushed, as before). The pusher itself is at distance 0.
-// Every other Pawn in range also takes combat effects: push damage (health module) and daze (effects module: slower, can't push).
-// Attacker = player slot + 1 (0 = AI)
-void knockRagdolls(World& world, const Vec3& center, u32 attacker) {
+// Every other Pawn in range also takes push damage and the daze effect, if game.compose gives Pawns `health` and `effects`
+constexpr mealkit::u16 kDaze = 1; // number of the effect a push applies (effect[0] in game.compose): slower, and can't push
+void knockRagdolls(World& world, const Vec3& center) {
     const Tuning& t = world.tuning;
     for (auto [id, other] : world.state.pawns) { // Pawn slot order
         const Vec3 d = other.position - center;
@@ -168,9 +167,8 @@ void knockRagdolls(World& world, const Vec3& center, u32 attacker) {
             mealkit::sim::knockRagdoll(world.physics, other.mover, t.knockdown.value,
                                        Vec3{dir.x, 0.0f, dir.z} * (t.pushSpeed * strength) + Vec3{0.0f, t.pushLift * strength, 0.0f});
         }
-        if (t.maxHealth > 0 && t.pushDamage > 0)
-            health::damage(other.health, static_cast<mealkit::i32>(t.pushDamage) * stats::kOne, attacker, 0, world.state.tick);
-        effects::apply(other.effects, world.effectDefs.data(), static_cast<u32>(world.effectDefs.size()), 1, attacker, world.state.tick);
+        world.systems.act(world.state.parts, "Pawn", id, "health", "damage", static_cast<f32>(t.pushDamage), world.state.tick);
+        world.systems.act(world.state.parts, "Pawn", id, "effects", "apply", static_cast<f32>(kDaze), world.state.tick);
     }
 }
 
@@ -178,20 +176,21 @@ void movePawn(World& world, Id<Pawn> pawnId, Pawn& p, const Intent& intent, u8 p
     const u32 selfId = pawnId.slot + 1; // AI and noise ids (0 = nobody)
     const Tuning& t = world.tuning;
     const BodyKind* body = bodyOf(world, player);
-    // body kind (loadout) times the speed stat (daze lowers it)
-    const f32 speedScale = (body ? body->speedScale : 1.0f) * (static_cast<f32>(stats::value(p.stats, kStatSpeed)) / static_cast<f32>(stats::kOne));
+    // body kind (loadout) times the composition's speed (effects: daze lowers it)
+    const f32 speedScale = (body ? body->speedScale : 1.0f) * world.state.parts.value("Pawn", pawnId.slot, "speed", 1.0f);
     // Water at the feet: everyone wades, Kinematic bodies swim
     const f32 wet = mealkit::sim::waterDepth(world.waters, p.position - Vec3{0.0f, p.mover.halfHeight, 0.0f});
     const Vec3 current = mealkit::sim::waterFlow(world.waters, p.position - Vec3{0.0f, p.mover.halfHeight, 0.0f});
     if (mealkit::sim::move(world.physics, p.mover, intent.move, t.move, speedScale, t.gravity, world.tickDt, wet, {}, current))
         world.events.push(makeEvent(EventKind::Jump, player, p.position, 0.0f));
 
-    const bool dazed = tags::has(p.effects.granted, world.dazedTag); // "can act" check by tag
-    if (intent.push && !dazed && 
+    const effects::Unit* unit = world.state.parts.find<effects::Unit>("Pawn", pawnId.slot, "effects");
+    const bool dazed = unit && effects::stacksOf(unit->list, kDaze) > 0;
+    if (intent.push && !dazed &&
         world.systems.act(world.state.parts, "Pawn", pawnId, "cooldown", "use", 0.0f, world.state.tick)) {
         pushProps(world, p.position);
         ai::emit(world.state.noises, p.position, t.pushNoise, selfId, world.state.tick); // AI hears it
-        knockRagdolls(world, p.position, player == kNoPlayer ? 0u : player + 1u);
+        knockRagdolls(world, p.position);
         world.events.push(makeEvent(EventKind::Push, player, p.position, t.pushRadius));
     }
 }
@@ -211,6 +210,12 @@ const cooldown::Cooldown* playerPushCooldown(const WorldState& state, u32 slot) 
     if (slot >= state.playerCount) return nullptr;
     const Controller* c = state.controllers.get(state.slots[slot].controller);
     return c && state.pawns.get(c->pawn) ? state.parts.find<cooldown::Cooldown>("Pawn", c->pawn.slot, "cooldown") : nullptr;
+}
+
+f32 playerValue(const WorldState& state, u32 slot, const char* output, f32 fallback) {
+    if (slot >= state.playerCount) return fallback;
+    const Controller* c = state.controllers.get(state.slots[slot].controller);
+    return c && state.pawns.get(c->pawn) ? state.parts.value("Pawn", c->pawn.slot, output, fallback) : fallback;
 }
 
 const Pawn* playerPawn(const WorldState& state, u32 slot) {
@@ -247,8 +252,6 @@ void createControllers(World& world) {
 Id<Pawn> spawnPawn(World& world, const Vec3& position, const BodyKind* body) {
     Pawn p;
     p.position = position;
-    health::init(p.health, static_cast<mealkit::i32>(world.tuning.maxHealth) * stats::kOne);
-    stats::define(p.stats, kStatSpeed, stats::kOne, 0, 4 * stats::kOne);
     const Id<Pawn> id = world.state.pawns.create(p);
     mealkit::sim::MoverShape shape;
     shape.position = position;
@@ -303,7 +306,7 @@ void controlPawns(World& world) {
     u32 candidateCount = 0;
     for (auto [pawnId, other] : s.pawns) {
         if (candidateCount == kMaxCandidates) break;
-        if (!other.health.dead) candidates[candidateCount++] = {pawnId.slot + 1, other.position, other.mover.body};
+        if (healthRatio(world, pawnId.slot) > 0.0f) candidates[candidateCount++] = {pawnId.slot + 1, other.position, other.mover.body};
     }
     for (auto [id, c] : s.controllers) { // controller order = player slot order, then AI
         Pawn* p = s.pawns.get(c.pawn);
@@ -341,7 +344,7 @@ void usePads(World& world) {
 void removeFallenPawns(World& world) {
     WorldState& s = world.state;
     for (auto [pawnId, p] : s.pawns) {
-        const bool hurtToDeath = world.tuning.maxHealth > 0 && p.health.dead; // health reached 0 (push damage)
+        const bool hurtToDeath = healthRatio(world, pawnId.slot) <= 0.0f; // push damage, or a flow row's
         if (p.position.y >= world.arenaMin.y && !hurtToDeath) continue;
         const u8 player = pawnPlayer(s, p);
         if (Controller* c = s.controllers.get(p.owner)) {
@@ -384,27 +387,6 @@ void setPresence(World& world, const mealkit::sim::Presence& presence) {
     c.slot = presence.player;
     c.spawnIndex = s.controllers.count(); // a spawn spot that doesn't overlap existing controllers
     slot.controller = s.controllers.create(c);
-}
-
-void buildCombat(World& world) {
-    const char* const names[] = {"State.Dazed"};
-    world.tagRegistry.build(names, 1);
-    world.dazedTag = world.tagRegistry.find("State.Dazed");
-    effects::EffectDef d;
-    d.duration = world.tuning.dazeTime.value;
-    d.stacking = effects::Stacking::Refresh;
-    d.stat = static_cast<u8>(kStatSpeed);
-    d.op = stats::ModOp::PercentAdd;
-    d.amount = -static_cast<mealkit::i32>(world.tuning.dazeSlow) * 10; // percent → 1/1000
-    effects::setGrantTag(d, world.tagRegistry, "State.Dazed");
-    world.effectDefs[0] = d;
-}
-
-void updateEffects(World& world) {
-    effects::PeriodicHits hits; // dazed has no periodic part
-    for (auto [id, p] : world.state.pawns) // Pawn slot order
-        effects::step(p.effects, world.effectDefs.data(), static_cast<u32>(world.effectDefs.size()), world.tagRegistry, world.state.tick,
-                      p.stats, hits);
 }
 
 void sensePawns(World& world) {

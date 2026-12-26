@@ -1,7 +1,11 @@
 # MealKit module files (sha256  path). tools\module.ps1 update replaces a file only while its hash matches.
-source registry matchflow 0.1.0 3db9e5d722001a8ea0f1c59d16fa296b79333142 https://github.com/KingProtea99/module-matchflow v0.1.0
-c3725239e0f110e49df7386de0bf91c646b82a37584802e4ea6d54c7320e00e6  docs/index.md
+source registry matchflow 0.3.0 8ff4751951ef63db56305021d3785de0f336d5c8 https://github.com/KingProtea99/module-matchflow v0.3.0
+8c6462c3fa5881c83a67436f418f5e3b9a0c3eaec0ef8b15501aacb487b55a98  docs/images/demo.png
+fcb7b0dffdb8103211f710dad3fd42d3da79d74ad12b1052772576c827256106  docs/index.md
+c0ca6867ceccc1fd1c76bdaab412bc69172f7e5136b63eaf7580b8563c6543b3  editor/Demo.cpp
 f6f4c6eac2951520252a60a045ac4a2b0f6b6c65b345021dd2870212027187eb  LICENSE
-9431ccb8d4712d9b5fe41412549661ba2cc0e99380a2d8d859b34783ccab8b78  module.txt
+3d99a78c0ca118c5703ab25d2bba6d4a3e24921a0742c09ed23cfb131eb7cde1  module.txt
 35369c44f2c1919d089b49627e2bb93f0c832cc568aa30eb58ee3c9615c544ce  README.md
 93aa6d1b28053bb0e04bc02eac1981794553068822dd35bfd0aa586beba944c5  sim/MatchFlow.h
+b5c680a95ee1f244b803a237326e4541e9612be0a2886f803e066d8858cdd3bf  sim/MatchFlowSystem.cpp
+8a0bfe9a1955676a65e747ce4c64d1ff9cedde5f1238b4e0cf06acf7ea8dda7e  sim/MatchFlowSystem.h

@@ -8,19 +8,20 @@ using namespace mealkit;
 
 namespace sandbox {
 
-void fillHud(const WorldState& state, const Tuning& tuning, u8 localPlayer, const ViewTuning& look,
+void fillHud(const WorldState& state, u32 roundLength, u8 localPlayer, const ViewTuning& look,
              const std::array<std::string, session::kMaxPlayers>& names, HudVm& vm) {
     const f32 rate = static_cast<f32>(reflect::tickRate());
-    const u32 left = state.flow.phaseEnd.remaining(state.tick);
-    vm.countdown = state.flow.phase == MatchPhase::Countdown ? (left + static_cast<u32>(rate) - 1) / static_cast<u32>(rate) : 0;
-    if (tuning.roundLength.value == 0) {
+    const matchflow::MatchFlow flow = matchFlow(state);
+    const u32 left = flow.phaseEnd.remaining(state.tick);
+    vm.countdown = flow.phase == MatchPhase::Countdown ? (left + static_cast<u32>(rate) - 1) / static_cast<u32>(rate) : 0;
+    if (roundLength == 0) {
         vm.time = static_cast<f32>(state.tick) / rate; // endless match: elapsed time
         vm.go = false;
     } else {
-        vm.time = state.flow.phase == MatchPhase::Countdown ? static_cast<f32>(tuning.roundLength.value) / rate
-                  : state.flow.phase == MatchPhase::Playing ? static_cast<f32>(left) / rate
+        vm.time = flow.phase == MatchPhase::Countdown ? static_cast<f32>(roundLength) / rate
+                  : flow.phase == MatchPhase::Playing ? static_cast<f32>(left) / rate
                                                        : 0.0f;
-        vm.go = state.flow.phase == MatchPhase::Playing && tuning.roundLength.value - left < static_cast<u32>(rate);
+        vm.go = flow.phase == MatchPhase::Playing && roundLength - left < static_cast<u32>(rate);
     }
     vm.playersCount = std::min<u32>(state.playerCount, session::kMaxPlayers);
     for (u32 i = 0; i < vm.playersCount; ++i) {

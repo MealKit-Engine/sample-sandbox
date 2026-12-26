@@ -1,14 +1,14 @@
 # MealKit UI (hand-written): name tag drawn over each character (world UI, ui.drawAt). View model: NameTagVm.
 @format ui 1
-board nametag 200 52
+board nametag 200 68
   frame tag
     pos 0 0
-    size 200 52
+    size 200 68
     constraints leftright topbottom
-    layout row
+    layout column
     justify center
     align center
-    gap 8
+    gap 4
     frame pill
       size hug hug
       layout row
@@ -32,6 +32,14 @@ board nametag 200 52
         fontSize 20
         color $accent
         visible you
+      end
+    end
+    frame health
+      size 120 10
+      visible hasHealth
+      use bar modules/health/ui/health_bar.ui
+        size fill 10
+        set fill widthRatio healthRatio
       end
     end
   end

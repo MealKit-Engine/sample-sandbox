@@ -128,7 +128,7 @@ void GameSession::update(game::GameContext& ctx, f64 dt) {
     if (sim().started()) {
         const WorldState& s = sim().world().state;
         flow.inMatch = true;
-        flow.results = s.flow.phase == MatchPhase::Results;
+        flow.results = matchFlow(s).phase == MatchPhase::Results;
         flow.playerCount = s.playerCount;
         for (u32 i = 0; i < s.playerCount; ++i) flow.score[i] = s.slots[i].falls;
         flow.lowestFirst = true; // fewest falls wins
@@ -185,7 +185,7 @@ void GameSession::update(game::GameContext& ctx, f64 dt) {
         m_water.splashes.clear();
         if (saveNow) game::writeSave(m_save, ctx.userFolder, "progress", kSaveVersion);
         // Staging from simulation phases: every peer sees the same tick, so shared cutscenes start together
-        const MatchPhase phase = world.state.flow.phase;
+        const MatchPhase phase = matchFlow(world.state).phase;
         if (phase != m_lastPhase) {
             if (phase == MatchPhase::Countdown && !look.camera.introCutscene.empty())
                 m_camera.brain.playCutscene(m_camera.cutscenes, look.camera.introCutscene);
@@ -210,12 +210,13 @@ void GameSession::update(game::GameContext& ctx, f64 dt) {
     const u8 me = session.localPlayer();
     m_prediction.begin();
     sim().forEachPendingInput([&](u32, const session::PlayerInput& in) { m_prediction.addInput(world, me, in); });
-    m_prediction.update(static_cast<f32>(dt), look.prediction, world.state.flow.phase == MatchPhase::Playing && playerPawn(world.state, me));
+    m_prediction.update(static_cast<f32>(dt), look.prediction, matchFlow(world.state).phase == MatchPhase::Playing && playerPawn(world.state, me));
 
     // Game screen UI: state → view model, button actions (changes to the simulation go through confirmed commands)
     std::array<std::string, session::kMaxPlayers> names;
     for (u32 i = 0; i < names.size(); ++i) names[i] = screens::Flow::playerName(session, i);
-    fillHud(sim().world().state, sim().world().tuning, session.localPlayer(), look, names, m_hudVm);
+    const matchflow::Tuning* rules = world.systems.matchSettings<matchflow::Tuning>("matchflow"); // from assets/game.compose
+    fillHud(world.state, rules ? rules->roundLength.value : 0u, session.localPlayer(), look, names, m_hudVm);
     m_save.playSeconds += static_cast<f32>(dt);
     m_saveTimer += dt;
     if (m_saveTimer >= 30.0) {
@@ -317,6 +318,9 @@ void GameSession::buildFrame(game::GameContext& ctx, f64 now, render::FrameParam
         tag.name = screens::Flow::playerName(ctx.session, slot);
         tag.you = slot == localPlayer;
         tag.color = look.playerColors[slot];
+        const f32 health = playerValue(current, slot, "healthRatio", -1.0f); // no system gives it: no bar
+        tag.hasHealth = health >= 0.0f;
+        tag.healthRatio = tag.hasHealth ? health : 1.0f;
         ctx.ui.drawAt(m_nameTag, at + Vec3{0.0f, look.nameTagHeight, 0.0f}, tag);
     }
     m_effects.draw(m_viewTime, look.shockwave, ctx.models.boxMesh(), out);
@@ -331,7 +335,7 @@ void GameSession::debugUi(game::GameContext& ctx) {
     ImGui::SetNextWindowPos(ImVec2(ctx.viewport.x + 10.0f, ctx.viewport.y + 10.0f), ImGuiCond_FirstUseEver);
     if (ImGui::Begin("Sandbox", nullptr, ImGuiWindowFlags_AlwaysAutoResize)) {
         ImGui::Text("tick %u | player %u of %u | phase %u", state.tick, ctx.session.localPlayer() + 1, state.playerCount,
-                    static_cast<u32>(state.flow.phase));
+                    static_cast<u32>(matchFlow(state).phase));
         ImGui::Text("pawns %u | boxes %u | moving bodies %u", state.pawns.count(), state.props.count(), world.activeBodies());
         for (u32 i = 0; i < state.playerCount; ++i) ImGui::Text("P%u falls %u", i + 1, state.slots[i].falls);
         if (ImGui::Button("Shockwave (F8)")) sim::sendCommand(ctx.session, DebugShockwave{});
