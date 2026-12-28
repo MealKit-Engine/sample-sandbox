@@ -1,4 +1,4 @@
-// Vendored copy of module-camrig 0.3.0; change it in that repo (tools\module.ps1 update), not here.
+// Vendored copy of module-camrig 0.3.2; change it in that repo (tools\module.ps1 update), not here.
 // The two camera controls: turning around a character in 3D, and following one in 2D.
 #include "camrig/view/Orbit.h"
 #include "camrig/view/Side2D.h"

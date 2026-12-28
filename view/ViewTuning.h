@@ -35,8 +35,6 @@ inline mealkit::scene::VirtualCameraFields defaultMenuCamera() {
 }
 
 MEALKIT_STRUCT(CameraTuning) {
-    MEALKIT_FIELD(f32, orbitSensitivity, 0.005f, "회전 감도 (rad/픽셀)");
-    MEALKIT_FIELD(f32, zoomStep, 2.0f, "휠 한 칸 줌 (m)");
     MEALKIT_FIELD(f32, nearPlane, 0.1f, "가까운 자르기 면 (m)");
     MEALKIT_FIELD(f32, farPlane, 1000.0f, "먼 자르기 면 (m)");
     MEALKIT_FIELD(mealkit::scene::VirtualCameraFields, fallback, defaultFollowCamera(), "기본 카메라 (씬에 가상 카메라가 없을 때)");
@@ -109,8 +107,6 @@ MEALKIT_STRUCT(ViewTuning) {
                                 Color::rgb(20, 184, 166), Color::rgb(249, 115, 22)}),
                   "플레이어 색");
     MEALKIT_FIELD(f32, nameTagHeight, 2.1f, "이름표 높이 (캐릭터 발 위, m)");
-    MEALKIT_FIELD(f32, resultsSeconds, 20.0f, "결과 화면 뒤 방장이 자동으로 로비로 돌아가기까지 (초)");
-    MEALKIT_FIELD(f32, chatShowSeconds, 8.0f, "매치 중 새 채팅 줄을 보여 주는 시간 (초)");
     MEALKIT_FIELD(mealkit::u32, badPingMs, 150, "핑을 나쁨(빨강)으로 보이는 왕복 시간 (ms)");
     MEALKIT_FIELD(PropColors, propColors,
                   (PropColors{Color::rgb(232, 98, 82), Color::rgb(245, 176, 65), Color::rgb(92, 172, 238),

@@ -1,4 +1,4 @@
-// Vendored copy of module-screens 0.3.0; change it in that repo (tools\module.ps1 update), not here.
+// Vendored copy of module-screens 0.3.3; change it in that repo (tools\module.ps1 update), not here.
 #pragma once
 
 #include "mealkit/core/Reflect.h"

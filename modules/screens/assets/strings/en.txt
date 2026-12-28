@@ -65,6 +65,7 @@ reject.full = The room is full
 reject.started = The match in this room has already started
 reject.input = This room only takes players using {host}
 reject.crossplay = Crossplay is off and the host plays on another system ({host})
+reject.kicked = The host removed you from the room
 content.scene = scene
 content.models = models
 content.tuning = tuning

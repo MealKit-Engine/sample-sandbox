@@ -13,6 +13,7 @@ namespace {
 
 using mealkit::physics::BodyDesc;
 using mealkit::physics::Motion;
+constexpr u32 kMaxVisitors = 64; // Pawn slots flow rows and zones can reach (Runner::setVisitors)
 namespace scene = mealkit::scene;
 
 // Links for the scene's `joint` objects, in scene order. A name that isn't a solid (or empty) is the world: a small static body at the anchor
@@ -235,6 +236,13 @@ void World::step(const mealkit::session::TickInputs& tickInputs) {
     sensePawns(*this);
     senseProps(*this);
     const MatchPhase phase = matchFlow(state).phase;
+    // Every Pawn with where it stands: what flow rows mean by the target All (a match event reaches everyone)
+    u32 everyone[kMaxVisitors];
+    Vec3 positions[kMaxVisitors];
+    u32 visitors = 0;
+    for (auto [id, pawn] : state.pawns)
+        if (visitors < kMaxVisitors && id.slot < kMaxVisitors) everyone[visitors] = id.slot, positions[visitors++] = pawn.position;
+    systems.setVisitors("Pawn", everyone, positions, visitors);
     systems.step(state.parts, state.tick); // module systems and flow rows, in the order of assets/game.compose
     onPhaseChange(*this, phase);           // a flow row can end the round (matchflow.finishRound)
     // End of tick: delete bodies of objects deleted this tick in slot order, and put objects created this tick into iteration from the next tick

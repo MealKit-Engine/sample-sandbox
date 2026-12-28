@@ -5,3 +5,16 @@ row combat_poison
 when effects.tick
 run health.damage
 amount 1
+
+# the host says hello when the match starts, and gives what the players choose (assets/dialogue/host.dialogue)
+row host_hello
+when matchflow.roundStart
+run dialogue.start
+with host.hello
+
+row host_tough
+when dialogue.event
+from give_tough
+run effects.apply
+target All
+amount 4

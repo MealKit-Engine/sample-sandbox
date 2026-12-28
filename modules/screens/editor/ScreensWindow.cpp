@@ -1,4 +1,4 @@
-// Vendored copy of module-screens 0.3.0; change it in that repo (tools\module.ps1 update), not here.
+// Vendored copy of module-screens 0.3.3; change it in that repo (tools\module.ps1 update), not here.
 // The Screens window: which file each screen comes from, a copy of it to restyle, and the module's text beside the project's.
 #include "mealkit/editor/ModuleDemo.h"
 

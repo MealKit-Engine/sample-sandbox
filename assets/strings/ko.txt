@@ -20,6 +20,14 @@ hud.push = 밀치기 준비 (왼쪽 클릭)
 hud.shockwave = 충격파 (F8)
 hud.respawn = 다시 나타나는 중...
 
+dialogue.host = 진행자
+dialogue.hello = 경기장에 온 걸 환영해요! 다른 사람을 밖으로 밀어내고, 자기는 떨어지지 마세요.
+dialogue.offer = 처음 몇 초 동안 모두를 조금 더 튼튼하게 해 줄까요?
+dialogue.offer.yes = 네, 부탁해요
+dialogue.offer.no = 아니요, 괜찮아요
+dialogue.tough = 자, 됐어요. 곧 사라지니 서두르세요!
+dialogue.brave = 용감하네요! 행운을 빌어요.
+
 hud.settings = 설정 (F10)
 settings.title = 설정
 settings.tab.display = 화면

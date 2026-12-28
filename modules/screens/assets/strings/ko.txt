@@ -65,6 +65,7 @@ reject.full = 방이 가득 찼습니다
 reject.started = 이미 매치가 시작된 방입니다
 reject.input = 이 방은 {host} 사용자만 받습니다
 reject.crossplay = 크로스플레이가 꺼져 있고 방장은 다른 시스템({host})에서 하고 있습니다
+reject.kicked = 방장이 방에서 내보냈습니다
 content.scene = 씬
 content.models = 모델
 content.tuning = 튜닝
