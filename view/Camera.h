@@ -3,7 +3,7 @@
 #include "sim/World.h"
 #include "view/ViewTuning.h"
 
-#include "camrig/view/Orbit.h"
+#include "camrig/view/CamrigSystem.h"
 #include "mealkit/asset/Cutscene.h"
 #include "mealkit/camera/Brain.h"
 #include "mealkit/input/Actions.h"
@@ -21,7 +21,8 @@ struct GameCamera {
 
     void load(const mealkit::scene::Scene& flat, const CameraTuning& tuning);
     // Every frame: actions orbit (rotate with look while held), turn (rotate immediately, pad), zoom (zoom amount)
-    void control(mealkit::Window& window, const mealkit::input::Actions& actions, const CameraTuning& tuning);
+    // How far they turn and zoom is `use camrig` in assets/game.compose
+    void control(mealkit::Window& window, const mealkit::input::Actions& actions, const mealkit::systems::Runner& systems);
     void release(mealkit::Window& window); // menus open: no turning
     // Moves the brain. target = my Pawn (nullptr while waiting to respawn), world for spring arm wall rays
     void update(const World& world, const Pawn* me, const mealkit::Vec3* target, mealkit::f32 dt, mealkit::f32 fov,

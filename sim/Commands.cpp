@@ -2,6 +2,7 @@
 #include "sim/Commands.h"
 #include "sim/Systems.h"
 
+#include "dialogue/sim/DialogueSystem.h" // source module modules/dialogue
 #include "mealkit/sim/Commands.h"
 
 #include <algorithm>
@@ -12,6 +13,10 @@ void applyCommands(World& world, const mealkit::session::TickInputs& inputs) {
     mealkit::sim::forEachCommand(inputs, [&](const mealkit::sim::Command& c) {
         if (mealkit::sim::Presence p; mealkit::sim::readPresence(c, p)) {
             setPresence(world, p);
+            return;
+        }
+        if (dialogue::DialogueInput in; c.read(in)) { // someone pressed next or a choice in the dialogue box
+            dialogue::input(world.systems, world.state.parts, in, world.state.tick);
             return;
         }
         if (DebugShockwave d; c.read(d)) {

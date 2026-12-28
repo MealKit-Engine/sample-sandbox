@@ -2,7 +2,7 @@
 
 Two ways for a player to move the game camera. Both are view-side only: nothing here enters the simulation.
 
-- Version 0.3.0, engine 0.9, requires the engine modules `camera`, `input`, `render`
+- Version 0.3.2, engine 0.9, requires the engine modules `camera`, `input`, `render`
 - `view/Orbit.h`: `camrig::OrbitControl`, turning and zooming the engine's `camera::Brain` (third person spring arm, the scene's virtual cameras, cutscenes)
 - `view/Side2D.h`: `camrig::Side2DCamera`, an orthographic side view on the XY plane that follows a point (`mealkit.project` `view2d`)
 
@@ -21,7 +21,7 @@ System `camrig`, a view system: composition turns it on and gives its numbers, a
 | | |
 |---|---|
 | Attaches to | `kind Match` |
-| Numbers | `camrig::Tuning`: `sensitivity`, `zoomStep` (`camrig::orbitSettings` gives `OrbitSettings`) |
+| Numbers | `camrig::Tuning`: `sensitivity`, `zoomStep` (`view/CamrigSystem.h`; `camrig::orbitSettings` gives `OrbitSettings`) |
 | Rows | none |
 | Scene objects | none |
 | Events | none |
@@ -80,5 +80,7 @@ cam.apply(ctx.viewport, rig, frame);        // orthographic view → frame
 
 ## Version history
 
+- 0.3.2: the composed numbers in a header (`view/CamrigSystem.h`), so a game can read them
+- 0.3.1: short summary, features, Korean text, cover and demo clip for the registry site
 - 0.3.0: demo in the editor (`editor/`)
 - 0.1.0: first version, from the engine 0.9.7 samples' orbit input and the `empty2d` template's follow camera

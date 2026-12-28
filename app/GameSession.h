@@ -1,6 +1,7 @@
 #pragma once
 
-#include "screens/app/Flow.h" // source module modules/screens
+#include "dialogue/view/DialogueBox.h" // source module modules/dialogue
+#include "screens/app/ScreensSystem.h" // source module modules/screens
 #include "app/ProjectSettings.h"
 #include "app/SaveData.h"
 #include "sim/World.h"
@@ -48,6 +49,7 @@ public:
     void update(mealkit::game::GameContext& ctx, mealkit::f64 dt) override;
     void buildFrame(mealkit::game::GameContext& ctx, mealkit::f64 now, mealkit::render::FrameParams& frame,
                     mealkit::render::DrawList& out) override;
+    bool reloadData(std::vector<std::string>& errors) override; // tables and game.compose edited during solo play
     void lobby(mealkit::session::Session& session, const mealkit::game::PlayOptions& options,
                const std::string& userFolder) override;
     void loadSave(const std::string& userFolder);
@@ -79,6 +81,7 @@ private:
     // Game screen UI (assets/ui): HUD and name tags above characters (world-space UI)
     mealkit::u32 m_hud = 0, m_nameTag = 0;
     HudVm m_hudVm;
+    dialogue::Box m_dialogue; // the match's conversation (`use dialogue` in assets/game.compose)
     // Progress data (saves/progress.save): saved at match start, on falls, and every 30 seconds
     SaveData m_save;
     bool m_saveLoaded = false;

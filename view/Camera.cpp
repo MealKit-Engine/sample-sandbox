@@ -10,8 +10,9 @@ void GameCamera::load(const scene::Scene& flat, const CameraTuning& t) {
     cutscenes.load();
 }
 
-void GameCamera::control(Window& window, const input::Actions& actions, const CameraTuning& t) {
-    orbit.control(window, actions, {t.orbitSensitivity, t.zoomStep}); // camrig module: orbit/turn/look/zoom actions
+void GameCamera::control(Window& window, const input::Actions& actions, const systems::Runner& systems) {
+    const camrig::Tuning* t = systems.viewSettings<camrig::Tuning>("camrig");
+    orbit.control(window, actions, t ? camrig::orbitSettings(*t) : camrig::OrbitSettings{}); // camrig module: orbit/turn/look/zoom actions
 }
 
 void GameCamera::release(Window& window) { orbit.release(window); }

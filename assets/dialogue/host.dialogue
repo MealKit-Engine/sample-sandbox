@@ -1,0 +1,10 @@
+@format dialogue 1
+# The host of the arena. Names after "event" are what rows of tables/flow.table listen to with `from`.
+
+=== host.hello
+dialogue.host: dialogue.hello
+dialogue.host: dialogue.offer
+-> dialogue.offer.yes
+    dialogue.host: dialogue.tough <<event give_tough>>
+-> dialogue.offer.no
+    dialogue.host: dialogue.brave

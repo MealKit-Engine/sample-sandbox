@@ -1,11 +1,12 @@
 # MealKit module files (sha256  path). tools\module.ps1 update replaces a file only while its hash matches.
-source registry camrig 0.3.0 45dec39087d93383316d1c86751333d9d69c4806 https://github.com/KingProtea99/module-camrig v0.3.0
+source registry camrig 0.3.2 e41e52bedd965dea4ff890ccbdff995cd35a1640 https://github.com/KingProtea99/module-camrig v0.3.2
 2895078b333a503b7b998d9f74ac313f7893d73128f06d657453074528cdd52e  docs/images/demo.png
-a661b14ab30364b9012bc8081f8cd1acd4e5e5f99bfe7cee8afd3fc3343afe2a  docs/index.md
+584e3eeccf52cfa57c08050460bb35bef22d5a7fec8fea18bbc13e927b8cccc0  docs/index.md
 14557c241e078d2a70b37752dc2b75a053314546f553ac738fec9354d7d3459c  editor/Demo.cpp
 f6f4c6eac2951520252a60a045ac4a2b0f6b6c65b345021dd2870212027187eb  LICENSE
-2aff5ba358b2bbaa531ba3292099e2d504bb084a00de5af5e8083c99b8288918  module.txt
+5e391cd73b22dd362f5d84f40ea64a39b2eae91c40548d62796d96228e09500c  module.txt
 37d92625c91829d28651264d16e63e47da473e7fb2ada2a04b9444e073de7086  README.md
-c004d62302c1310c0224fb0faf3857b9c42f0c308193b7e5bfa20c983e0ae497  view/CamrigSystem.cpp
+18f449d130cd299fbccfbecb35f157cdb2c8eb4e8397b9cbf0da46b2c43455e0  view/CamrigSystem.cpp
+86b2e2d69556fdadc8215ee7cb6e48a8df2c82990a5e4063ddb2fb5b8afc67ce  view/CamrigSystem.h
 e666c3d36be5fb2b409df6b6b415ce1948d9bea23bb9bbc44960d26abb8c9fc3  view/Orbit.h
 dd871530cbdfe9fd2f442e349134aed7e302a771a6d687f34a64883908335334  view/Side2D.h

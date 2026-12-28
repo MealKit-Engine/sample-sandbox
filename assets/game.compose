@@ -13,6 +13,20 @@ kind Match
     scoreLimit 0
     elimination false
     teamCount 0
+  # the conversations in assets/dialogue: everyone sees the same one, any player can go on or choose
+  # (tables/flow.table starts them). Without a press a line goes on after lineTime, and the first choice is taken after choiceTime
+  use dialogue
+    lineTime 6
+    choiceTime 12
+    charsPerSecond 40
+  # the screens around the match: how long results stay, how long chat lines stay on the HUD
+  use screens
+    resultsSeconds 20
+    chatShowSeconds 8
+  # how far the camera turns and zooms
+  use camrig
+    sensitivity 0.005
+    zoomStep 2
 
 kind Pawn
   # push cooldown
@@ -40,6 +54,7 @@ kind Pawn
 
 order
   matchflow
+  dialogue
   cooldown
   effects
   health

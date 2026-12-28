@@ -1,7 +1,5 @@
 # MealKit tuning (ViewTuning). Edit it in the editor's [Tuning] panel.
 @format tuning 1
-camera.orbitSensitivity 0.00499999989
-camera.zoomStep 2
 camera.nearPlane 0.100000001
 camera.farPlane 1000
 pawn.bodySize 0.800000012 1.79999995 0.800000012

@@ -2,7 +2,7 @@
 
 The screens around a match: title → menu → solo, create a room, join (LAN rooms or an address) or a Steam room → lobby (names, ready, one lobby choice, chat) → loading → match (chat, pause) → results → back to the lobby. On a disconnect or a refused connection, a notice explains why and returns to the menu.
 
-- Version 0.3.0, engine 0.9, requires the engine modules `game`, `ui`, `loc` 0.2, `settings`, `input`, `session`
+- Version 0.3.3, engine 0.9, requires the engine modules `game`, `ui`, `loc` 0.2, `settings`, `input`, `session`
 - Code: `app/Flow.h` (`screens::Flow`), view models `app/Screens.h`, the chat line `view/Chat.h` (for your HUD view model)
 - Screens: `modules/screens/ui/{title,menu,join,lobby,loading,pause,results,message}.ui`, text `modules/screens/strings/<lang>.txt`
 
@@ -25,7 +25,7 @@ System `screens`, a view system: composition turns the screen flow on and gives 
 | | |
 |---|---|
 | Attaches to | `kind Match` |
-| Numbers | `screens::Tuning`: `resultsSeconds`, `chatShowSeconds` (`screens::applyTuning` fills `FlowGame`) |
+| Numbers | `screens::Tuning`: `resultsSeconds`, `chatShowSeconds` (`app/ScreensSystem.h`; `screens::applyTuning` fills `FlowGame`) |
 | Rows | none |
 | Scene objects | none |
 | Events | none |
@@ -91,5 +91,8 @@ Only the engine's `ctx.match` (`game::MatchService`) opens and closes sessions; 
 
 ## Version history
 
+- 0.3.3: the composed numbers in a header (`app/ScreensSystem.h`), so a game can read them
+- 0.3.2: short summary, features, Korean text, cover and demo clip for the registry site
+- 0.3.1: the text for a player the host removed
 - 0.3.0: demo in the editor, and the Screens window (`editor/`)
 - 0.1.0: first version, from the engine 0.9.7 sample's `app/Flow.*` and screens: save and HUD chat passed as `FlowSave`/`FlowChat`, screens overridable from `assets/ui/`, lobby options `lobby.option1..3`, the title no longer skips on `jump`

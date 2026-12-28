@@ -5,6 +5,7 @@
 
 #include "mealkit/feedback/Feedback.h"
 #include "mealkit/game/GameData.h"
+#include "mealkit/game/LiveData.h"
 #include "mealkit/game/Loadout.h"
 #include "mealkit/game/Save.h"
 #include "mealkit/loc/Strings.h"
@@ -52,6 +53,21 @@ void GameSession::lobby(session::Session& session, const game::PlayOptions& opti
     Loadout l;
     l.body = m_save.lobbyChoice;
     game::setLoadout(session, l);
+}
+
+bool GameSession::reloadData(std::vector<std::string>& errors) {
+    if (!sim().started()) return false;
+    Headless::Rules rules;
+    if (!Headless::loadRules(rules, errors)) return false;
+    bool ok = true;
+    sim().modifyWorlds([&](World& world) { // the shadow World comes to the same answer as the real one
+        errors.clear();
+        ok = world.systems.reload(rules.composition, rules.flowRows, world.state.parts, world.state.tick, errors);
+        if (!ok) return;
+        game::updateRows(world.propKinds, rules.propKinds); // boxes and characters that exist keep the size and mass they were made with
+        game::updateRows(world.bodyKinds, rules.bodyKinds);
+    });
+    return ok;
 }
 
 void GameSession::start(game::GameContext& ctx, const scene::Scene& scene, const game::PlayOptions& options) {
@@ -109,6 +125,7 @@ void GameSession::stop(game::GameContext& ctx) {
     if (m_hud) ctx.ui.close(m_hud);
     if (m_nameTag) ctx.ui.close(m_nameTag);
     m_hud = m_nameTag = 0;
+    m_dialogue.stop(ctx.ui);
     m_flow.stop(ctx);
     m_frozen = false;
     game::writeSave(m_save, ctx.userFolder, "progress", kSaveVersion);
@@ -121,12 +138,11 @@ void GameSession::update(game::GameContext& ctx, f64 dt) {
     // Screen flow: opens screens matching the session phase and handles buttons (menu/lobby/pause/results/chat)
     screens::FlowGame flow;
     flow.playerColors = look.playerColors;
-    flow.resultsSeconds = look.resultsSeconds;
-    flow.chatShowSeconds = look.chatShowSeconds;
     flow.choices = kBodyKeys;
     flow.memberChoice = memberBody;
     if (sim().started()) {
         const WorldState& s = sim().world().state;
+        if (const screens::Tuning* t = sim().world().systems.viewSettings<screens::Tuning>("screens")) screens::applyTuning(flow, *t);
         flow.inMatch = true;
         flow.results = matchFlow(s).phase == MatchPhase::Results;
         flow.playerCount = s.playerCount;
@@ -145,7 +161,7 @@ void GameSession::update(game::GameContext& ctx, f64 dt) {
 
     const bool menuOpen = m_flow.blocksInput(); // during pause/chat/results: the character stands still and the camera stays
     if (!menuOpen && !m_camera.brain.blocksInput()) {
-        m_camera.control(ctx.window, ctx.actions, look.camera);
+        m_camera.control(ctx.window, ctx.actions, sim().world().systems);
         m_input.poll(ctx.actions);
         // Debug cheats don't modify state directly; they're sent as confirmed commands (all peers process them on the same tick)
         if (ctx.actions.pressed("debug.shockwave")) sim::sendCommand(session, DebugShockwave{});
@@ -217,6 +233,8 @@ void GameSession::update(game::GameContext& ctx, f64 dt) {
     for (u32 i = 0; i < names.size(); ++i) names[i] = screens::Flow::playerName(session, i);
     const matchflow::Tuning* rules = world.systems.matchSettings<matchflow::Tuning>("matchflow"); // from assets/game.compose
     fillHud(world.state, rules ? rules->roundLength.value : 0u, session.localPlayer(), look, names, m_hudVm);
+    // The dialogue box: what a player presses goes out as a confirmed command, so everyone sees the same conversation
+    if (const auto press = m_dialogue.update(ctx.ui, ctx.strings, world.systems, world.state.parts, dt)) sim::sendCommand(session, *press);
     m_save.playSeconds += static_cast<f32>(dt);
     m_saveTimer += dt;
     if (m_saveTimer >= 30.0) {

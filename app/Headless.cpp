@@ -24,27 +24,28 @@ i8 quantize(f32 v) { return static_cast<i8>(std::lround(std::clamp(v, -1.0f, 1.0
 
 } // namespace
 
-// Box count is decided by the scene's box spawn areas. If matchData (--match-data, --bodies for windowed games) isn't 0, it's set to that count (performance measurement).
 // Tables are read from files every match (per-match loading, docs/CODING_MODEL.md "Asset references and loading").
+bool Headless::loadRules(Rules& rules, std::vector<std::string>& errors) {
+    data::loadTable(rules.propKinds);
+    data::loadTable(rules.bodyKinds);
+    data::loadTable(rules.flowRows);
+    return systems::loadComposition(rules.composition, errors);
+}
+
+// Box count is decided by the scene's box spawn areas. If matchData (--match-data, --bodies for windowed games) isn't 0, it's set to that count (performance measurement).
 void Headless::startWorld(World& world, const game::MatchInfo& match, const Tuning& tuning,
                           const scene::Scene& flatScene, asset::ModelCache& models, u32 physicsThreads) {
-    sim::Table<PropKind> propKinds;
-    data::loadTable(propKinds);
-    sim::Table<BodyKind> bodyKinds;
-    data::loadTable(bodyKinds);
-    sim::Table<FlowRow> flowRows; // tables/flow.table: what the composed systems' events do
-    data::loadTable(flowRows);
+    Rules rules;
+    std::vector<std::string> problems;
+    if (!loadRules(rules, problems))
+        for (const std::string& problem : problems) MEALKIT_ERROR("%s", problem.c_str());
     std::vector<u32> bodies(match.playerCount, 0u); // match start data (players who didn't send one get the first body)
     for (u32 p = 0; p < match.playerCount; ++p) {
         Loadout l;
         if (game::readLoadout(match, p, l)) bodies[p] = l.body;
     }
-    systems::Composition composition; // assets/game.compose: which module systems the match and the Pawns have
-    std::vector<std::string> problems;
-    if (!systems::loadComposition(composition, problems))
-        for (const std::string& problem : problems) MEALKIT_ERROR("%s", problem.c_str());
-    world.reset(match.seed, match.playerCount, match.matchData, tuning, propKinds, bodyKinds, bodies, flatScene, models,
-                reflect::tickRate(), composition, flowRows, physicsThreads); // tick rate: mealkit.project (goes into the content hash)
+    world.reset(match.seed, match.playerCount, match.matchData, tuning, rules.propKinds, rules.bodyKinds, bodies, flatScene, models,
+                reflect::tickRate(), rules.composition, rules.flowRows, physicsThreads); // tick rate: mealkit.project (goes into the content hash)
 }
 
 // Outside the simulation, so trig is fine (only the resulting bytes go in as input)
@@ -89,6 +90,11 @@ f32 Headless::gymReward(const World& world, u8 player) {
 }
 
 bool Headless::gymDone(const World& world) { return matchFlow(world.state).phase == MatchPhase::Results; }
+
+void Headless::round(const World& world, game::RoundInfo& out) {
+    const matchflow::MatchFlow flow = matchFlow(world.state);
+    out = {flow.round, flow.phase == MatchPhase::Playing, flow.roundWinner}; // kNoSide is game::kNoWinner
+}
 
 void Headless::defaults(game::MatchOptions& options, const ProjectSettings& project) {
     if (options.port == 0) options.port = project.defaultPort;
