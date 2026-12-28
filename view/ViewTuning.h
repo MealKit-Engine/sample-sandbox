@@ -41,6 +41,15 @@ MEALKIT_STRUCT(CameraTuning) {
     MEALKIT_FIELD(mealkit::scene::VirtualCameraFields, menu, defaultMenuCamera(), "메뉴 뒤 카메라");
     MEALKIT_FIELD(std::string, introCutscene, "intro", "카운트다운 컷신 (assets/cutscenes/<이름>.cutscene, 비면 없음)");
     MEALKIT_FIELD(std::string, resultsCamera, "results", "결과 화면 가상 카메라 (씬 물체 이름)");
+    MEALKIT_FIELD(f32, carTurn, 2.5f, "운전할 때 카메라가 차 뒤로 도는 빠르기 (1/s, 0이면 안 돎)");
+};
+
+// The buggy (tools/make_sample_models.py in the engine)
+MEALKIT_STRUCT(CarLook) {
+    MEALKIT_FIELD(std::string, body, "models/props/buggy.glb", "차체 모델");
+    MEALKIT_FIELD(std::string, wheel, "models/props/buggy_wheel.glb", "바퀴 모델 (축이 x)");
+    MEALKIT_FIELD(Color, color, (Color::rgb(245, 150, 40)), "빈 차 색 (타면 운전자 색)");
+    MEALKIT_FIELD(f32, dustEvery, 0.12f, "미끄러질 때 먼지 간격 (초)");
 };
 
 // Character appearance (a combination of boxes. Switch to a model when model assets exist)
@@ -98,6 +107,7 @@ using PropColors = std::array<Color, kPropColorCount>;
 MEALKIT_STRUCT(ViewTuning) {
     MEALKIT_FIELD(CameraTuning, camera, {}, "카메라");
     MEALKIT_FIELD(PawnLook, pawn, {}, "캐릭터 겉모습");
+    MEALKIT_FIELD(CarLook, car, {}, "차 겉모습");
     MEALKIT_FIELD(ShockwaveLook, shockwave, {}, "충격파 효과");
     MEALKIT_FIELD(PredictionLook, prediction, {}, "내 캐릭터 미리 움직이기");
     MEALKIT_FIELD(WaterLook, water, {}, "물");

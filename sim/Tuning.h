@@ -5,6 +5,7 @@
 #include "mealkit/core/Reflect.h"
 #include "mealkit/sim/Movement.h"
 #include "mealkit/sim/NavGrid.h"
+#include "vehicle/sim/Vehicle.h" // source module modules/vehicle
 
 // Game tuning values: assets/game.tuning (edited in the editor [Tuning] panel). The World copies it at match start and reads it as world.tuning.
 // In multiplayer it's fixed at match start and goes into the content hash (peers using different values are rejected).
@@ -12,6 +13,27 @@
 // Values that differ per map (areas, counts, heights) go in scene objects (sim/Objects.h), values with many rows of the same shape (box kinds) in tables (sim/Tables.h),
 // and display-only values in view/ViewTuning.h (docs/CODING_MODEL.md "Where to put numbers").
 namespace sandbox {
+
+// A small open buggy, but as heavy as a truck: it has to plough through this arena's 2000 boxes (about 150 kg each)
+inline vehicle::Tuning defaultBuggy() {
+    vehicle::Tuning t;
+    t.halfSize = {0.75f, 0.3f, 1.5f};
+    t.mass = 3000.0f;
+    t.topSpeed = 22.0f;
+    t.acceleration = 20.0f;
+    t.grip = 2.2f;
+    t.braking = 22.0f;
+    t.drive = vehicle::Drivetrain::All;
+    t.fastSteering = 0.2f;
+    t.wheelRadius = 0.4f;
+    t.axleFront = 1.05f;
+    t.axleRear = 1.05f;
+    t.wheelSide = 0.8f;
+    t.springFrequency = 2.2f;
+    t.rollResistance = 0.9f;
+    t.recoverAfter = mealkit::Ticks::seconds(1.0f);
+    return t;
+}
 
 MEALKIT_STRUCT(Tuning) {
     // Match (countdown, rounds, score limit and teams are matchflow's settings in assets/game.compose)
@@ -54,6 +76,12 @@ MEALKIT_STRUCT(Tuning) {
     MEALKIT_FIELD(mealkit::f32, pawnRadius, 0.45f, "캐릭터 반지름|unit=m");
     MEALKIT_FIELD(mealkit::f32, pawnMass, 80.0f, "캐릭터 질량|unit=kg");
     MEALKIT_FIELD(mealkit::f32, spawnSpacing, 1.2f, "스폰 지점보다 많을 때 옆으로 비켜 서는 거리 (m)");
+    // Cars (the scene's CarSpawn objects)
+    MEALKIT_FIELD(vehicle::Tuning, car, defaultBuggy(), "차|group=차");
+    MEALKIT_FIELD(mealkit::f32, carReach, 3.0f, "차에 탈 수 있는 거리|range=0..10|unit=m");
+    MEALKIT_FIELD(mealkit::f32, carPushed, 0.4f, "밀치기가 차를 미는 비율 (상자 = 1)|range=0..2");
+    MEALKIT_FIELD(mealkit::Ticks, carJump, mealkit::Ticks::seconds(0.5f), "차가 이만큼 떠 있다 내려오면 점프로 친다 (초)");
+    MEALKIT_FIELD(mealkit::u32, questEffect, 4, "퀘스트를 끝낸 사람이 받는 효과 번호 (game.compose의 effects, 0이면 없음)");
     // Scene
     MEALKIT_FIELD(mealkit::f32, solidFriction, 0.8f, "씬 충돌 물체 마찰|group=씬|range=0..2");
     MEALKIT_FIELD(mealkit::f32, padBelow, 0.3f, "점프대 윗면 아래로 감지 (m)");

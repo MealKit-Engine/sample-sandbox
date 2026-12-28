@@ -172,8 +172,23 @@ void knockRagdolls(World& world, const Vec3& center) {
     }
 }
 
-void movePawn(World& world, Id<Pawn> pawnId, Pawn& p, const Intent& intent, u8 player) {
+// Pushes away what is around it, on foot or at the wheel (where it clears the way), if it isn't dazed and the cooldown is over
+void push(World& world, Id<Pawn> pawnId, const Pawn& p, u8 player) {
+    const Tuning& t = world.tuning;
     const u32 selfId = pawnId.slot + 1; // AI and noise ids (0 = nobody)
+    const effects::Unit* unit = world.state.parts.find<effects::Unit>("Pawn", pawnId.slot, "effects");
+    const bool dazed = unit && effects::stacksOf(unit->list, kDaze) > 0;
+    if (!dazed &&
+        world.systems.act(world.state.parts, "Pawn", pawnId, "cooldown", "use", 0.0f, world.state.tick)) {
+        pushProps(world, p.position);
+        pushCars(world, p.position, p.car);
+        ai::emit(world.state.noises, p.position, t.pushNoise, selfId, world.state.tick); // AI hears it
+        knockRagdolls(world, p.position);
+        world.events.push(makeEvent(EventKind::Push, player, p.position, t.pushRadius));
+    }
+}
+
+void movePawn(World& world, Id<Pawn> pawnId, Pawn& p, const Intent& intent, u8 player) {
     const Tuning& t = world.tuning;
     const BodyKind* body = bodyOf(world, player);
     // body kind (loadout) times the composition's speed (effects: daze lowers it)
@@ -183,16 +198,7 @@ void movePawn(World& world, Id<Pawn> pawnId, Pawn& p, const Intent& intent, u8 p
     const Vec3 current = mealkit::sim::waterFlow(world.waters, p.position - Vec3{0.0f, p.mover.halfHeight, 0.0f});
     if (mealkit::sim::move(world.physics, p.mover, intent.move, t.move, speedScale, t.gravity, world.tickDt, wet, {}, current))
         world.events.push(makeEvent(EventKind::Jump, player, p.position, 0.0f));
-
-    const effects::Unit* unit = world.state.parts.find<effects::Unit>("Pawn", pawnId.slot, "effects");
-    const bool dazed = unit && effects::stacksOf(unit->list, kDaze) > 0;
-    if (intent.push && !dazed &&
-        world.systems.act(world.state.parts, "Pawn", pawnId, "cooldown", "use", 0.0f, world.state.tick)) {
-        pushProps(world, p.position);
-        ai::emit(world.state.noises, p.position, t.pushNoise, selfId, world.state.tick); // AI hears it
-        knockRagdolls(world, p.position);
-        world.events.push(makeEvent(EventKind::Push, player, p.position, t.pushRadius));
-    }
+    if (intent.push) push(world, pawnId, p, player);
 }
 
 } // namespace
@@ -249,18 +255,21 @@ void createControllers(World& world) {
 }
 
 // A capsule (or an active ragdoll) moved by the body kind's movement mode (engine mealkit/sim/Movement.h). Every mode pushes boxes away.
-Id<Pawn> spawnPawn(World& world, const Vec3& position, const BodyKind* body) {
-    Pawn p;
-    p.position = position;
-    const Id<Pawn> id = world.state.pawns.create(p);
+void createBody(World& world, Id<Pawn> id, Pawn& p, const BodyKind* body) {
     mealkit::sim::MoverShape shape;
-    shape.position = position;
+    shape.position = p.position;
     shape.halfHeight = world.tuning.pawnHalfHeight;
     shape.radius = world.tuning.pawnRadius;
     shape.mass = world.tuning.pawnMass * (body ? body->massScale : 1.0f);
     shape.group = id.slot + 1; // ragdoll parts: unique among living Pawns
-    world.state.pawns.get(id)->mover = mealkit::sim::createMover(
-        world.physics, body ? body->movement : mealkit::sim::MoveMode::Capsule, shape, world.tuning.move);
+    p.mover = mealkit::sim::createMover(world.physics, body ? body->movement : mealkit::sim::MoveMode::Capsule, shape, world.tuning.move);
+}
+
+Id<Pawn> spawnPawn(World& world, const Vec3& position, const BodyKind* body) {
+    Pawn p;
+    p.position = position;
+    const Id<Pawn> id = world.state.pawns.create(p);
+    createBody(world, id, *world.state.pawns.get(id), body);
     return id;
 }
 
@@ -306,11 +315,18 @@ void controlPawns(World& world) {
     u32 candidateCount = 0;
     for (auto [pawnId, other] : s.pawns) {
         if (candidateCount == kMaxCandidates) break;
-        if (healthRatio(world, pawnId.slot) > 0.0f) candidates[candidateCount++] = {pawnId.slot + 1, other.position, other.mover.body};
+        const Car* car = s.cars.get(other.car); // a driver is seen where the car is
+        const mealkit::physics::BodyId body = car ? car->drive.body : other.mover.body;
+        if (healthRatio(world, pawnId.slot) > 0.0f) candidates[candidateCount++] = {pawnId.slot + 1, other.position, body};
     }
     for (auto [id, c] : s.controllers) { // controller order = player slot order, then AI
         Pawn* p = s.pawns.get(c.pawn);
         if (!p) continue;
+        if (c.kind == ControllerKind::Player && playing && (world.inputs[c.slot].buttons & kButtonUse)) useCar(world, c.pawn, *p, static_cast<u8>(c.slot));
+        if (s.cars.alive(p->car)) { // driveCars reads the rest of a driver's input
+            if (playing && (world.inputs[c.slot].buttons & kButtonPush)) push(world, c.pawn, *p, static_cast<u8>(c.slot));
+            continue;
+        }
         if (c.kind == ControllerKind::Player)
             movePawn(world, c.pawn, *p, playing ? intentFromInput(world.inputs[c.slot]) : Intent{}, static_cast<u8>(c.slot));
         else if (c.kind == ControllerKind::AI) movePawn(world, c.pawn, *p,
@@ -324,17 +340,31 @@ void usePads(World& world) {
     for (auto [padId, pad] : s.pads) {
         if (!pad.ready.ready(tick)) continue;
         const f32 top = pad.center.y + pad.halfExtents.y;
+        const auto above = [&](const Vec3& at, f32 bottom) {
+            const Vec3 d = at - pad.center;
+            return d.x <= pad.halfExtents.x && -d.x <= pad.halfExtents.x && d.z <= pad.halfExtents.z && -d.z <= pad.halfExtents.z &&
+                   bottom >= top - world.tuning.padBelow && bottom <= top + world.tuning.padAbove;
+        };
         for (auto [pawnId, p] : s.pawns) { // Pawn slot order
+            if (s.cars.alive(p.car)) continue;
             const f32 feet = p.position.y - world.tuning.pawnHalfHeight;
-            const Vec3 d = p.position - pad.center;
-            const bool over = d.x <= pad.halfExtents.x && -d.x <= pad.halfExtents.x && d.z <= pad.halfExtents.z &&
-                              -d.z <= pad.halfExtents.z;
-            if (!over || feet < top - world.tuning.padBelow || feet > top + world.tuning.padAbove) continue;
+            if (!above(p.position, feet)) continue;
             Vec3 v = mealkit::sim::moverVelocity(world.physics, p.mover);
             v.y = pad.power;
             mealkit::sim::setMoverVelocity(world.physics, p.mover, v);
             pad.ready.start(tick, pad.cooldownTicks);
             world.events.push(makeEvent(EventKind::Bounce, pawnPlayer(s, p), {pad.center.x, top, pad.center.z}, 0.0f));
+            break;
+        }
+        if (!pad.ready.ready(tick)) continue;
+        for (auto [carId, car] : s.cars) { // and the cars that drive onto it
+            if (!above(car.position, car.position.y - vehicle::restHeight(world.tuning.car, -world.tuning.gravity.y))) continue;
+            Vec3 v = world.physics.linearVelocity(car.drive.body);
+            v.y = pad.power;
+            world.physics.setLinearVelocity(car.drive.body, v);
+            pad.ready.start(tick, pad.cooldownTicks);
+            const Pawn* driver = s.pawns.get(car.driver);
+            world.events.push(makeEvent(EventKind::Bounce, driver ? pawnPlayer(s, *driver) : kNoPlayer, {pad.center.x, top, pad.center.z}, 0.0f));
             break;
         }
     }
@@ -353,6 +383,7 @@ void removeFallenPawns(World& world) {
         }
         if (player != kNoPlayer && matchPlaying(world)) onPlayerFell(world, player); // score only during play
         world.events.push(makeEvent(EventKind::Fall, player, p.position, 0.0f));
+        leaveCar(world, p);
         s.pawns.destroy(pawnId); // the body is deleted at the end of the tick (World::step)
     }
 }
@@ -369,6 +400,7 @@ void setPresence(World& world, const mealkit::sim::Presence& presence) {
             if (Pawn* p = s.pawns.get(c->pawn)) {
                 const Id<Pawn> pawn = c->pawn;
                 world.events.push(makeEvent(EventKind::Fall, presence.player, p->position, 0.0f));
+                leaveCar(world, *p);
                 unpossess(world, slot.controller);
                 s.pawns.destroy(pawn);
             }
@@ -387,10 +419,12 @@ void setPresence(World& world, const mealkit::sim::Presence& presence) {
     c.slot = presence.player;
     c.spawnIndex = s.controllers.count(); // a spawn spot that doesn't overlap existing controllers
     slot.controller = s.controllers.create(c);
+    startQuests(world, presence.player);
 }
 
 void sensePawns(World& world) {
     for (auto [id, p] : world.state.pawns) {
+        if (world.state.cars.alive(p.car)) continue; // senseCars puts it on the seat
         mealkit::sim::senseMover(world.physics, p.mover, world.tuning.move, p.position, p.velocity);
     }
 }

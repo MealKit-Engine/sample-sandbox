@@ -1,6 +1,7 @@
 #pragma once
 
 #include "dialogue/view/DialogueBox.h" // source module modules/dialogue
+#include "quest/view/QuestView.h"       // source module modules/quest
 #include "screens/app/ScreensSystem.h" // source module modules/screens
 #include "app/ProjectSettings.h"
 #include "app/SaveData.h"
@@ -73,14 +74,20 @@ private:
     Effects m_effects;              // tick events → view effects
     WaterView m_water;              // splashes, ripples and the view from under water
 #if MEALKIT_HAS_AUDIO
+    void engineSounds(mealkit::game::GameContext& ctx, bool on); // one per car with a driver, higher with its speed
+    std::vector<mealkit::audio::Handle> m_engines;               // per car slot
     void underwaterSound(mealkit::game::GameContext& ctx, bool on); // muffled, with a low ambience
     mealkit::audio::Handle m_underSound{};
     bool m_underSoundOn = false;
 #endif
+    void skidDust(mealkit::game::GameContext& ctx, const World& world, mealkit::f64 dt);
+    mealkit::f64 m_nextDust = 0.0;  // view time
     mealkit::f64 m_viewTime = 0.0;  // clock for view effects (sum of update dt)
     // Game screen UI (assets/ui): HUD and name tags above characters (world-space UI)
     mealkit::u32 m_hud = 0, m_nameTag = 0;
     HudVm m_hudVm;
+    mealkit::u32 m_tracker = 0;
+    quest::QuestVm m_questVm; // my quest (ui/quest.ui)
     dialogue::Box m_dialogue; // the match's conversation (`use dialogue` in assets/game.compose)
     // Progress data (saves/progress.save): saved at match start, on falls, and every 30 seconds
     SaveData m_save;

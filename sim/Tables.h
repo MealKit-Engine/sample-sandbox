@@ -4,6 +4,7 @@
 #include "mealkit/core/Reflect.h"
 #include "mealkit/sim/Movement.h"
 #include "mealkit/sim/Table.h"
+#include "quest/sim/Quest.h" // source module modules/quest
 
 // Definition data tables (docs/CODING_MODEL.md "Many items of the same shape"): game data with many rows of the same shape.
 // Values are in assets/tables/*.table (editor [Tables] panel, CSV import/export). When a match starts, app/Headless.cpp reads them and copies them into the World.
@@ -34,5 +35,9 @@ MEALKIT_TABLE(BodyKind, "tables/bodies.table", 0);
 // Flow rows: one event of a composed system -> one action (engine docs/MODULES.md "Flow rows"). None yet: kits and designers add them
 using mealkit::systems::FlowRow;
 MEALKIT_TABLE(FlowRow, "tables/flow.table", 0);
+
+// Quests: every player has their own (PlayerSlot.quests). Which row and objective a deed counts for is in sim/Quests.cpp
+using quest::QuestRow;
+MEALKIT_TABLE(QuestRow, "tables/quests.table", 0);
 
 } // namespace sandbox

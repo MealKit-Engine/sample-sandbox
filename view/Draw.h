@@ -22,7 +22,7 @@ struct WorldView {
         Quat rotation;
         u32 generation = 0;
     };
-    std::vector<DrawnPose> propPoses, pawnPoses;
+    std::vector<DrawnPose> propPoses, pawnPoses, carPoses, wheelPoses; // wheels: car slot * 4 + wheel
     std::vector<std::vector<mealkit::asset::BoneMatrix>> figurePalettes; // the skinned character's palette of last frame per Pawn slot (empty = none)
     std::vector<f32> facing;      // facing direction per Pawn slot (radians)
     std::vector<mealkit::f64> hitTime; // view time each Pawn slot was last pushed (flash, negative if none)
@@ -60,9 +60,9 @@ void applyProbes(const mealkit::scene::Scene& scene, mealkit::asset::ModelCache&
 // Static scene objects (spawn points and areas aren't drawn). With the world, solids a joint made dynamic are drawn at their physics pose
 void drawScene(const mealkit::scene::Scene& scene, mealkit::asset::ModelCache& models, const Vec3& eye, mealkit::f64 viewTime,
                mealkit::render::DrawList& out, const World* world = nullptr);
-// Draws boxes and Pawns interpolated by alpha between the previous and current tick. localOffset: only my character is drawn moved further (prediction)
+// Draws boxes, cars and Pawns interpolated by alpha between the previous and current tick. localOffset: only my character is drawn moved further (prediction)
 void drawWorld(const WorldState& previous, const WorldState& current, f32 alpha, u8 localPlayer, mealkit::f64 now,
-               mealkit::f64 viewTime, const ViewTuning& look, mealkit::asset::ModelCache& models, WorldView& view, mealkit::render::DrawList& out,
-               const Vec3& localOffset = {});
+               mealkit::f64 viewTime, const ViewTuning& look, const vehicle::Tuning& carTuning, mealkit::asset::ModelCache& models, WorldView& view,
+               mealkit::render::DrawList& out, const Vec3& localOffset = {});
 
 } // namespace sandbox

@@ -11,6 +11,7 @@ namespace sandbox {
 // Pawns.cpp
 Vec3 spawnPosition(const World& world, u32 index);
 void createControllers(World& world); // match start: one per player slot, then AI
+void createBody(World& world, Id<Pawn> id, Pawn& p, const BodyKind* body); // at p.position: spawning, and getting out of a car
 Id<Pawn> spawnPawn(World& world, const Vec3& position, const BodyKind* body); // body: movement mode, mass (nullptr = defaults)
 const BodyKind* bodyOf(const World& world, u8 player); // a player's body kind (nullptr for AI or an empty table)
 void possess(World& world, Id<Controller> controller, Id<Pawn> pawn);
@@ -21,6 +22,22 @@ void usePads(World& world);           // launches Pawns on jump pads upward
 void removeFallenPawns(World& world); // removes fallen Pawns and waits for respawn
 void sensePawns(World& world);        // physics results → position, velocity, grounded
 void setPresence(World& world, const mealkit::sim::Presence& presence); // connect/disconnect mid-match (engine command)
+
+// Cars.cpp
+void spawnCars(World& world);           // match start: one per CarSpawn, in scene order
+void useCar(World& world, Id<Pawn> pawn, Pawn& p, u8 player); // the use button: into the nearest free car, or out
+void leaveCar(World& world, Pawn& p);   // empties the seat (the Pawn gets no body: useCar, or it is being removed)
+void driveCars(World& world);           // input → engine, brakes, tires (before the physics step). Empty cars stand on their springs too
+void pushCars(World& world, const Vec3& center, Id<Car> except = {}); // except: the car the pusher sits in
+void recoverFallenCars(World& world);   // back to their places
+void resetCars(World& world);           // a new round: all of them back, empty
+void senseCars(World& world);           // physics results → position, rotation, and the drivers' seats
+
+// Quests.cpp
+enum class Deed : u8 { EnterCar, DriveMeters, JumpCar }; // what can count for a quest
+void startQuests(World& world, u32 slot);               // a player joined: from the beginning
+void countDeed(World& world, u32 slot, Deed deed, u32 amount);
+void stepQuests(World& world);                          // time limits
 
 // Match.cpp
 void startMatch(World& world);         // match start: waiting/countdown (World::reset)

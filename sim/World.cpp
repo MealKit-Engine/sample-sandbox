@@ -2,6 +2,7 @@
 
 #include "sim/Systems.h"
 
+#include "mealkit/core/DetMath.h"
 #include "mealkit/core/Hash.h"
 #include "mealkit/core/Log.h"
 #include "mealkit/core/Profile.h"
@@ -116,6 +117,9 @@ void loadScene(World& world, const scene::Scene& scene, mealkit::asset::ModelCac
             pad.power = def.power;
             pad.cooldownTicks = def.cooldown;
             world.state.pads.create(pad);
+        } else if (e.is<CarSpawn>()) {
+            const Vec3 ahead = rotate(e.rotation, Vec3{0.0f, 0.0f, 1.0f});
+            world.carSpawns.push_back({e.position, mealkit::detAtan2(ahead.x, ahead.z)});
         } else if (e.is<MatchArea>() && !arena) {
             const scene::Bounds b = scene::areaBounds(e);
             world.arenaMin = b.min;
@@ -163,7 +167,7 @@ void World::reset(u64 seed, u32 playerCount, u32 propOverride, const Tuning& tun
                   const mealkit::sim::Table<PropKind>& propKindTable, const mealkit::sim::Table<BodyKind>& bodyKindTable,
                   const std::vector<u32>& playerBodies, const scene::Scene& scene, mealkit::asset::ModelCache& models,
                   u32 tickRateValue, const mealkit::systems::Composition& composition,
-                  const mealkit::sim::Table<FlowRow>& flowRows, u32 physicsThreads) {
+                  const mealkit::sim::Table<FlowRow>& flowRows, const mealkit::sim::Table<QuestRow>& questTable, u32 physicsThreads) {
     physics.init(16384, physicsThreads);
     tickRate = tickRateValue ? tickRateValue : 30u;
     tickDt = 1.0f / static_cast<f32>(tickRate);
@@ -175,6 +179,8 @@ void World::reset(u64 seed, u32 playerCount, u32 propOverride, const Tuning& tun
     spawns.clear();
     linkedSolids.clear();
     propSpawns.clear();
+    carSpawns.clear();
+    setQuests(questTable);
     state = WorldState{};
     events.clear();
     std::vector<std::string> problems;
@@ -182,7 +188,7 @@ void World::reset(u64 seed, u32 playerCount, u32 propOverride, const Tuning& tun
     if (!systems.setup(composition, {"Pawn"}, state.parts, problems) || !systems.setFlow(flowRows, problems))
         for (const std::string& problem : problems) MEALKIT_ERROR("%s", problem.c_str());
 
-    // Fixed body creation order: scene → Pawns → boxes. The scene must be read first to know the box count (= Pool capacity, physics body count).
+    // Fixed body creation order: scene → cars → Pawns → boxes. The scene must be read first to know the box count (= Pool capacity, physics body count).
     loadScene(*this, scene, models);
     // Only static scene bodies exist now, so the nav grid sees just the level (from the death height up to the area top)
     nav = mealkit::sim::bakeNavGrid(physics, arenaMin, arenaMax, tuning.nav);
@@ -198,7 +204,9 @@ void World::reset(u64 seed, u32 playerCount, u32 propOverride, const Tuning& tun
     state.props.init(propCount);
     state.aiRng = mealkit::Pcg32(seed ^ 0x9E3779B97F4A7C15ull, 7);
 
+    spawnCars(*this);
     createControllers(*this);
+    for (u32 i = 0; i < playerCount; ++i) startQuests(*this, i);
     state.controllers.endTick();
     respawnPawns(*this); // controllers with a 0 respawn wait = all of them: first Pawns
     state.pawns.endTick();
@@ -206,6 +214,7 @@ void World::reset(u64 seed, u32 playerCount, u32 propOverride, const Tuning& tun
     spawnProps(*this, seed);
     state.props.endTick(); // boxes created at start also appear in iteration from tick 0
     sensePawns(*this);
+    senseCars(*this);
     senseProps(*this);
     startMatch(*this);
     events.clear(); // spawn events of Pawns created at start aren't sent
@@ -214,6 +223,13 @@ void World::reset(u64 seed, u32 playerCount, u32 propOverride, const Tuning& tun
 void World::setTuning(const Tuning& value) {
     tuning = value;
     physics.setGravity(tuning.gravity);
+}
+
+void World::setQuests(const mealkit::sim::Table<QuestRow>& rows) {
+    questRows = rows;
+    std::vector<std::string> problems;
+    if (!quest::compile(questRows, quests, problems)) // a broken table: no quests, the match goes on
+        for (const std::string& problem : problems) MEALKIT_ERROR("tables/quests.table: %s", problem.c_str());
 }
 
 void World::step(const mealkit::session::TickInputs& tickInputs) {
@@ -226,6 +242,7 @@ void World::step(const mealkit::session::TickInputs& tickInputs) {
     updateMatch(*this);               // waiting → countdown → playing → round end → results
     respawnPawns(*this);
     controlPawns(*this);
+    driveCars(*this);
     usePads(*this);
     floatProps(*this); // water forces go in before the physics step
     physics.step(tickDt, 2); // splits a tick into 2 physics substeps for stability
@@ -233,8 +250,11 @@ void World::step(const mealkit::session::TickInputs& tickInputs) {
         events.push(makeEvent(EventKind::Impact, kNoPlayer, c.point, c.speed));
     removeFallenPawns(*this);
     recoverFallenProps(*this);
+    recoverFallenCars(*this);
     sensePawns(*this);
+    senseCars(*this);
     senseProps(*this);
+    stepQuests(*this);
     const MatchPhase phase = matchFlow(state).phase;
     // Every Pawn with where it stands: what flow rows mean by the target All (a match event reaches everyone)
     u32 everyone[kMaxVisitors];

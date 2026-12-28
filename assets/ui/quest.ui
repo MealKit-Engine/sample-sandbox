@@ -1,0 +1,10 @@
+# MealKit UI (hand-written): my quest, under the two buttons at the top right. The panel is the quest module's; its view model is quest::QuestVm.
+# That panel sits at 1480 160 of a whole screen, so pos only moves it from there.
+@format ui 1
+board quest 1920 1080
+  use tracker modules/quest/ui/quest_tracker.ui
+    pos 8 28
+    size 1920 1080
+    constraints right top
+  end
+end

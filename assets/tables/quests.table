@@ -1,0 +1,20 @@
+# MealKit table (QuestRow). Edit it in the editor's [Tables] panel or import a CSV there. sim/Quests.cpp counts for these rows by name.
+@format table 1
+
+row take_a_drive
+title quest.drive
+about quest.drive.about
+autoStart true
+inOrder true
+objective[0].text quest.drive.enter
+objective[0].count 1
+objective[1].text quest.drive.meters
+objective[1].count 100
+
+row big_air
+title quest.air
+about quest.air.about
+after take_a_drive
+autoStart true
+objective[0].text quest.air.jump
+objective[0].count 1

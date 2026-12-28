@@ -69,3 +69,33 @@ reaction Footstep
 
 reaction CutsceneStart
   sound spawn
+
+# Not a tick event: a car's sliding tires (app/GameSession.cpp skidDust)
+reaction Skid
+  effect dust
+
+reaction CarEnter
+  sound ui_confirm
+
+reaction CarLeave
+  sound ui_back
+
+reaction CarLand
+  strengthFrom value
+  strengthFull 1.5
+  sound hit
+  effect dust
+  shake 0.15
+  shakeSeconds 0.25
+  shakeRange 12
+
+reaction QuestStep
+  players local
+  sound ui_click
+
+reaction QuestDone
+  players local
+  sound ui_confirm
+  flash 0.12
+  flashSeconds 0.3
+  flashColor #FFE650

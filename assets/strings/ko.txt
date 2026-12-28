@@ -19,6 +19,17 @@ hud.falls = {falls}번 떨어짐
 hud.push = 밀치기 준비 (왼쪽 클릭)
 hud.shockwave = 충격파 (F8)
 hud.respawn = 다시 나타나는 중...
+hud.carSpeed = {carSpeed} km/h
+hud.carHint = <action:use>: 내리기, <action:jump>: 핸드브레이크
+hud.carNear = <action:use>: 차에 타기
+
+quest.drive = 드라이브
+quest.drive.about = 한 대는 상자들 사이에, 한 대는 가장자리 빈 길에 있어요. 밀치면 길이 열려요.
+quest.drive.enter = 차에 타기
+quest.drive.meters = 달린 거리 (m)
+quest.air = 높이 뛰기
+quest.air.about = 점프대는 차도 띄워 올려요. 해내면 잠시 튼튼해져요.
+quest.air.jump = 차로 점프하고 착지하기
 
 dialogue.host = 진행자
 dialogue.hello = 경기장에 온 걸 환영해요! 다른 사람을 밖으로 밀어내고, 자기는 떨어지지 마세요.

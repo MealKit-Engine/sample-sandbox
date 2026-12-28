@@ -1,5 +1,7 @@
 #include "view/Draw.h"
 
+#include "vehicle/view/VehicleView.h" // source module modules/vehicle
+
 #include "mealkit/render/SceneLights.h"
 
 #include <algorithm>
@@ -109,8 +111,37 @@ static void trackMotion(render::InstanceData& instance, std::vector<WorldView::D
     last = {instance.position, instance.rotation, generation};
 }
 
+// The buggies: body and wheels at the interpolated pose, in the driver's color. Boxes when the models are missing
+static void drawCars(const WorldState& previous, const WorldState& current, f32 alpha, const ViewTuning& look, const vehicle::Tuning& tuning,
+                     asset::ModelCache& models, WorldView& view, render::DrawList& out) {
+    const asset::Model* bodyModel = look.car.body.empty() ? nullptr : models.view(look.car.body);
+    const asset::Model* wheelModel = look.car.wheel.empty() ? nullptr : models.view(look.car.wheel);
+    const auto add = [&](const asset::Model* model, render::InstanceData instance, std::vector<WorldView::DrawnPose>& poses, u32 slot, u32 generation) {
+        trackMotion(instance, poses, slot, generation);
+        if (model) render::addModel(out, *model, model->lods[0], instance);
+        else out.add(models.boxMesh(), instance);
+    };
+    for (auto [id, b] : current.cars) {
+        const Car* before = previous.cars.get(id);
+        const Car& a = before ? *before : b;
+        const Vec3 position = lerp(a.position, b.position, alpha);
+        const Quat rotation = nlerp(a.rotation, b.rotation, alpha);
+        const Pawn* driver = current.pawns.get(b.driver);
+        const u8 player = driver ? pawnPlayer(current, *driver) : kNoPlayer;
+        const Color color = player != kNoPlayer ? look.playerColors[player % session::kMaxPlayers] : look.car.color;
+        add(bodyModel, {position, color.value, rotation, bodyModel ? Vec3{1, 1, 1} : tuning.halfSize * 2.0f, 0}, view.carPoses, id.slot, id.generation);
+        for (u32 w = 0; w < vehicle::kWheels; ++w) {
+            const vehicle::WheelPose p = vehicle::wheelPose(b.drive, tuning, w, position, rotation);
+            const f32 across = tuning.wheelRadius * 2.0f;
+            add(wheelModel, {p.position, 0xFFFFFFFFu, p.rotation, wheelModel ? Vec3{1, 1, 1} : Vec3{0.28f, across, across}, 0}, view.wheelPoses,
+                id.slot * vehicle::kWheels + w, id.generation);
+        }
+    }
+}
+
 void drawWorld(const WorldState& previous, const WorldState& current, f32 alpha, u8 localPlayer, f64 now, f64 viewTime,
-               const ViewTuning& look, asset::ModelCache& models, WorldView& view, render::DrawList& out, const Vec3& localOffset) {
+               const ViewTuning& look, const vehicle::Tuning& carTuning, asset::ModelCache& models, WorldView& view, render::DrawList& out,
+               const Vec3& localOffset) {
     const PawnLook& pl = look.pawn;
     const render::MeshId box = models.boxMesh();
     const asset::Model* figure = pl.model.empty() ? nullptr : models.view(pl.model);
@@ -131,6 +162,7 @@ void drawWorld(const WorldState& previous, const WorldState& current, f32 alpha,
         trackMotion(instance, view.propPoses, id.slot, id.generation);
         out.add(box, instance);
     }
+    drawCars(previous, current, alpha, look, carTuning, models, view, out);
     view.facing.resize(current.pawns.capacity(), 0.0f);
     for (auto [id, b] : current.pawns) {
         const Pawn* before = previous.pawns.get(id); // Pawns created this tick have no previous state
@@ -141,7 +173,13 @@ void drawWorld(const WorldState& previous, const WorldState& current, f32 alpha,
         if (!before) yaw = 0.0f;
         if (b.velocity.x * b.velocity.x + b.velocity.z * b.velocity.z > pl.turnMinSpeed * pl.turnMinSpeed)
             yaw = std::atan2(b.velocity.x, b.velocity.z);
-        const Quat facing = quatFromAxisAngle({0, 1, 0}, yaw);
+        const Car* car = current.cars.get(b.car); // a driver leans with the car
+        const Car* carBefore = car ? previous.cars.get(b.car) : nullptr;
+        if (car) {
+            const Vec3 ahead = vehicle::forward(car->rotation);
+            yaw = std::atan2(ahead.x, ahead.z); // stays this way when it gets out
+        }
+        const Quat facing = car ? nlerp(carBefore ? carBefore->rotation : car->rotation, car->rotation, alpha) : quatFromAxisAngle({0, 1, 0}, yaw);
         const Color color = player != kNoPlayer ? look.playerColors[player % session::kMaxPlayers] : pl.aiColor;
         // Pushed flash: an instance value (style preset), so blended toward white regardless of material
         if (!before) view.hitTime[id.slot] = -1.0;
@@ -160,14 +198,14 @@ void drawWorld(const WorldState& previous, const WorldState& current, f32 alpha,
         } else if (figure) { // skinned character: the state table picks clips from movement parameters (assets/animation/<set>.anim)
             WorldView::Anim& anim = view.anims[id.slot];
             if (!before) anim.instance = {};
-            anim.params.set("speed", std::sqrt(b.velocity.x * b.velocity.x + b.velocity.z * b.velocity.z));
-            anim.params.set("grounded", b.mover.grounded != 0);
+            anim.params.set("speed", car ? 0.0f : std::sqrt(b.velocity.x * b.velocity.x + b.velocity.z * b.velocity.z));
+            anim.params.set("grounded", car || b.mover.grounded != 0);
             const size_t firstEvent = events.size();
             asset::updateAnim(view.animStates, set, figure->clips, anim.instance, anim.params, dt, &events);
             for (size_t i = firstEvent; i < events.size(); ++i) view.animEvents.push_back({std::move(events[i]), pos});
             if (view.figurePalettes.size() <= id.slot) view.figurePalettes.resize(id.slot + 1);
             if (!before) view.figurePalettes[id.slot].clear(); // a new Pawn has no last palette
-            render::InstanceData body{pos - Vec3{0, pl.footOffset, 0}, color.value, facing, {1, 1, 1}, flags};
+            render::InstanceData body{pos - rotate(car ? facing : Quat{}, Vec3{0, pl.footOffset, 0}), color.value, facing, {1, 1, 1}, flags};
             trackMotion(body, view.pawnPoses, id.slot, id.generation);
             drawFigure(*figure, view.animStates, anim.instance, body, out, view.figurePalettes[id.slot]);
         } else {

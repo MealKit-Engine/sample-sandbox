@@ -16,6 +16,7 @@ void onRoundStart(World& world) {
     }
     const u32 round = matchFlow(s).round;
     if (round > 1) {
+        resetCars(world);
         for (auto [id, c] : s.controllers) {
             const Id<Pawn> pawn = c.pawn;
             unpossess(world, id);

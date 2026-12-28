@@ -23,7 +23,10 @@ void applyCommands(World& world, const mealkit::session::TickInputs& inputs) {
             const Pawn* pawn = playerPawn(world.state, c.player);
             if (!pawn) return;
             const u32 pushes = std::min(d.pushes, kMaxShockwavePushes);
-            for (u32 i = 0; i < pushes; ++i) pushProps(world, pawn->position);
+            for (u32 i = 0; i < pushes; ++i) {
+                pushProps(world, pawn->position);
+                pushCars(world, pawn->position);
+            }
             world.events.push(makeEvent(EventKind::Push, c.player, pawn->position, world.tuning.pushRadius));
         }
     });

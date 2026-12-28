@@ -3,6 +3,8 @@
 #include "sim/Loadout.h"
 #include "sim/Commands.h"
 
+#include "vehicle/view/VehicleView.h" // source module modules/vehicle
+
 #include "mealkit/feedback/Feedback.h"
 #include "mealkit/game/GameData.h"
 #include "mealkit/game/LiveData.h"
@@ -66,6 +68,7 @@ bool GameSession::reloadData(std::vector<std::string>& errors) {
         if (!ok) return;
         game::updateRows(world.propKinds, rules.propKinds); // boxes and characters that exist keep the size and mass they were made with
         game::updateRows(world.bodyKinds, rules.bodyKinds);
+        world.setQuests(rules.questRows);
     });
     return ok;
 }
@@ -102,9 +105,32 @@ void GameSession::start(game::GameContext& ctx, const scene::Scene& scene, const
     if (!ctx.ui.isOpen(m_hud)) m_hud = ctx.ui.open("ui/hud.ui");
     if (!ctx.ui.isOpen(m_nameTag)) m_nameTag = ctx.ui.openWorld("ui/nametag.ui");
     ctx.ui.bind(m_hud, m_hudVm);
+    if (!ctx.ui.isOpen(m_tracker)) m_tracker = ctx.ui.open("ui/quest.ui");
+    m_questVm = {};
+    ctx.ui.bind(m_tracker, m_questVm);
 }
 
 #if MEALKIT_HAS_AUDIO
+void GameSession::engineSounds(game::GameContext& ctx, bool on) {
+    const World* world = sim().started() ? &sim().world() : nullptr;
+    m_engines.resize(std::max<size_t>(m_engines.size(), world ? world->state.cars.capacity() : 0));
+    for (u32 slot = 0; slot < m_engines.size(); ++slot) {
+        const Car* car = nullptr;
+        if (on && world)
+            for (auto [id, c] : world->state.cars)
+                if (id.slot == slot && world->state.pawns.alive(c.driver)) car = &c;
+        audio::Handle& engine = m_engines[slot];
+        if (!car) {
+            ctx.audio.stop(engine, 0.3f);
+            engine = {};
+            continue;
+        }
+        if (!ctx.audio.playing(engine)) engine = ctx.audio.play("engine", car->position);
+        ctx.audio.setPosition(engine, car->position);
+        ctx.audio.setParam(engine, "speed", vehicle::speedRatio(car->drive, world->tuning.car));
+    }
+}
+
 void GameSession::underwaterSound(game::GameContext& ctx, bool on) {
     if (on == m_underSoundOn) return;
     m_underSoundOn = on;
@@ -114,6 +140,18 @@ void GameSession::underwaterSound(game::GameContext& ctx, bool on) {
 }
 #endif
 
+// Tires that lost their grip throw up dust (feedback row "Footstep" has the same dust)
+void GameSession::skidDust(game::GameContext& ctx, const World& world, f64 dt) {
+    const CarLook& look = ctx.viewTuning<ViewTuning>().car;
+    if (dt <= 0.0 || m_viewTime < m_nextDust) return;
+    m_nextDust = m_viewTime + look.dustEvery;
+    for (auto [id, car] : world.state.cars)
+        for (u32 w = 0; w < vehicle::kWheels; ++w)
+            if (car.drive.wheels[w].sliding && vehicle::kmPerHour(car.drive) > 5.0f)
+                ctx.feedback.play("Skid", vehicle::wheelPose(car.drive, world.tuning.car, w, car.position, car.rotation).position -
+                                              Vec3{0.0f, world.tuning.car.wheelRadius, 0.0f});
+}
+
 // Match end (back to lobby, left, disconnected): discard the World and close match screens. The save remains
 void GameSession::stop(game::GameContext& ctx) {
     sim().stop();
@@ -121,10 +159,12 @@ void GameSession::stop(game::GameContext& ctx) {
     ctx.audio.stopMusic(1.0f);
     ctx.audio.setSnapshot("pause", false);
     underwaterSound(ctx, false);
+    engineSounds(ctx, false);
 #endif
     if (m_hud) ctx.ui.close(m_hud);
     if (m_nameTag) ctx.ui.close(m_nameTag);
-    m_hud = m_nameTag = 0;
+    if (m_tracker) ctx.ui.close(m_tracker);
+    m_hud = m_nameTag = m_tracker = 0;
     m_dialogue.stop(ctx.ui);
     m_flow.stop(ctx);
     m_frozen = false;
@@ -176,7 +216,7 @@ void GameSession::update(game::GameContext& ctx, f64 dt) {
 
     // Every confirmed tick: build and send local input, and move tick events into view effects
     auto sample = [&](u32 tick) {
-        GameInput gi = m_input.sample(ctx.actions, m_camera);
+        GameInput gi = m_input.sample(ctx.actions, m_camera, playerCar(sim().world().state, session.localPlayer()) != nullptr);
         if (m_flow.blocksInput() || m_camera.brain.blocksInput()) gi = GameInput{}; // cutscenes block only input, never the simulation
         m_input.clearLatches();
         if (m_options.bot) {
@@ -219,11 +259,14 @@ void GameSession::update(game::GameContext& ctx, f64 dt) {
 #if MEALKIT_HAS_AUDIO
     ctx.audio.setSnapshot("pause", m_flow.blocksInput()); // menus over the match: music and effects muffled (snapshot "pause")
     underwaterSound(ctx, m_water.under);
+    engineSounds(ctx, !m_flow.pausesSimulation());
 #endif
 
     // Moving my character ahead: by my movement inputs sent but not yet executed (view only, only during play)
     const World& world = sim().world();
     const u8 me = session.localPlayer();
+    if (const Car* car = playerCar(world.state, me); car && !menuOpen) m_camera.followCar(*car, static_cast<f32>(hitStop ? 0.0 : dt), look.camera.carTurn);
+    skidDust(ctx, world, hitStop ? 0.0 : dt);
     m_prediction.begin();
     sim().forEachPendingInput([&](u32, const session::PlayerInput& in) { m_prediction.addInput(world, me, in); });
     m_prediction.update(static_cast<f32>(dt), look.prediction, matchFlow(world.state).phase == MatchPhase::Playing && playerPawn(world.state, me));
@@ -232,7 +275,9 @@ void GameSession::update(game::GameContext& ctx, f64 dt) {
     std::array<std::string, session::kMaxPlayers> names;
     for (u32 i = 0; i < names.size(); ++i) names[i] = screens::Flow::playerName(session, i);
     const matchflow::Tuning* rules = world.systems.matchSettings<matchflow::Tuning>("matchflow"); // from assets/game.compose
-    fillHud(world.state, rules ? rules->roundLength.value : 0u, session.localPlayer(), look, names, m_hudVm);
+    fillHud(world, rules ? rules->roundLength.value : 0u, session.localPlayer(), look, names, m_hudVm);
+    quest::fill(m_questVm, world.state.slots[me].quests, world.quests, world.questRows, quest::tracked(world.state.slots[me].quests, world.quests),
+                world.state.tick, ctx.strings);
     // The dialogue box: what a player presses goes out as a confirmed command, so everyone sees the same conversation
     if (const auto press = m_dialogue.update(ctx.ui, ctx.strings, world.systems, world.state.parts, dt)) sim::sendCommand(session, *press);
     m_save.playSeconds += static_cast<f32>(dt);
@@ -318,7 +363,7 @@ void GameSession::buildFrame(game::GameContext& ctx, f64 now, render::FrameParam
 
     drawScene(m_scene, ctx.models, frame.cameraPos, m_viewTime, out, &sim().world());
     m_view.animEvents.clear();
-    drawWorld(previous, current, alpha, localPlayer, now, m_viewTime, look, ctx.models, m_view, out, m_prediction.offset);
+    drawWorld(previous, current, alpha, localPlayer, now, m_viewTime, look, sim().world().tuning.car, ctx.models, m_view, out, m_prediction.offset);
     for (const WorldView::AnimEvent& e : m_view.animEvents) { // footsteps etc. (feedback table rows)
         if (e.row == "Footstep" && m_water.footstep(e.position, m_viewTime)) continue;
         ctx.feedback.play(e.row, e.position);

@@ -29,6 +29,7 @@ bool Headless::loadRules(Rules& rules, std::vector<std::string>& errors) {
     data::loadTable(rules.propKinds);
     data::loadTable(rules.bodyKinds);
     data::loadTable(rules.flowRows);
+    data::loadTable(rules.questRows);
     return systems::loadComposition(rules.composition, errors);
 }
 
@@ -45,7 +46,7 @@ void Headless::startWorld(World& world, const game::MatchInfo& match, const Tuni
         if (game::readLoadout(match, p, l)) bodies[p] = l.body;
     }
     world.reset(match.seed, match.playerCount, match.matchData, tuning, rules.propKinds, rules.bodyKinds, bodies, flatScene, models,
-                reflect::tickRate(), rules.composition, rules.flowRows, physicsThreads); // tick rate: mealkit.project (goes into the content hash)
+                reflect::tickRate(), rules.composition, rules.flowRows, rules.questRows, physicsThreads); // tick rate: mealkit.project (goes into the content hash)
 }
 
 // Outside the simulation, so trig is fine (only the resulting bytes go in as input)
@@ -56,6 +57,8 @@ session::PlayerInput Headless::botInput(u32 tick, u8 player) {
     g.moveZ = quantize(std::cos(a));
     if ((tick + player * 11u) % 40u == 0) g.buttons |= kButtonPush;
     if ((tick + player * 7u) % 75u == 0) g.buttons |= kButtonJump;
+    if ((tick + player * 31u) % 90u == 45u) g.buttons |= kButtonUse; // a car in reach: in, and out the next time
+    g.buttons |= kButtonDrive;                                       // at the wheel the same circling steers. Nothing reads it on foot
     session::PlayerInput pi;
     std::memcpy(pi.bytes, &g, sizeof(g));
     return pi;
@@ -82,6 +85,9 @@ void Headless::gymObserve(const World& world, u8 player, std::vector<f32>& out) 
     out.push_back(static_cast<f32>(slot.score));
     out.push_back(static_cast<f32>(slot.falls));
     out.push_back(static_cast<f32>(matchFlow(s).phase));
+    const Car* car = playerCar(s, player); // at the wheel: 1, where the car points and its speed. On foot: zeros
+    const Vec3 ahead = car ? vehicle::forward(car->rotation) : Vec3{};
+    for (const f32 value : {car ? 1.0f : 0.0f, ahead.x, ahead.z, car ? car->drive.speed : 0.0f}) out.push_back(value);
 }
 
 f32 Headless::gymReward(const World& world, u8 player) {
