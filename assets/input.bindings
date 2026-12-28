@@ -16,6 +16,11 @@ action push
   mouse Left
   pad RightTrigger X
 
+action use
+  label Get in / out of a car
+  keys E
+  pad Y
+
 action orbit
   label Turn camera (hold)
   mouse Right

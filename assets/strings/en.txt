@@ -19,6 +19,17 @@ hud.falls = fell {falls}
 hud.push = Push ready (left click)
 hud.shockwave = Shockwave (F8)
 hud.respawn = Respawning...
+hud.carSpeed = {carSpeed} km/h
+hud.carHint = <action:use>: get out, <action:jump>: handbrake
+hud.carNear = <action:use>: get in the car
+
+quest.drive = Take a drive
+quest.drive.about = One buggy stands among the boxes, one on the free track at the edge. Pushing clears the way.
+quest.drive.enter = Get in a car
+quest.drive.meters = Meters driven
+quest.air = Big air
+quest.air.about = The jump pad throws cars up too. Finishing makes you tougher for a while.
+quest.air.jump = Land a jump with a car
 
 dialogue.host = Host
 dialogue.hello = Welcome to the arena! Push the others off the edge and stay on it yourself.

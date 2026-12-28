@@ -1,0 +1,24 @@
+# MealKit table (QuestRow). Example rows: copy to your project's assets/tables/ and edit it in the editor's [Tables] panel.
+@format table 1
+
+row gather_wood
+title Gather firewood
+about The camp fire is going out.
+autoStart true
+objective[0].text Pick up logs
+objective[0].count 5
+objective[1].text Find dry grass
+objective[1].count 1
+objective[1].optional true
+
+row light_beacon
+title Light the beacon
+about Bring the fire up before the storm arrives.
+after gather_wood
+autoStart true
+inOrder true
+timeLimit 90
+objective[0].text Climb the tower
+objective[0].count 1
+objective[1].text Light the beacon
+objective[1].count 1

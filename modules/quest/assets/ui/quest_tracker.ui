@@ -1,0 +1,83 @@
+# MealKit UI (hand-written): the active quest and its objectives, at the right of the screen (quest module).
+#   use tracker modules/quest/ui/quest_tracker.ui
+# View model: quest::QuestVm (modules/quest/view/QuestView.h). Text: modules/quest/strings (a project line with the same key wins).
+@format ui 1
+board quest_tracker 1920 1080
+  frame tracker
+    pos 1480 160
+    size 400 hug
+    constraints right top
+    visible open
+    layout column
+    gap 12
+    padding 20 24
+    fill #000000C8
+    radius 12
+    frame head
+      size fill hug
+      layout row
+      align center
+      gap 12
+      text title
+        size fill hug
+        content {title}
+        fontSize 28
+        color #FFFFFF
+      end
+      text time
+        content {time}
+        visible timed
+        fontSize 26
+        color #FFD27A
+      end
+    end
+    text about
+      size fill hug
+      content {about}
+      fontSize 20
+      color #FFFFFFD8
+    end
+    frame objectives
+      size fill hug
+      layout column
+      gap 8
+      list objectives
+      frame objective
+        size fill hug
+        layout row
+        align center
+        gap 10
+        frame box
+          size 16 16
+          stroke 2 #FFFFFF90
+          radius 4
+          frame mark
+            pos 4 4
+            size 8 8
+            visible done
+            fill #8EE59B
+            radius 2
+          end
+        end
+        text label
+          size fill hug
+          content {text}
+          fontSize 22
+          color #FFFFFF
+        end
+        text optional
+          key quest.optional
+          visible optional
+          fontSize 18
+          color #FFFFFFD8
+        end
+        text amount
+          content {amount}
+          visible counted
+          fontSize 22
+          color #FFFFFF
+        end
+      end
+    end
+  end
+end

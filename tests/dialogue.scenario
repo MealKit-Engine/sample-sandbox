@@ -9,5 +9,5 @@ tick 20.8s parts[1].talk.line == 1
 tick 20.8s parts[8].list.active[0].def == 0
 tick 21.2s parts[1].talk.line == 2
 tick 21.2s parts[8].list.active[0].def == 4
-tick 21.2s parts[9].list.active[0].def == 4
+tick 21.2s parts[10].list.active[0].def == 4
 tick 27.2s parts[1].talk.line == 4294967295

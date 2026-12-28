@@ -31,4 +31,10 @@ MEALKIT_OBJECT(PropSpawnArea) {
     MEALKIT_FIELD(mealkit::RowRef<PropKind>, kind, "crate", "상자 종류");
 };
 
+// A car stands here when a match starts, facing the object's +z, and comes back here when it falls out of the arena
+MEALKIT_OBJECT(CarSpawn) {
+    static constexpr const char* kObjectLabel = "차 자리";
+    static constexpr mealkit::u32 kObjectFlags = mealkit::reflect::kObjectMarker;
+};
+
 } // namespace sandbox

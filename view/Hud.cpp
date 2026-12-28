@@ -1,6 +1,7 @@
 #include "view/Hud.h"
 
 #include "cooldown/view/CooldownView.h"
+#include "vehicle/view/VehicleView.h"
 
 #include <algorithm>
 
@@ -8,8 +9,9 @@ using namespace mealkit;
 
 namespace sandbox {
 
-void fillHud(const WorldState& state, u32 roundLength, u8 localPlayer, const ViewTuning& look,
+void fillHud(const World& world, u32 roundLength, u8 localPlayer, const ViewTuning& look,
              const std::array<std::string, session::kMaxPlayers>& names, HudVm& vm) {
+    const WorldState& state = world.state;
     const f32 rate = static_cast<f32>(reflect::tickRate());
     const matchflow::MatchFlow flow = matchFlow(state);
     const u32 left = flow.phaseEnd.remaining(state.tick);
@@ -33,6 +35,10 @@ void fillHud(const WorldState& state, u32 roundLength, u8 localPlayer, const Vie
     }
     const Pawn* pawn = playerPawn(state, localPlayer);
     vm.alive = pawn != nullptr;
+    const Car* car = playerCar(state, localPlayer);
+    vm.driving = car != nullptr;
+    vm.carSpeed = car ? static_cast<u32>(vehicle::kmPerHour(car->drive) + 0.5f) : 0;
+    vm.carNear = flow.phase == MatchPhase::Playing && carInReach(world, localPlayer);
     const cooldown::Cooldown* push = playerPushCooldown(state, localPlayer);
     vm.pushReady = push ? cooldown::readiness(*push, state.tick) : 1.0f;
 }

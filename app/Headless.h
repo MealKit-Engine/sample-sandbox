@@ -25,6 +25,7 @@ struct Headless {
         mealkit::sim::Table<PropKind> propKinds;
         mealkit::sim::Table<BodyKind> bodyKinds;
         mealkit::sim::Table<FlowRow> flowRows;     // tables/flow.table: what the composed systems' events do
+        mealkit::sim::Table<QuestRow> questRows;
         mealkit::systems::Composition composition; // game.compose: which module systems the match and the Pawns have
     };
     static bool loadRules(Rules& rules, std::vector<std::string>& errors);

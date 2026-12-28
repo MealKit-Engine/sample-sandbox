@@ -19,6 +19,8 @@
 #include "ai/sim/Route.h"
 #include "ai/sim/Utility.h"
 #include "cooldown/sim/Cooldown.h" // source module modules/cooldown (docs/MODULES.md)
+#include "quest/sim/Quest.h"       // source module modules/quest: each player's quests (sim/Quests.cpp)
+#include "vehicle/sim/Vehicle.h"   // source module modules/vehicle: the cars (sim/Cars.cpp)
 #include "effects/sim/Effects.h"   // the combat kit (tags, stats, effects, health) is composed under `kind Pawn`
 #include "sim/Objects.h"
 #include "sim/Tables.h"
@@ -46,6 +48,9 @@ inline constexpr u32 kPropColorCount = 6; // number of box colors (the colors th
 
 inline constexpr u8 kButtonJump = 1;
 inline constexpr u8 kButtonPush = 2;
+inline constexpr u8 kButtonUse = 4;   // gets into the nearest car, or out of the one it drives
+inline constexpr u8 kButtonDrive = 8; // moveX and moveZ are steering and gas instead of a world direction. The player's screen sets it while
+                                      // it shows a car being driven: walking input still on its way when somebody gets in must not steer
 
 // Player input sent over the network (8 bytes).
 // The client computes the move direction relative to the camera and quantizes it as a world direction → no trig needed in the simulation.
@@ -65,6 +70,7 @@ using mealkit::sim::Id;
 using mealkit::sim::TickTimer;
 struct Controller;
 struct Pawn;
+struct Car;
 
 enum class PawnKind : u8 { Runner }; // the movement mode comes from the body kind (tables/bodies.table movement)
 enum class ControllerKind : u8 { None, Player, AI };
@@ -76,6 +82,17 @@ MEALKIT_STRUCT(Pawn) {
     MEALKIT_FIELD(Vec3, position, {}, "위치");
     MEALKIT_FIELD(Vec3, velocity, {}, "속도");
     MEALKIT_FIELD(mealkit::sim::Mover, mover, {}, "이동 (모드, 물리 바디, 땅에 닿음)");
+    MEALKIT_FIELD(Id<Car>, car, {}, "운전하는 차"); // while driving it has no body of its own (mover is empty) and position is the seat
+};
+
+// A car (vehicle module). Made from the scene's CarSpawn objects at match start and never destroyed: one that falls comes back to its place
+MEALKIT_STRUCT(Car) {
+    MEALKIT_FIELD(vehicle::Car, drive, {}, "차 (바디, 바퀴, 핸들)");
+    MEALKIT_FIELD(Vec3, position, {}, "위치");
+    MEALKIT_FIELD(Quat, rotation, {}, "회전");
+    MEALKIT_FIELD(Id<Pawn>, driver, {}, "운전자");
+    MEALKIT_FIELD(Vec3, home, {}, "처음 자리");
+    MEALKIT_FIELD(f32, homeYaw, 0.0f, "처음 방향 (라디안)");
 };
 
 MEALKIT_STRUCT(Controller) {
@@ -99,6 +116,8 @@ MEALKIT_STRUCT(PlayerSlot) {
     MEALKIT_FIELD(u32, falls, 0, "떨어진 횟수");
     MEALKIT_FIELD(u32, score, 0, "라운드 점수"); // +1 when another side's player falls
     MEALKIT_FIELD(u32, lives, 0, "남은 목숨 (tuning lives가 0이면 안 씀)");
+    MEALKIT_FIELD(quest::Log, quests, {}, "퀘스트 (tables/quests.table)");
+    MEALKIT_FIELD(f32, driven, 0.0f, "차로 달린 거리 중 아직 퀘스트에 안 센 부분 (m)");
     MEALKIT_FIELD(Id<Controller>, controller, {}, "컨트롤러");
 };
 
@@ -122,14 +141,15 @@ MEALKIT_STRUCT(Pad) {
 
 // Simulation → view notifications (sound/effects/shake). sim/ only writes them and never reads.
 // It's a field declaration, so the editor [Feedback] panel shows kind names and fields, and the feedback table (assets/game.feedback) chooses feedback by kind name.
-MEALKIT_ENUM(EventKind, u8, Push, Bounce, Spawn, Fall, Jump, Impact, Countdown, MatchStart, MatchEnd, RoundEnd);
+MEALKIT_ENUM(EventKind, u8, Push, Bounce, Spawn, Fall, Jump, Impact, Countdown, MatchStart, MatchEnd, RoundEnd,
+             CarEnter, CarLeave, CarLand, QuestStep, QuestDone);
 inline constexpr u8 kNoPlayer = 0xFF;
 
 MEALKIT_STRUCT(GameEvent) {
     MEALKIT_FIELD(EventKind, kind, EventKind::Push, "종류");
     MEALKIT_FIELD(u8, player, kNoPlayer, "플레이어 슬롯 (AI면 255)");
     MEALKIT_FIELD(Vec3, position, {}, "위치");
-    MEALKIT_FIELD(f32, value, 0.0f, "밀치기: 범위 (m), 충돌: 다가오던 속도 (m/s), 카운트다운: 남은 초");
+    MEALKIT_FIELD(f32, value, 0.0f, "밀치기: 범위 (m), 충돌: 다가오던 속도 (m/s), 카운트다운: 남은 초, 차 착지: 떠 있던 초");
 };
 
 inline GameEvent makeEvent(EventKind kind, u8 player, Vec3 position, f32 value) {
@@ -158,6 +178,7 @@ MEALKIT_STRUCT(WorldState) {
     MEALKIT_FIELD(ai::NoiseList, noises, {}, "최근 소리 (AI가 들음)");
     MEALKIT_FIELD(mealkit::sim::Pool<Prop>, props, {}, "상자");
     MEALKIT_FIELD(mealkit::sim::Pool<Pad>, pads, {}, "점프대");
+    MEALKIT_FIELD(mealkit::sim::Pool<Car>, cars, {}, "차");
     MEALKIT_FIELD(mealkit::systems::ComponentStore, parts, {}, "모듈 컴포넌트 (assets/game.compose)");
 };
 
@@ -173,12 +194,14 @@ struct World {
     // Pool capacities are set at match start: boxes = box count, controllers = players + AI, Pawns = controllers × 2.
     // propKinds: box kind table (app/ reads it from tables/props.table and passes it)
     // playerBodies: bodies.table row index per player (loadout, 0 if none)
-    // composition, flowRows: assets/game.compose and tables/flow.table (the app reads them)
+    // composition, flowRows, questRows: assets/game.compose, tables/flow.table and tables/quests.table (the app reads them)
     void reset(u64 seed, u32 playerCount, u32 propOverride, const Tuning& tuning,
                const mealkit::sim::Table<PropKind>& propKinds, const mealkit::sim::Table<BodyKind>& bodyKinds,
                const std::vector<u32>& playerBodies, const mealkit::scene::Scene& scene, mealkit::asset::ModelCache& models,
                u32 tickRate, const mealkit::systems::Composition& composition, const mealkit::sim::Table<FlowRow>& flowRows,
-               u32 physicsThreads = 0);
+               const mealkit::sim::Table<QuestRow>& questRows, u32 physicsThreads = 0);
+    // Takes the rows of tables/quests.table: at match start, and when they are edited during solo play (progress stays)
+    void setQuests(const mealkit::sim::Table<QuestRow>& rows);
     // Changes tuning mid-match (editor solo play only: in multiplayer, differing per peer would desync)
     void setTuning(const Tuning& value);
     void step(const mealkit::session::TickInputs& inputs);
@@ -199,6 +222,13 @@ struct World {
     Tuning tuning;
     mealkit::sim::Table<PropKind> propKinds; // box kinds (a table that goes into the content hash)
     mealkit::sim::Table<BodyKind> bodyKinds; // character body kinds (a player slot's body is the row index)
+    mealkit::sim::Table<QuestRow> questRows; // quest texts and numbers, and the rules compiled from them
+    quest::Book quests;
+    struct CarSpawnPoint {
+        Vec3 position; // on the ground
+        f32 yaw = 0.0f;
+    };
+    std::vector<CarSpawnPoint> carSpawns; // the scene's CarSpawn objects
     // Scene solids a `joint` object makes dynamic: the view draws them at their physics pose instead of the placed one (same on every peer, not state)
     struct LinkedSolid {
         u32 entity = 0; // scene object id
@@ -229,6 +259,9 @@ matchflow::MatchFlow matchFlow(const WorldState& state);
 const Pawn* playerPawn(const WorldState& state, u32 slot);
 // A value the composition gives the Pawn a player slot controls ("speed", "healthRatio"; ComponentStore::value). fallback without one
 f32 playerValue(const WorldState& state, u32 slot, const char* output, f32 fallback);
+// The car a player slot drives (nullptr on foot), and the one it would get into now (nullptr: none in reach, or driving)
+const Car* playerCar(const WorldState& state, u32 slot);
+const Car* carInReach(const World& world, u32 slot);
 // The push cooldown of the Pawn a player slot controls (nullptr while waiting to respawn)
 const cooldown::Cooldown* playerPushCooldown(const WorldState& state, u32 slot);
 // The player slot controlling a Pawn (kNoPlayer for AI or empty controllers)

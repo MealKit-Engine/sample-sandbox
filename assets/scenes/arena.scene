@@ -411,3 +411,38 @@ flags 0
 field closed true
 field points -10 0 -8; 10 0 -8; 10 0 10; -10 0 10
 end
+
+entity
+id 33
+name Car 1
+kind CarSpawn
+position -12 0 -2
+rotation 0 0 0 1
+scale 1 1 1
+color FFFFFFFF
+flags 0
+end
+
+entity
+id 34
+name Car 2
+kind CarSpawn
+position -20 0 -50
+rotation 0 0.70710677 0 0.70710677
+scale 1 1 1
+color FFFFFFFF
+flags 0
+end
+
+entity
+id 35
+name Jump Pad 2
+kind JumpPad
+position 10 0.05 -50
+rotation 0 0 0 1
+scale 4 0.1 4
+color FF3CC8F0
+flags 0
+field power 14
+field cooldown 0.666667
+end

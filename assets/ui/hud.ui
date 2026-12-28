@@ -119,6 +119,44 @@ board hud 1920 1080
       set fill widthRatio pushReady
     end
   end
+  frame carPanel
+    pos 720 826
+    size 480 hug
+    constraints center bottom
+    layout column
+    align center
+    gap 4
+    padding 10 20 14 20
+    fill $panel
+    radius $radius
+    visible driving
+    text carSpeed
+      key hud.carSpeed
+      fontSize 40
+      color $text
+    end
+    text carHint
+      key hud.carHint
+      fontSize 20
+      color $textDim
+    end
+  end
+  frame carNear
+    pos 760 890
+    size 400 hug
+    constraints center bottom
+    layout row
+    justify center
+    padding 8 16
+    fill $panel
+    radius $radius
+    visible carNear
+    text carNearText
+      key hud.carNear
+      fontSize 24
+      color $accent
+    end
+  end
   frame shockwave
     pos 1628 32
     size 260 64

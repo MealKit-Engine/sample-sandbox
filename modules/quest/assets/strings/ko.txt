@@ -1,0 +1,3 @@
+# Quest module text (Korean). Read under the project's assets/strings/ko.txt: a project line with the same key wins.
+@format strings 1
+quest.optional = 선택

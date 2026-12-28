@@ -4,4 +4,4 @@ name sandbox
 scene scenes/arena.scene
 game.defaultPort 27015
 game.defaultMaxPlayers 4
-packInclude models/characters/rig_figure.glb
+packInclude models/characters/rig_figure.glb models/props/buggy.glb models/props/buggy_wheel.glb

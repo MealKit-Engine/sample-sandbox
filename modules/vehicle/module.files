@@ -1,0 +1,10 @@
+# MealKit module files (sha256  path). tools\module.ps1 update replaces a file only while its hash matches.
+source registry vehicle 0.1.0 f797fcb41433d4ab8e37cf117d96dd5c9cc29a15 https://github.com/KingProtea99/module-vehicle v0.1.0
+451cc31ca65fed6f8578419b6d888c0b4247891a3953c054c22024889b2a8b46  docs/images/demo.png
+98d434a4cd03dfcf956808f9871dac750ff53ffbecab1a603a96e8357d58c33d  docs/index.md
+981aec14d4f831f73247837972645a433095e123897259928f9bed630ee2150c  editor/Demo.cpp
+f6f4c6eac2951520252a60a045ac4a2b0f6b6c65b345021dd2870212027187eb  LICENSE
+7c054872783bc0c69a2c8a1ac295be96e7756af205fc0a3d4930de67c8451e48  module.txt
+dd19d44083e226fbcf3e3dc63da35f7a94ad5cad40821c0045c54566964c632a  README.md
+37143af46cc540a67be41b278edb37be65ae54b379aa8fd896986e34c1bd97f0  sim/Vehicle.h
+f5ff695aaf6ddcb495b7298a808ce6fdcddfc0deb4a6a4bd37838a3c7890e953  view/VehicleView.h

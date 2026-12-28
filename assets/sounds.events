@@ -139,3 +139,18 @@ spatial false
 bus ui
 priority 90
 maxInstances 2
+
+event engine
+clips sounds/engine.wav
+loop true
+param speed
+paramMin 0
+paramMax 1
+volumeAtMin 0.35
+volumeAtMax 0.7
+pitchAtMin 0.6
+pitchAtMax 1.9
+minDistance 4
+maxDistance 50
+priority 60
+maxInstances 4
