@@ -276,8 +276,14 @@ void GameSession::update(game::GameContext& ctx, f64 dt) {
     for (u32 i = 0; i < names.size(); ++i) names[i] = screens::Flow::playerName(session, i);
     const matchflow::Tuning* rules = world.systems.matchSettings<matchflow::Tuning>("matchflow"); // from assets/game.compose
     fillHud(world, rules ? rules->roundLength.value : 0u, session.localPlayer(), look, names, m_hudVm);
-    quest::fill(m_questVm, world.state.slots[me].quests, world.quests, world.questRows, quest::tracked(world.state.slots[me].quests, world.quests),
-                world.state.tick, ctx.strings);
+    // The tracker: the quest everyone shares while there is one (assets/quest, composed under `kind Match`), otherwise mine
+    const quest::Quests* shared = quest::questsOf(world.state.parts);
+    const quest::Files* files = world.systems.fileData<quest::Files>("quest");
+    if (const u32 q = shared && files ? quest::tracked(shared->log, files->book) : quest::kNone; q != quest::kNone)
+        quest::fill(m_questVm, shared->log, files->book, files->table, q, world.state.tick, ctx.strings);
+    else
+        quest::fill(m_questVm, world.state.slots[me].quests, world.quests, world.questRows, quest::tracked(world.state.slots[me].quests, world.quests),
+                    world.state.tick, ctx.strings);
     // The dialogue box: what a player presses goes out as a confirmed command, so everyone sees the same conversation
     if (const auto press = m_dialogue.update(ctx.ui, ctx.strings, world.systems, world.state.parts, dt)) sim::sendCommand(session, *press);
     m_save.playSeconds += static_cast<f32>(dt);
@@ -362,6 +368,7 @@ void GameSession::buildFrame(game::GameContext& ctx, f64 now, render::FrameParam
     applyLights(m_scene, m_view, m_viewTime, m_lights, frame);
 
     drawScene(m_scene, ctx.models, frame.cameraPos, m_viewTime, out, &sim().world());
+    drawPlatforms(m_scene, sim().world(), previous, current, alpha, ctx.models, m_view, out);
     m_view.animEvents.clear();
     drawWorld(previous, current, alpha, localPlayer, now, m_viewTime, look, sim().world().tuning.car, ctx.models, m_view, out, m_prediction.offset);
     for (const WorldView::AnimEvent& e : m_view.animEvents) { // footsteps etc. (feedback table rows)

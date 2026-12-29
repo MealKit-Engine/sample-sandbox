@@ -30,14 +30,20 @@ quest.drive.meters = 달린 거리 (m)
 quest.air = 높이 뛰기
 quest.air.about = 점프대는 차도 띄워 올려요. 해내면 잠시 튼튼해져요.
 quest.air.jump = 차로 점프하고 착지하기
+quest.view = 전망 좋은 곳
+quest.view.about = 북쪽 벽 옆 승강기가 전망대로 올라가요. 올라타기만 하면 돼요.
+quest.view.lookout = 전망대에 서기
 
 dialogue.host = 진행자
 dialogue.hello = 경기장에 온 걸 환영해요! 다른 사람을 밖으로 밀어내고, 자기는 떨어지지 마세요.
 dialogue.offer = 처음 몇 초 동안 모두를 조금 더 튼튼하게 해 줄까요?
 dialogue.offer.yes = 네, 부탁해요
 dialogue.offer.no = 아니요, 괜찮아요
+dialogue.offer.work = 여기서 할 일이 있나요?
 dialogue.tough = 자, 됐어요. 곧 사라지니 서두르세요!
 dialogue.brave = 용감하네요! 행운을 빌어요.
+dialogue.work = 누가 위에서 경기장을 좀 봐 주면 좋겠네요. 북쪽 벽 옆 승강기를 타세요!
+dialogue.thanks = 정말 멋진 전망이죠! 모두에게 작은 선물이에요.
 
 hud.settings = 설정 (F10)
 settings.title = 설정

@@ -20,7 +20,7 @@
 #include "ai/sim/Utility.h"
 #include "cooldown/sim/Cooldown.h" // source module modules/cooldown (docs/MODULES.md)
 #include "quest/sim/Quest.h"       // source module modules/quest: each player's quests (sim/Quests.cpp)
-#include "vehicle/sim/Vehicle.h"   // source module modules/vehicle: the cars (sim/Cars.cpp)
+#include "vehicle/sim/VehicleSystem.h" // source module modules/vehicle: the cars (sim/Cars.cpp), composed under `kind Car`
 #include "effects/sim/Effects.h"   // the combat kit (tags, stats, effects, health) is composed under `kind Pawn`
 #include "sim/Objects.h"
 #include "sim/Tables.h"
@@ -235,7 +235,14 @@ struct World {
         mealkit::physics::BodyId body = mealkit::physics::kInvalidBody;
     };
     std::vector<LinkedSolid> linkedSolids;
-    std::vector<mealkit::scene::ScenePath> paths; // scene `path` objects an AI patrols while wandering (same on every peer, not state)
+    std::vector<mealkit::scene::ScenePath> paths; // scene `path` objects an AI patrols while wandering, without those of platforms (same on every peer, not state)
+    struct PlatformBody { // the scene's Platform objects in scene order = component slot (kind Platform); where each is, is state
+        u32 entity = 0;   // scene object id
+        mealkit::scene::ScenePath path;
+        mealkit::physics::BodyId body = mealkit::physics::kInvalidBody;
+    };
+    std::vector<PlatformBody> platforms;
+    std::vector<mealkit::physics::BodyId> platformBodies; // their bodies, for sim::standsOn
     std::vector<mealkit::sim::WaterVolume> waters; // scene `water` objects (same on every peer, not state)
     mealkit::sim::NavGrid nav;          // AI pathfinding grid baked from the scene's static bodies at reset (same on every peer, not state)
     mealkit::sim::NavSearch navSearch;  // A* scratch memory (not state)
@@ -262,6 +269,8 @@ f32 playerValue(const WorldState& state, u32 slot, const char* output, f32 fallb
 // The car a player slot drives (nullptr on foot), and the one it would get into now (nullptr: none in reach, or driving)
 const Car* playerCar(const WorldState& state, u32 slot);
 const Car* carInReach(const World& world, u32 slot);
+// Where a platform is at the end of the tick (its middle)
+Vec3 platformPosition(const WorldState& state, const World::PlatformBody& platform, u32 slot);
 // The push cooldown of the Pawn a player slot controls (nullptr while waiting to respawn)
 const cooldown::Cooldown* playerPushCooldown(const WorldState& state, u32 slot);
 // The player slot controlling a Pawn (kNoPlayer for AI or empty controllers)

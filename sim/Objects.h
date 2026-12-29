@@ -1,6 +1,7 @@
 #pragma once
 
 #include "mealkit/core/Reflect.h"
+#include "objects/sim/Objects.h" // source module modules/objects
 #include "sim/Tables.h"
 
 // Scene object kinds declared by the game. Shown in the editor [Add] menu and inspector, and field values are saved in the scene file.
@@ -35,6 +36,25 @@ MEALKIT_OBJECT(PropSpawnArea) {
 MEALKIT_OBJECT(CarSpawn) {
     static constexpr const char* kObjectLabel = "차 자리";
     static constexpr mealkit::u32 kObjectFlags = mealkit::reflect::kObjectMarker;
+};
+
+// A box that travels along a scene `path` object and carries whoever stands on it. The path gives the box's middle; the size is the box's own
+// (rotation ignored). Composed as `kind Platform` in assets/game.compose
+MEALKIT_OBJECT(Platform) {
+    static constexpr const char* kObjectLabel = "움직이는 발판";
+    MEALKIT_FIELD(std::string, path, "", "따라갈 경로 (path 오브젝트 이름)");
+    MEALKIT_FIELD(objects::PathMode, mode, objects::PathMode::PingPong, "방식 (Loop 한 바퀴, PingPong 왕복, Once 부를 때마다 한 번)");
+    MEALKIT_FIELD(mealkit::f32, speed, 3.0f, "속도 (m/s)");
+    MEALKIT_FIELD(mealkit::Ticks, wait, mealkit::Ticks::seconds(2.0f), "끝에서 기다림 (초)");
+    MEALKIT_FIELD(bool, stopped, false, "부를 때까지 멈춰 있음 (objects.platform.go)");
+    MEALKIT_FIELD(std::string, tag, "", "이름표 (flow.table의 from, to)|pick=list:flow.from");
+};
+
+// An area whose enter and exit events drive rows of tables/flow.table. Composed as `kind Zone`
+MEALKIT_OBJECT(Zone) {
+    static constexpr const char* kObjectLabel = "영역";
+    static constexpr mealkit::u32 kObjectFlags = mealkit::reflect::kObjectArea;
+    MEALKIT_FIELD(std::string, tag, "", "이름표 (flow.table의 from)|pick=list:flow.from");
 };
 
 } // namespace sandbox

@@ -1,0 +1,10 @@
+# The lift (scene object Platform, module objects): it goes up its path at 3 m/s (whole millimeters), waits 3 s and comes back
+# parts: [0] matchflow, [1] dialogue, [2] quest, then six Pawns with cooldown, effects and health, [21] the lift, [22] the lookout zone
+seed 7
+ticks 360
+tick 10 parts[21].length == 17288
+tick 30 parts[21].distance == 3100
+tick 200 parts[21].distance == 17288
+tick 200 parts[21].resting == true
+tick 350 parts[21].back == true
+tick 350 parts[21].distance == 8388

@@ -1,54 +1,32 @@
-// Vendored copy of module-quest 0.1.0; change it in that repo (tools\module.ps1 update), not here.
+// Vendored copy of module-quest 0.2.0; change it in that repo (tools\module.ps1 update), not here.
 #pragma once
 
 #include "quest/sim/Quest.h"
 
-// The registered system's settings (sim/QuestSystem.cpp, docs/index.md "Designer surface")
+#include "mealkit/core/Composition.h"
+
+// The registered system (sim/QuestSystem.cpp, docs/index.md "Designer surface"): its quests are the project's assets/quest/*.quest files
 namespace quest {
 
-inline constexpr u32 kComposedQuests = 4;
-
-MEALKIT_STRUCT(ObjectiveTuning) {
-    MEALKIT_FIELD(u32, count, 0, "How many (0: this objective isn't used)");
-    MEALKIT_FIELD(bool, optional, false, "The quest can be completed without it");
-};
-
-MEALKIT_STRUCT(QuestTuning) {
-    MEALKIT_FIELD(u32, after, 0, "Waits until this quest is completed (its number, 0: none)");
-    MEALKIT_FIELD(bool, autoStart, true, "Starts by itself as soon as it can");
-    MEALKIT_FIELD(bool, inOrder, false, "Objectives count one after another");
-    MEALKIT_FIELD(mealkit::Ticks, timeLimit, {}, "Time limit (s, 0: none)");
-    MEALKIT_ARRAY(ObjectiveTuning, kMaxObjectives, objective, "Objectives");
-};
-
-// Quests without an objective are not used. Numbers in actions count from 1.
-MEALKIT_STRUCT(Tuning) {
-    MEALKIT_ARRAY(QuestTuning, kComposedQuests, quest, "Quests");
-};
-
-// The settings as rules: for view code that shows a composed log. A quest that can't work (see check) is left out: it stays locked.
-inline Book bookOf(const Tuning& t) {
+// What the files hold. Rules and view code read it with runner.fileData<quest::Files>("quest")
+struct Files {
+    mealkit::sim::Table<QuestRow> table; // files in name order, quests in file order
     Book book;
-    book.count = kComposedQuests;
-    for (u32 q = 0; q < kComposedQuests; ++q) {
-        const QuestTuning& from = t.quest[q];
-        Def& d = book.quest[q];
-        d.key = q + 1;
-        d.autoStart = from.autoStart;
-        d.inOrder = from.inOrder;
-        d.timeLimit = from.timeLimit.value;
-        d.after = from.after ? from.after - 1 : kNone;
-        for (u32 o = 0; o < kMaxObjectives && from.objective[o].count; ++o) {
-            d.objective[o] = {from.objective[o].count, from.objective[o].optional};
-            d.objectiveCount = o + 1;
-        }
-    }
-    for (u32 q = 0; q < kComposedQuests; ++q) {
-        bool required = false;
-        for (const Objective& o : book.quest[q].objective) required = required || (o.count && !o.optional);
-        if (!required) book.quest[q].after = q; // nothing to do in it: waits for itself, so it never opens
-    }
-    return book;
+    u32 numbering = 0;              // changes when quests are numbered differently
+    std::vector<std::string> names; // per quest its own name, then "<name>.1" to "<name>.4" for its objectives
+
+    const std::string& name(u32 quest) const { return names[quest * (kMaxObjectives + 1)]; }
+    const std::string& name(u32 quest, u32 objective) const { return names[quest * (kMaxObjectives + 1) + 1 + objective]; }
+};
+
+// State: the quests of one object, or of everyone when the system is under `kind Match`
+MEALKIT_STRUCT(Quests) {
+    MEALKIT_FIELD(Log, log, {}, "Quests");
+    MEALKIT_FIELD(u32, files, 0, "Which quest files the numbers belong to (edited ones start the log over)");
+};
+
+inline const Quests* questsOf(const mealkit::systems::ComponentStore& parts, const char* kind = mealkit::systems::kMatchKind, u32 slot = 0) {
+    return parts.find<Quests>(kind, slot, "quest");
 }
 
 } // namespace quest

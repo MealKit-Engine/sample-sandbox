@@ -1,7 +1,8 @@
 #pragma once
 
 #include "dialogue/view/DialogueBox.h" // source module modules/dialogue
-#include "quest/view/QuestView.h"       // source module modules/quest
+#include "quest/sim/QuestSystem.h"      // source module modules/quest
+#include "quest/view/QuestView.h"
 #include "screens/app/ScreensSystem.h" // source module modules/screens
 #include "app/ProjectSettings.h"
 #include "app/SaveData.h"

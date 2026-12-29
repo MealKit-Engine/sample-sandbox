@@ -1,14 +1,14 @@
 # MealKit source module (docs/MODULES.md in the engine). Read by the engine build and tools\module.ps1.
 @format module 1
 name quest
-version 0.1.0
+version 0.2.0
 engine 0.9
 title Quests
 summary Quests with counted objectives, time limits and follow-up quests
 category match
-features Quests written as table rows | Counted and optional objectives | Time limits and follow-up quests | Saved between matches | Ready-made quest tracker
+features Quests written as text, no code | Counted and optional objectives | Time limits and follow-up quests | Saved between matches | Started and finished by dialogue
 summary.ko 목표 개수, 제한 시간, 이어지는 퀘스트를 갖춘 퀘스트
-features.ko 테이블 한 줄로 쓰는 퀘스트 | 개수 목표와 선택 목표 | 제한 시간과 이어지는 퀘스트 | 매치가 끝나도 남는 진행 상황 | 바로 쓰는 퀘스트 표시창
+features.ko 코드 없이 글로 쓰는 퀘스트 | 개수 목표와 선택 목표 | 제한 시간과 이어지는 퀘스트 | 매치가 끝나도 남는 진행 상황 | 대화로 시작하고 끝내는 퀘스트
 tags gameplay quest objective ui
 icon gameplay
 requires sim 0.1

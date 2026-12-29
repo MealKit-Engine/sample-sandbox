@@ -19,6 +19,8 @@ kind Match
     lineTime 6
     choiceTime 12
     charsPerSecond 40
+  # quests everyone does together: assets/quest. The host gives one (host.dialogue), rows of tables/flow.table count and finish it
+  use quest
   # the screens around the match: how long results stay, how long chat lines stay on the HUD
   use screens
     resultsSeconds 20
@@ -52,9 +54,25 @@ kind Pawn
     maxHealth @effects.maxHealth
     damageTaken @effects.damageTaken
 
+# scene objects: a box that travels along a path object, and an area that rows can listen to
+kind Platform
+  use objects.platform
+
+kind Zone
+  use objects.trigger
+
+# the buggies: what happens to them as events, and an engine power that rows can change
+kind Car
+  use vehicle
+    minJump 0.5
+
 order
   matchflow
   dialogue
+  quest
+  objects.platform
+  objects.trigger
+  vehicle
   cooldown
   effects
   health

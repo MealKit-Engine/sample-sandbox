@@ -30,14 +30,20 @@ quest.drive.meters = Meters driven
 quest.air = Big air
 quest.air.about = The jump pad throws cars up too. Finishing makes you tougher for a while.
 quest.air.jump = Land a jump with a car
+quest.view = A room with a view
+quest.view.about = The lift at the north wall goes up to the lookout. Hop on and enjoy the ride.
+quest.view.lookout = Stand on the lookout
 
 dialogue.host = Host
 dialogue.hello = Welcome to the arena! Push the others off the edge and stay on it yourself.
 dialogue.offer = Shall I make everyone a little tougher for the first seconds?
 dialogue.offer.yes = Yes, please
 dialogue.offer.no = No, we're fine
+dialogue.offer.work = Is there anything to do here?
 dialogue.tough = There you go. Hurry, it wears off!
 dialogue.brave = Brave! Good luck then.
+dialogue.work = Somebody should look at the arena from above. Take the lift at the north wall!
+dialogue.thanks = What a view! Here is something for all of you.
 
 hud.settings = Settings (F10)
 settings.title = Settings

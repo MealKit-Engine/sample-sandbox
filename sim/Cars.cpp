@@ -125,7 +125,9 @@ void driveCars(World& world) {
             input.steer = static_cast<f32>(in.moveX) / kAxis;
             input.handbrake = (in.buttons & kButtonJump) != 0;
         }
-        const vehicle::DriveResult r = vehicle::drive(world.physics, car.drive, world.tuning.car, input, gravityDown(world), world.tickDt);
+        const f32 power = s.parts.value("Car", id.slot, "enginePower", 1.0f); // flow rows can change it (vehicle.boost)
+        const vehicle::DriveResult r = vehicle::drive(world.physics, car.drive, vehicle::powered(world.tuning.car, power), input, gravityDown(world), world.tickDt);
+        if (auto* rules = s.parts.edit<vehicle::Rules>("Car", id.slot, "vehicle")) vehicle::report(*rules, car.drive, r, world.tuning.car);
         if (r.landedAfter >= world.tuning.carJump) {
             world.events.push(makeEvent(EventKind::CarLand, player, car.position, static_cast<f32>(r.landedAfter) * world.tickDt));
             if (player != kNoPlayer) countDeed(world, player, Deed::JumpCar, 1);

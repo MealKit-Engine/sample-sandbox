@@ -48,6 +48,7 @@ void drawScene(const scene::Scene& scene, asset::ModelCache& models, const Vec3&
     const render::MeshId box = models.boxMesh();
     for (const scene::Entity& e : scene.entities) {
         if (!scene::visibleInGame(e, &reflect::moduleObjectTypes())) continue; // spawn points/areas are invisible in the game
+        if (world && e.is<Platform>()) continue; // drawPlatforms
         Vec3 position = e.position;
         Quat rotation = e.rotation;
         if (world) // a solid a joint made dynamic is drawn where the physics has it (the current tick, not interpolated)
@@ -109,6 +110,19 @@ static void trackMotion(render::InstanceData& instance, std::vector<WorldView::D
     if (last.generation == generation && moved)
         render::setPreviousTransform(instance, last.position, last.rotation);
     last = {instance.position, instance.rotation, generation};
+}
+
+void drawPlatforms(const scene::Scene& scene, const World& world, const WorldState& previous, const WorldState& current, f32 alpha,
+                   asset::ModelCache& models, WorldView& view, render::DrawList& out) {
+    for (u32 slot = 0; slot < world.platforms.size(); ++slot) {
+        const World::PlatformBody& p = world.platforms[slot];
+        for (const scene::Entity& e : scene.entities) {
+            if (e.id != p.entity) continue;
+            render::InstanceData instance{lerp(platformPosition(previous, p, slot), platformPosition(current, p, slot), alpha), e.color, {}, e.scale, e.flags};
+            trackMotion(instance, view.platformPoses, slot, 1);
+            out.add(models.boxMesh(), instance);
+        }
+    }
 }
 
 // The buggies: body and wheels at the interpolated pose, in the driver's color. Boxes when the models are missing

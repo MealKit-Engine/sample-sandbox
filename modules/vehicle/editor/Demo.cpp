@@ -1,4 +1,4 @@
-// Vendored copy of module-vehicle 0.1.0; change it in that repo (tools\module.ps1 update), not here.
+// Vendored copy of module-vehicle 0.2.0; change it in that repo (tools\module.ps1 update), not here.
 // A yard seen from above: the car drives after the mouse, on the engine's real physics.
 #include "vehicle/sim/Vehicle.h"
 #include "vehicle/view/VehicleView.h"
@@ -56,21 +56,28 @@ struct Yard {
 
 } // namespace
 
-MEALKIT_MODULE_DEMO(vehicle_demo, "vehicle", "Drive a car after the mouse") {
+MEALKIT_MODULE_DEMO(vehicle_demo, "vehicle", "Drive a car or a motorbike after the mouse") {
     static mealkit::editor::ModuleDemo demo = mealkit::editor::ModuleDemo::atGameRate();
     static Yard& yard = *new Yard; // never freed: at exit the physics engine may already be gone
-    static vehicle::Tuning t = [] {
-        vehicle::Tuning yardCar;
-        yardCar.topSpeed = 18.0f; // the yard is small
-        yardCar.fastSteering = 0.25f;
-        return yardCar;
-    }();
+    const auto settings = [](bool motorbike) {
+        vehicle::Tuning yard;
+        yard.topSpeed = 18.0f; // the yard is small
+        yard.fastSteering = 0.25f;
+        if (motorbike) {
+            yard.twoWheels = true;
+            yard.mass = 220.0f, yard.halfSize = {0.22f, 0.3f, 0.9f}, yard.wheelRadius = 0.32f;
+            yard.axleFront = yard.axleRear = 0.7f, yard.travel = 0.25f, yard.springFrequency = 2.5f;
+            yard.acceleration = 11.0f, yard.steering = 0.5f, yard.rollResistance = 0.8f;
+        }
+        return yard;
+    };
+    static vehicle::Tuning t = settings(false);
     static bool handbrake = false;
     static Vec3 goal{40, 0, 25};
     static bool drive = false;
     static f32 blocked = 0.0f; // seconds against something, then below 0: seconds left to back off
 
-    const u32 steps = demo.begin(window, "A car on four springs. The tires decide what the engine, the brakes and the steering can do.");
+    const u32 steps = demo.begin(window, "A car on four springs, or a motorbike on two. The tires decide what the engine, the brakes and the steering can do.");
     if (demo.restarted()) yard.reset(t);
     const f32 dt = 1.0f / static_cast<f32>(mealkit::reflect::tickRate());
     for (u32 i = 0; i < steps; ++i) {
@@ -124,6 +131,7 @@ MEALKIT_MODULE_DEMO(vehicle_demo, "vehicle", "Drive a car after the mouse") {
     const Vec3 at = yard.physics.position(yard.car.body);
     const Quat turned = yard.physics.rotation(yard.car.body);
     for (u32 w = 0; w < vehicle::kWheels; ++w) {
+        if (!vehicle::hasWheel(t, w)) continue;
         const vehicle::Wheel& wheel = yard.car.wheels[w];
         const vehicle::WheelPose pose = vehicle::wheelPose(yard.car, t, w, at, turned);
         const Quat flat = turned * mealkit::detYawQuat(w < 2 ? yard.car.steer : 0.0f);
@@ -140,6 +148,14 @@ MEALKIT_MODULE_DEMO(vehicle_demo, "vehicle", "Drive a car after the mouse") {
     demo.endMain();
 
     demo.beginSide();
+    demo.section("Drive");
+    int bike = t.twoWheels ? 1 : 0;
+    demo.choice("A car", &bike, 0);
+    demo.choice("A motorbike", &bike, 1);
+    if ((bike == 1) != t.twoWheels) {
+        t = settings(bike == 1);
+        yard.reset(t);
+    }
     demo.section("Settings (used at once)");
     ImGui::PushItemWidth(-FLT_MIN);
     ImGui::SliderFloat("##top", &t.topSpeed, 5.0f, 50.0f, "top speed %.0f m/s");
@@ -161,6 +177,7 @@ MEALKIT_MODULE_DEMO(vehicle_demo, "vehicle", "Drive a car after the mouse") {
     demo.lookFor({{"Hold the mouse button in the yard", "The car drives there. Let go and it rolls out, then its brakes hold it."},
                   {"Drive fast, then turn with Shift held", "The rear tires let go (red) and leave marks: a drift."},
                   {"Drive over the ramp from its low side", "In the air the engine and the steering do nothing."},
+                  {"Take the motorbike through a fast turn", "It leans in as far as the turn needs, which narrows it from above."},
                   {"Set the grip to 0.3", "Everything takes longer: speeding up, turning and stopping."}});
     demo.events();
     demo.code("MEALKIT_FIELD(vehicle::Car, car, {}, \"Car\");                          // in your Pool item\n"

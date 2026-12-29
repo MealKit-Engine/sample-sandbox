@@ -1,0 +1,8 @@
+@format quest 1
+# Quests everyone does together (source module modules/quest). Texts are keys of assets/strings.
+
+quest see_the_view
+  title quest.view
+  about quest.view.about
+  objective[0].text quest.view.lookout
+  objective[0].count 1

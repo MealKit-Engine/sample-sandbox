@@ -7,6 +7,7 @@
 #include "mealkit/core/Log.h"
 #include "mealkit/core/Profile.h"
 
+#include <algorithm>
 #include <cstring>
 
 namespace sandbox {
@@ -106,7 +107,10 @@ void loadScene(World& world, const scene::Scene& scene, mealkit::asset::ModelCac
             const f32 cells = static_cast<f32>(map.size - 1);
             world.physics.createHeightField(heights.data(), map.size, e.scale * -0.5f, e.scale.x / cells, e.scale.z / cells, d);
         } else if (e.is(scene::kTypePath)) {
-            world.paths.push_back(scene::readPath(e));
+            const bool ridden = std::any_of(scene.entities.begin(), scene.entities.end(), [&](const scene::Entity& other) {
+                return !e.name.empty() && other.is<Platform>() && scene::readObject<Platform>(other).path == e.name;
+            });
+            if (!ridden) world.paths.push_back(scene::readPath(e));
         } else if (e.is(scene::kTypeSpawn)) {
             world.spawns.push_back(e.position);
         } else if (e.is<JumpPad>()) {
@@ -185,7 +189,9 @@ void World::reset(u64 seed, u32 playerCount, u32 propOverride, const Tuning& tun
     events.clear();
     std::vector<std::string> problems;
     systems.stepByGame({"matchflow"}); // updateMatch steps it where the match rule sits among the others
-    if (!systems.setup(composition, {"Pawn"}, state.parts, problems) || !systems.setFlow(flowRows, problems))
+    std::vector<const char*> kinds = {"Pawn", "Car"};
+    addSceneKinds(kinds);
+    if (!systems.setup(composition, kinds, state.parts, problems) || !systems.setFlow(flowRows, problems))
         for (const std::string& problem : problems) MEALKIT_ERROR("%s", problem.c_str());
 
     // Fixed body creation order: scene → cars → Pawns → boxes. The scene must be read first to know the box count (= Pool capacity, physics body count).
@@ -211,8 +217,10 @@ void World::reset(u64 seed, u32 playerCount, u32 propOverride, const Tuning& tun
     respawnPawns(*this); // controllers with a 0 respawn wait = all of them: first Pawns
     state.pawns.endTick();
     systems.sync(state.parts, "Pawn", state.pawns, state.tick);
+    systems.sync(state.parts, "Car", state.cars, state.tick);
     spawnProps(*this, seed);
     state.props.endTick(); // boxes created at start also appear in iteration from tick 0
+    createPlatforms(*this, scene); // last: a map without them keeps the body order it had
     sensePawns(*this);
     senseCars(*this);
     senseProps(*this);
@@ -241,6 +249,7 @@ void World::step(const mealkit::session::TickInputs& tickInputs) {
     applyCommands(*this, tickInputs); // confirmed commands (debug cheats etc.): player index → send order
     updateMatch(*this);               // waiting → countdown → playing → round end → results
     respawnPawns(*this);
+    movePlatforms(*this); // before the Pawns: who stands on one moves with it
     controlPawns(*this);
     driveCars(*this);
     usePads(*this);
