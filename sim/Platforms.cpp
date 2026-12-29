@@ -35,10 +35,13 @@ void addSceneKinds(std::vector<const char*>& kinds) { scene::addPartKinds(kinds)
 void createPlatforms(World& world, const scene::Scene& level) {
     scene::placeParts(world.systems, world.state.parts, level);
     world.platforms.clear();
-    world.platformBodies.clear();
     u32 slot = 0;
     for (const scene::Entity& e : level.entities) {
         if (!e.is<Platform>()) continue;
+        if (slot == kMaxPlatforms) {
+            MEALKIT_WARN("platform '%s': more than %u platforms, the rest is left out", e.name.c_str(), kMaxPlatforms);
+            break;
+        }
         const std::string name = scene::readObject<Platform>(e).path;
         World::PlatformBody p;
         p.entity = e.id;
@@ -57,8 +60,7 @@ void createPlatforms(World& world, const scene::Scene& level) {
         d.motion = mealkit::physics::Motion::Kinematic;
         d.position = platformPosition(world.state, p, slot);
         d.friction = world.tuning.solidFriction;
-        p.body = world.physics.createBox(e.scale * 0.5f, d);
-        world.platformBodies.push_back(p.body);
+        world.state.platformBodies[slot] = world.physics.createBox(e.scale * 0.5f, d);
         world.platforms.push_back(std::move(p));
         ++slot;
     }
@@ -73,7 +75,8 @@ Vec3 platformPosition(const WorldState& state, const World::PlatformBody& platfo
 void movePlatforms(World& world) {
     for (u32 slot = 0; slot < world.platforms.size(); ++slot) {
         const World::PlatformBody& p = world.platforms[slot];
-        world.physics.setLinearVelocity(p.body, (platformPosition(world.state, p, slot) - world.physics.position(p.body)) / world.tickDt);
+        const mealkit::physics::BodyId body = world.state.platformBodies[slot];
+        world.physics.setLinearVelocity(body, (platformPosition(world.state, p, slot) - world.physics.position(body)) / world.tickDt);
     }
 }
 
