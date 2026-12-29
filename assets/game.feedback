@@ -52,6 +52,13 @@ reaction Impact
   shakeFrequency 22
   shakeRange 8
 
+reaction Break
+  sound break
+  effect dust
+  shake 0.12
+  shakeSeconds 0.2
+  shakeRange 14
+
 reaction Countdown
   sound ui_click
 

@@ -1,0 +1,228 @@
+# MealKit scene
+@format scene 5
+
+sun 0.4 0.8 0.3
+sunColor 1 0.95 0.85
+sky 0.18 0.36 0.85
+groundColor 0.2 0.17 0.14
+fog 0.55 0.7 0.95 0.003
+post toneMapping true
+post punchy true
+post exposure 0
+post lut 
+post bloomIntensity 0.25
+post bloomThreshold 1
+post bloomTint 1 1 1
+post vignette 0
+post vignetteSmoothness 0.5
+post grain 0
+post chromaticAberration 0
+
+entity
+id 1
+name Ground
+kind solid
+position 0 -0.5 0
+rotation 0 0 0 1
+scale 60 1 60
+color FF609676
+flags 1
+end
+
+entity
+id 2
+name Wall North
+kind solid
+position 0 1 29.5
+rotation 0 0 0 1
+scale 60 2 1
+color FF8C9296
+flags 0
+end
+
+entity
+id 3
+name Wall South
+kind solid
+position 0 1 -29.5
+rotation 0 0 0 1
+scale 60 2 1
+color FF8C9296
+flags 0
+end
+
+entity
+id 4
+name Wall East
+kind solid
+position 29.5 1 0
+rotation 0 0 0 1
+scale 1 2 58
+color FF8C9296
+flags 0
+end
+
+entity
+id 5
+name Wall West
+kind solid
+position -29.5 1 0
+rotation 0 0 0 1
+scale 1 2 58
+color FF8C9296
+flags 0
+end
+
+entity
+id 6
+name Brick Wall 1
+kind Breakable
+model models/props/break_wall.glb
+position -2.4 0.8 -4
+rotation 0 0 0 1
+scale 1 1 1
+color FFFFFFFF
+flags 0
+field toughness 1.5
+end
+
+entity
+id 7
+name Brick Wall 2
+kind Breakable
+model models/props/break_wall.glb
+position 0 0.8 -4
+rotation 0 0 0 1
+scale 1 1 1
+color FFFFFFFF
+flags 0
+field toughness 3
+end
+
+entity
+id 8
+name Brick Wall 3
+kind Breakable
+model models/props/break_wall.glb
+position 2.4 0.8 -4
+rotation 0 0 0 1
+scale 1 1 1
+color FFFFFFFF
+flags 0
+field toughness 1.5
+end
+
+entity
+id 9
+name Brick Wall 4
+kind Breakable
+model models/props/break_wall.glb
+position 7 0.8 1
+rotation 0 0.707107 0 0.707107
+scale 1 1 1
+color FFFFFFFF
+flags 0
+field toughness 1.5
+end
+
+entity
+id 10
+name Crate 1
+kind Breakable
+model models/props/break_crate.glb
+position -6 0.5 0
+rotation 0 0 0 1
+scale 1 1 1
+color FFFFFFFF
+flags 0
+field moves true
+end
+
+entity
+id 11
+name Crate 2
+kind Breakable
+model models/props/break_crate.glb
+position -4.9 0.5 0
+rotation 0 0 0 1
+scale 1 1 1
+color FFFFFFFF
+flags 0
+field moves true
+end
+
+entity
+id 12
+name Crate 3
+kind Breakable
+model models/props/break_crate.glb
+position -5.5 1.5 0
+rotation 0 0 0 1
+scale 1 1 1
+color FFFFFFFF
+flags 0
+field moves true
+end
+
+entity
+id 13
+name Crate 4
+kind Breakable
+model models/props/break_crate.glb
+position 3 0.5 2
+rotation 0 0 0 1
+scale 1 1 1
+color FFFFFFFF
+flags 0
+field moves true
+end
+
+entity
+id 14
+name Crate 5
+kind Breakable
+model models/props/break_crate.glb
+position 4.2 0.5 3
+rotation 0 0 0 1
+scale 1 1 1
+color FFFFFFFF
+flags 0
+field moves true
+end
+
+entity
+id 15
+name Crate 6
+kind Breakable
+model models/props/break_crate.glb
+position -1.5 0.5 3
+rotation 0 0 0 1
+scale 1 1 1
+color FFFFFFFF
+flags 0
+field moves true
+end
+
+entity
+id 16
+name Match Area
+kind MatchArea
+position 0 4 0
+rotation 0 0 0 1
+scale 60 20 60
+color FF50C8FF
+flags 0
+end
+
+entity
+id 17
+name Box Spawn Area
+kind PropSpawnArea
+position 3.6 9 2.5
+rotation 0 0 0 1
+scale 3 4 3
+color FF5AA0FF
+flags 0
+field count 8
+field kind crate
+end

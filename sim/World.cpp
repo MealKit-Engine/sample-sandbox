@@ -194,8 +194,9 @@ void World::reset(u64 seed, u32 playerCount, u32 propOverride, const Tuning& tun
     if (!systems.setup(composition, kinds, state.parts, problems) || !systems.setFlow(flowRows, problems))
         for (const std::string& problem : problems) MEALKIT_ERROR("%s", problem.c_str());
 
-    // Fixed body creation order: scene → cars → Pawns → boxes. The scene must be read first to know the box count (= Pool capacity, physics body count).
+    // Fixed body creation order: scene → breakables → cars → Pawns → boxes. The scene must be read first to know the box count (= Pool capacity, physics body count).
     loadScene(*this, scene, models);
+    createBreakables(*this, scene, models); // before the nav grid: whole ones are in the way
     // Only static scene bodies exist now, so the nav grid sees just the level (from the death height up to the area top)
     nav = mealkit::sim::bakeNavGrid(physics, arenaMin, arenaMax, tuning.nav);
     if (propOverride) overridePropCount(propSpawns, propOverride);
@@ -254,10 +255,12 @@ void World::step(const mealkit::session::TickInputs& tickInputs) {
     driveCars(*this);
     usePads(*this);
     floatProps(*this); // water forces go in before the physics step
+    floatBreakables(*this);
     physics.step(tickDt, 2); // splits a tick into 2 physics substeps for stability
     for (const mealkit::physics::ContactEvent& c : physics.contacts()) // strongest first (order independent of thread count)
         events.push(makeEvent(EventKind::Impact, kNoPlayer, c.point, c.speed));
     removeFallenPawns(*this);
+    stepBreakables(*this);
     recoverFallenProps(*this);
     recoverFallenCars(*this);
     sensePawns(*this);
@@ -278,6 +281,7 @@ void World::step(const mealkit::session::TickInputs& tickInputs) {
     state.controllers.endTick();
     state.pawns.endTick([this](Pawn& pawn) { mealkit::sim::destroyMover(physics, pawn.mover); });
     state.props.endTick([this](Prop& prop) { physics.destroy(prop.body); });
+    state.pieces.endTick([this](mealkit::sim::BreakPiece& piece) { physics.destroy(piece.body); });
     systems.sync(state.parts, "Pawn", state.pawns, state.tick);
     ++state.tick;
 }

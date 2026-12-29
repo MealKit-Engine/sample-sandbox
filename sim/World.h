@@ -8,6 +8,7 @@
 #include "mealkit/physics/PhysicsWorld.h"
 #include "mealkit/scene/Scene.h"
 #include "matchflow/sim/MatchFlowSystem.h" // source module modules/matchflow, composed in assets/game.compose
+#include "mealkit/sim/Fracture.h"
 #include "mealkit/sim/Movement.h"
 #include "mealkit/sim/NavGrid.h"
 #include "mealkit/sim/Pool.h"
@@ -51,6 +52,8 @@ inline constexpr u8 kButtonPush = 2;
 inline constexpr u8 kButtonUse = 4;   // gets into the nearest car, or out of the one it drives
 inline constexpr u8 kButtonDrive = 8; // moveX and moveZ are steering and gas instead of a world direction. The player's screen sets it while
                                       // it shows a car being driven: walking input still on its way when somebody gets in must not steer
+
+inline constexpr u8 kButtonDive = 16; // swims down while held (jump swims up)
 
 // Player input sent over the network (8 bytes).
 // The client computes the move direction relative to the camera and quantizes it as a world direction → no trig needed in the simulation.
@@ -142,14 +145,14 @@ MEALKIT_STRUCT(Pad) {
 // Simulation → view notifications (sound/effects/shake). sim/ only writes them and never reads.
 // It's a field declaration, so the editor [Feedback] panel shows kind names and fields, and the feedback table (assets/game.feedback) chooses feedback by kind name.
 MEALKIT_ENUM(EventKind, u8, Push, Bounce, Spawn, Fall, Jump, Impact, Countdown, MatchStart, MatchEnd, RoundEnd,
-             CarEnter, CarLeave, CarLand, QuestStep, QuestDone);
+             CarEnter, CarLeave, CarLand, QuestStep, QuestDone, Break);
 inline constexpr u8 kNoPlayer = 0xFF;
 
 MEALKIT_STRUCT(GameEvent) {
     MEALKIT_FIELD(EventKind, kind, EventKind::Push, "종류");
     MEALKIT_FIELD(u8, player, kNoPlayer, "플레이어 슬롯 (AI면 255)");
     MEALKIT_FIELD(Vec3, position, {}, "위치");
-    MEALKIT_FIELD(f32, value, 0.0f, "밀치기: 범위 (m), 충돌: 다가오던 속도 (m/s), 카운트다운: 남은 초, 차 착지: 떠 있던 초");
+    MEALKIT_FIELD(f32, value, 0.0f, "밀치기: 범위 (m), 충돌: 다가오던 속도 (m/s), 카운트다운: 남은 초, 차 착지: 떠 있던 초, 부서짐: 조각 수");
 };
 
 inline GameEvent makeEvent(EventKind kind, u8 player, Vec3 position, f32 value) {
@@ -179,6 +182,8 @@ MEALKIT_STRUCT(WorldState) {
     MEALKIT_FIELD(mealkit::sim::Pool<Prop>, props, {}, "상자");
     MEALKIT_FIELD(mealkit::sim::Pool<Pad>, pads, {}, "점프대");
     MEALKIT_FIELD(mealkit::sim::Pool<Car>, cars, {}, "차");
+    MEALKIT_FIELD(mealkit::sim::Pool<mealkit::sim::Breakable>, breakables, {}, "부서지는 물체");
+    MEALKIT_FIELD(mealkit::sim::Pool<mealkit::sim::BreakPiece>, pieces, {}, "부서진 조각");
     MEALKIT_FIELD(mealkit::systems::ComponentStore, parts, {}, "모듈 컴포넌트 (assets/game.compose)");
 };
 
@@ -243,6 +248,19 @@ struct World {
     };
     std::vector<PlatformBody> platforms;
     std::vector<mealkit::physics::BodyId> platformBodies; // their bodies, for sim::standsOn
+    struct BreakSpot { // the scene's Breakable objects in scene order = slot in state.breakables
+        u32 entity = 0; // scene object id
+        Vec3 position;
+        Quat rotation;
+        Vec3 scale{1.0f, 1.0f, 1.0f};
+        f32 toughness = 1.0f;
+        bool moves = false;
+        u32 shape = 0; // index in breakShapes
+        std::string model;
+        u32 color = 0xFFFFFFFFu;
+    };
+    std::vector<BreakSpot> breakSpots;
+    std::vector<mealkit::sim::BreakShape> breakShapes; // one per model
     std::vector<mealkit::sim::WaterVolume> waters; // scene `water` objects (same on every peer, not state)
     mealkit::sim::NavGrid nav;          // AI pathfinding grid baked from the scene's static bodies at reset (same on every peer, not state)
     mealkit::sim::NavSearch navSearch;  // A* scratch memory (not state)
