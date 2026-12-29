@@ -1,14 +1,14 @@
 # MealKit source module (docs/MODULES.md in the engine). Read by the engine build and tools\module.ps1.
 @format module 1
 name vehicle
-version 0.1.0
+version 0.2.0
 engine 0.9
 title Vehicles
-summary Drivable cars with suspension, tire grip, drifting and jumps
+summary Drivable cars and motorbikes with suspension, tire grip, drifting and jumps
 category characters
-features Suspension and tire grip | Handbrake drifts and jumps | Front, rear or all wheel drive | Turns itself back over | Same result on every peer
-summary.ko 서스펜션, 타이어 접지력, 드리프트, 점프를 갖춘 자동차
-features.ko 서스펜션과 타이어 접지력 | 핸드브레이크 드리프트와 점프 | 앞바퀴, 뒷바퀴, 네 바퀴 구동 | 뒤집히면 다시 일어남 | 모든 참가자에게 같은 결과
-tags gameplay physics vehicle car
+features Suspension and tire grip | Motorbikes that lean into turns | Handbrake drifts and jumps | Boosts and rules from game data | Turns itself back over
+summary.ko 서스펜션, 타이어 접지력, 드리프트, 점프를 갖춘 자동차와 오토바이
+features.ko 서스펜션과 타이어 접지력 | 커브에서 기울어지는 오토바이 | 핸드브레이크 드리프트와 점프 | 게임 데이터로 정하는 부스트와 규칙 | 뒤집히면 다시 일어남
+tags gameplay physics vehicle car motorbike
 icon physics
 requires physics 0.3

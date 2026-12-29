@@ -1,15 +1,16 @@
-// Vendored copy of module-vehicle 0.1.0; change it in that repo (tools\module.ps1 update), not here.
+// Vendored copy of module-vehicle 0.2.0; change it in that repo (tools\module.ps1 update), not here.
 #pragma once
 
 #include "mealkit/core/DetMath.h"
 #include "mealkit/core/Reflect.h"
 #include "mealkit/physics/PhysicsWorld.h"
 
-// Cars (docs/index.md): one dynamic box body, held up and pushed by four wheels that are rays, not bodies. Each tick drive() casts the
-// four rays, works out the spring, the engine, the brakes and the sideways grip of every tire, and changes the body's velocity; the
+// Cars and motorbikes (docs/index.md): one dynamic box body, held up and pushed by wheels that are rays, not bodies. Each tick drive() casts
+// their rays, works out the spring, the engine, the brakes and the sideways grip of every tire, and changes the body's velocity; the
 // physics step then moves it. The body lives in the PhysicsWorld; Car (in a Pool item or WorldState) holds the rest.
 // Determinism: only + - * / and sqrt, detSin and detCos, wheels always in the order 0 to 3. Call drive() for cars in Pool order.
 // Directions as everywhere in the engine: +z is forward, +x right, +y up. Wheels: 0 front left, 1 front right, 2 rear left, 3 rear right.
+// A motorbike (Tuning::twoWheels) uses wheel 0 in front and 2 behind, both in the middle, and is kept up by a rider who leans into turns.
 namespace vehicle {
 
 using mealkit::f32;
@@ -38,6 +39,7 @@ MEALKIT_STRUCT(Tuning) {
     MEALKIT_FIELD(f32, fastSteering, 0.12f, "Steering angle at top speed (radians)|range=0..1.2");
     MEALKIT_FIELD(f32, steeringTime, 0.2f, "Time from straight to full steering (s)|range=0..2");
     MEALKIT_FIELD(f32, grip, 1.6f, "Tire grip (1: a normal road car)|range=0..5");
+    MEALKIT_FIELD(f32, rearGrip, 1.0f, "Rear grip compared with the front (above 1: runs wide instead of spinning around)|range=0.5..2");
     MEALKIT_FIELD(f32, handbrakeGrip, 0.45f, "Share of the rear grip left with the handbrake|range=0..1");
     MEALKIT_FIELD(f32, wheelRadius, 0.36f, "Wheel radius (m)|range=0.05..3");
     MEALKIT_FIELD(f32, axleFront, 1.3f, "Front axle, ahead of the middle (m)");
@@ -48,6 +50,9 @@ MEALKIT_STRUCT(Tuning) {
     MEALKIT_FIELD(f32, springFrequency, 1.8f, "Suspension stiffness (Hz: soft 1, hard 3)|range=0.5..6");
     MEALKIT_FIELD(f32, springDamping, 0.6f, "Suspension damping (0: keeps bouncing, 1: none)|range=0..2");
     MEALKIT_FIELD(f32, rollResistance, 0.7f, "Leaning in turns that is held back (0: heels far over, 1: stays flat)|range=0..1");
+    MEALKIT_FIELD(bool, twoWheels, false, "Motorbike: one wheel in front and one behind");
+    MEALKIT_FIELD(f32, lean, 0.75f, "Motorbike: farthest lean into a turn (radians)|range=0..1");
+    MEALKIT_FIELD(f32, balance, 8.0f, "Motorbike: how fast the rider leans and comes back up (1/s)|range=0..20");
     MEALKIT_FIELD(mealkit::Ticks, recoverAfter, mealkit::Ticks::seconds(2.0f), "Turns itself over after lying still this long (s, 0: never)");
 };
 
@@ -110,15 +115,33 @@ struct Motion {
 };
 
 inline Vec3 mount(const Tuning& t, u32 wheel) {
+    if (t.twoWheels) return {0.0f, t.mountHeight, wheel < 2 ? t.axleFront : -t.axleRear};
     return {wheel % 2 ? t.wheelSide : -t.wheelSide, t.mountHeight, wheel < 2 ? t.axleFront : -t.axleRear};
 }
+
+inline bool used(const Tuning& t, u32 wheel) { return !t.twoWheels || wheel % 2 == 0; }
 
 inline bool driven(const Tuning& t, u32 wheel) {
     return t.drive == Drivetrain::All || (wheel < 2) == (t.drive == Drivetrain::Front);
 }
 
+// The spin that leans a motorbike to where its rider wants it: into the turn as far as the turn needs, upright on a straight and in the
+// air. Only the turning about its own length is set. A bike that is over by more than 60 degrees has fallen: nobody holds it any more
+inline Vec3 balanced(const Tuning& t, const Motion& before, Vec3 spin, f32 speed, bool grounded, f32 gravity) {
+    const Vec3 ahead = rotate(before.rotation, Vec3{0, 0, 1}), above = rotate(before.rotation, Vec3{0, 1, 0});
+    const Vec3 flat{ahead.z, 0.0f, -ahead.x}; // to the right, level
+    const f32 across = std::sqrt(flat.x * flat.x + flat.z * flat.z);
+    if (above.y < 0.5f || across < 0.1f) return spin; // const-ok: fallen, or standing on a wheel
+    const f32 most = mealkit::detSin(t.lean) / mealkit::detCos(t.lean);
+    const f32 needed = grounded && gravity > 0.0f ? clamp(speed * spin.y / gravity, -most, most) : 0.0f; // the turn's pull compared with the weight
+    const Vec3 wanted = normalize(Vec3{0, 1, 0} + flat * (needed / across));
+    const f32 off = dot(cross(above, wanted), ahead); // sine of the angle still to go
+    return spin + ahead * (off * t.balance - dot(spin, ahead));
+}
+
 } // namespace detail
 
+inline u32 wheelCount(const Tuning& t) { return t.twoWheels ? 2 : kWheels; }
 inline Vec3 forward(Quat rotation) { return rotate(rotation, Vec3{0, 0, 1}); }
 inline Vec3 up(Quat rotation) { return rotate(rotation, Vec3{0, 1, 0}); }
 
@@ -194,12 +217,13 @@ inline DriveResult drive(PhysicsWorld& physics, Car& car, const Tuning& t, Input
         Vec3 point, normal;
         f32 load = 0.0f; // impulse of this tick
     } contact[kWheels];
-    const f32 quarter = t.mass / static_cast<f32>(kWheels);
+    const f32 quarter = t.mass / static_cast<f32>(wheelCount(t)); // what each wheel carries
     const f32 omega = 2.0f * mealkit::kDetPi * t.springFrequency;
     const f32 stiffness = quarter * omega * omega, damping = 2.0f * quarter * t.springDamping * omega;
     const f32 reach = t.travel + t.wheelRadius;
     u32 grounded = 0;
     for (u32 i = 0; i < kWheels; ++i) {
+        if (!detail::used(t, i)) continue;
         Wheel& w = car.wheels[i];
         const Vec3 from = m.center + rotate(m.rotation, detail::mount(t, i));
         mealkit::physics::RayHit hit;
@@ -235,6 +259,7 @@ inline DriveResult drive(PhysicsWorld& physics, Car& car, const Tuning& t, Input
     const f32 pull = against ? 0.0f : input.throttle * t.acceleration * detail::clamp(left * 4.0f, 0.0f, 1.0f); // const-ok: shape of the curve
     detail::Motion out = pushed;
     for (u32 i = 0; i < kWheels; ++i) {
+        if (!detail::used(t, i)) continue;
         Wheel& w = car.wheels[i];
         const bool rear = i >= 2;
         const bool locked = rear && input.handbrake;
@@ -245,9 +270,9 @@ inline DriveResult drive(PhysicsWorld& physics, Car& car, const Tuning& t, Input
             const Vec3 along = cross(side, c.normal);
             const Vec3 v = m.velocityAt(c.point) + fall;
 
-            // Sideways: stop the slide, a quarter of the car each, less where that would swing the car around too far. The push acts nearer to the middle's height than the
+            // Sideways: stop the slide, a wheel's share of the car each, less where that would swing the car around too far. The push acts nearer to the middle's height than the
             // ground is, so turns lean the car less
-            const Vec3 at = c.point + c.normal * (dot(m.center - c.point, c.normal) * t.rollResistance);
+            const Vec3 at = c.point + c.normal * (dot(m.center - c.point, c.normal) * (t.twoWheels ? 1.0f : t.rollResistance));
             const f32 swing = m.massAt(c.point, at, side) * 0.65f; // const-ok: stable for wheels anywhere under the body
             const f32 across = -dot(v, side) * (quarter < swing ? quarter : swing);
             // Along: the engine, or braking that stops the roll but never turns it around. Shared by how hard each tire is pressed down,
@@ -258,18 +283,19 @@ inline DriveResult drive(PhysicsWorld& physics, Car& car, const Tuning& t, Input
             const bool parked = input.throttle == 0.0f && detail::absolute(car.speed) < 1.0f; // almost standing: the brakes hold it on a slope
             f32 brake = load > 0.0f ? (parked ? t.braking : slowing) * t.mass * dt * (c.load / load) : 0.0f;
             if (locked) {
-                brake = t.braking * quarter * 2.0f * dt; // the rear wheels do all of it
+                brake = t.braking * t.mass * dt * (t.twoWheels ? 1.0f : 0.5f); // the rear wheels do all of it
                 want = 0.0f;
             }
             want += detail::clamp(-rolling * quarter, -brake, brake);
 
             // Together no more than the grip: a tire that spins or locks also lets go sideways
-            const f32 hold = t.grip * (locked ? t.handbrakeGrip : 1.0f) * c.load;
+            const f32 hold = t.grip * (rear ? t.rearGrip : 1.0f) * (locked ? t.handbrakeGrip : 1.0f) * c.load;
             const f32 asked = std::sqrt(across * across + want * want);
             const f32 share = asked > hold ? hold / asked : 1.0f;
             w.sliding = share < 0.9f && asked > 0.0f; // const-ok: a little over the limit is normal in a turn
 
-            out.push(c.point, along * (want * share));
+            // A short, high motorbike would stand on one wheel at every push of its engine or brakes
+            out.push(t.twoWheels ? c.point + (at - c.point) * t.rollResistance : c.point, along * (want * share));
             out.push(at, side * (across * share));
             if (!locked) w.turned += rolling * dt / t.wheelRadius;
         } else if (!locked) {
@@ -279,6 +305,8 @@ inline DriveResult drive(PhysicsWorld& physics, Car& car, const Tuning& t, Input
         w.turned -= round * static_cast<f32>(static_cast<mealkit::i32>(w.turned / round));
         if (w.turned < 0.0f) w.turned += round;
     }
+    if (t.twoWheels) out.spin = detail::balanced(t, m, grounded ? out.spin : m.spin, car.speed, grounded > 0, gravity);
+    if (t.twoWheels && !grounded) physics.setAngularVelocity(car.body, out.spin);
     if (grounded) {
         physics.setLinearVelocity(car.body, out.velocity);
         physics.setAngularVelocity(car.body, out.spin);

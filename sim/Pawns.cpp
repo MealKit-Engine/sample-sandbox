@@ -196,7 +196,9 @@ void movePawn(World& world, Id<Pawn> pawnId, Pawn& p, const Intent& intent, u8 p
     // Water at the feet: everyone wades, Kinematic bodies swim
     const f32 wet = mealkit::sim::waterDepth(world.waters, p.position - Vec3{0.0f, p.mover.halfHeight, 0.0f});
     const Vec3 current = mealkit::sim::waterFlow(world.waters, p.position - Vec3{0.0f, p.mover.halfHeight, 0.0f});
-    if (mealkit::sim::move(world.physics, p.mover, intent.move, t.move, speedScale, t.gravity, world.tickDt, wet, {}, current))
+    mealkit::sim::MoveIntent move = intent.move;
+    move.rides = mealkit::sim::standsOn(world.physics, p.mover, t.move, world.platformBodies.data(), static_cast<u32>(world.platformBodies.size()), move.ride);
+    if (mealkit::sim::move(world.physics, p.mover, move, t.move, speedScale, t.gravity, world.tickDt, wet, {}, current))
         world.events.push(makeEvent(EventKind::Jump, player, p.position, 0.0f));
     if (intent.push) push(world, pawnId, p, player);
 }

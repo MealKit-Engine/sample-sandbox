@@ -1,6 +1,6 @@
 # Vehicles (MealKit module)
 
-Drivable cars on top of the engine's physics, for [MealKit](https://github.com/MealKit-Engine/MealKit) games. Docs: [docs/index.md](docs/index.md).
+Drivable cars and motorbikes on top of the engine's physics, for [MealKit](https://github.com/MealKit-Engine/MealKit) games. Docs: [docs/index.md](docs/index.md).
 
 ```
 tools\module.ps1 add -Project <your project> vehicle

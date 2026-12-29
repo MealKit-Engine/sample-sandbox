@@ -8,3 +8,8 @@ dialogue.host: dialogue.offer
     dialogue.host: dialogue.tough <<event give_tough>>
 -> dialogue.offer.no
     dialogue.host: dialogue.brave
+-> dialogue.offer.work
+    dialogue.host: dialogue.work <<event give_view>>
+
+=== host.thanks
+dialogue.host: dialogue.thanks <<event reward_view>>

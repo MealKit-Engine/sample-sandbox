@@ -1,15 +1,18 @@
 # A whole ride (replays/drive_seed7.rec): one player walks to the buggy among the boxes, gets in, drives out to the free track, over the jump
-# pad there, lands, stops and gets out. Both quests of tables/quests.table are finished on the way, and the second gives the effect "tough" (4)
-# parts: [0] matchflow, [1] dialogue, [2..7] cooldown, then effects of the six Pawn slots from [8]
+# pad there, lands, stops and gets out. Both quests of tables/quests.table are finished on the way, and the second gives the effect "tough" (4). The landing also gives the buggy more
+# engine power for a while (row jump_boost of tables/flow.table)
+# parts: [0] matchflow, [1] dialogue, [2] quest, [3..8] cooldown, then effects of the six Pawn slots from [9], [23] what the vehicle module keeps for the first buggy
 inputs ../replays/drive_seed7.rec
 tick 90 slots[0].quests.quests[0].status == Active
 tick 90 slots[0].quests.quests[1].status == Locked
 tick 90 cars[0].drive.speed < 0.5
-tick 420 cars[0].drive.speed > 15
 tick 200 slots[0].quests.quests[0].progress[0] == 1
-tick 560 slots[0].quests.quests[0].status == Completed
-tick 560 slots[0].quests.quests[1].status == Active
-tick 580 cars[0].drive.airTicks > 10
-tick 620 slots[0].quests.quests[1].status == Completed
-tick 620 parts[8].list.active[0].def == 4
-tick 650 slots[0].falls == 0
+tick 330 cars[0].drive.speed > 15
+tick 400 slots[0].quests.quests[0].status == Completed
+tick 400 slots[0].quests.quests[1].status == Active
+tick 440 cars[0].drive.airTicks > 10
+tick 440 parts[23].power == 0
+tick 470 slots[0].quests.quests[1].status == Completed
+tick 470 parts[9].list.active[0].def == 4
+tick 470 parts[23].power > 0.6
+tick 519 slots[0].falls == 0

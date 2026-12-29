@@ -1,10 +1,13 @@
-// Vendored copy of module-vehicle 0.1.0; change it in that repo (tools\module.ps1 update), not here.
+// Vendored copy of module-vehicle 0.2.0; change it in that repo (tools\module.ps1 update), not here.
 #pragma once
 
 #include "vehicle/sim/Vehicle.h"
 
 // Where to draw the wheels and what to tell sounds, effects and the HUD (view only)
 namespace vehicle {
+
+// Which wheels there are to draw: all four, or 0 and 2 of a motorbike
+inline bool hasWheel(const Tuning& t, u32 wheel) { return detail::used(t, wheel); }
 
 struct WheelPose {
     Vec3 position; // the wheel's middle, world
@@ -25,10 +28,10 @@ inline f32 kmPerHour(const Car& car) { return detail::absolute(car.speed) * 3.6f
 inline f32 speedRatio(const Car& car, const Tuning& t) { return detail::clamp(detail::absolute(car.speed) / t.topSpeed, 0.0f, 1.0f); }
 
 // 0 to 1: how many tires slide, for tire smoke and screeching
-inline f32 skid(const Car& car) {
+inline f32 skid(const Car& car, const Tuning& t) {
     u32 n = 0;
     for (const Wheel& w : car.wheels) n += w.sliding;
-    return static_cast<f32>(n) / static_cast<f32>(kWheels);
+    return static_cast<f32>(n) / static_cast<f32>(wheelCount(t));
 }
 
 } // namespace vehicle

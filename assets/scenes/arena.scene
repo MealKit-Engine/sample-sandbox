@@ -446,3 +446,53 @@ flags 0
 field power 14
 field cooldown 0.666667
 end
+entity
+id 36
+name Lookout
+kind solid
+position 37 3 50
+rotation 0 0 0 1
+scale 6 6 6
+color FF6EA0C4
+flags 0
+end
+entity
+id 37
+name Lift Path
+kind path
+position 0 0 0
+rotation 0 0 0 1
+scale 1 1 1
+color FFC8C8C8
+flags 0
+field closed false
+field points 20 0.25 50; 20 5 50; 32 5.75 50
+field smooth true
+end
+entity
+id 38
+name Lift
+kind Platform
+position 20 0.25 50
+rotation 0 0 0 1
+scale 4 0.5 4
+color FF3CC8F0
+flags 0
+field path Lift Path
+field mode PingPong
+field speed 3
+field wait 3
+field stopped false
+field tag 
+end
+entity
+id 39
+name Lookout Zone
+kind Zone
+position 37 7 50
+rotation 0 0 0 1
+scale 6 2 6
+color FF5AA0FF
+flags 0
+field tag lookout
+end

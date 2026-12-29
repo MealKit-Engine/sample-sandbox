@@ -1,9 +1,9 @@
-# AI controllers (module ai): both AIs see player 0 (target = pawn slot 0 + 1) and chase it. The first one gets pushed a lot and flees once it is
-# hurt, the second one is hardly hurt and goes on chasing
+# AI controllers (module ai): both AIs see player 0 (target = pawn slot 0 + 1) and chase it. The second one gets pushed a lot and flees once it is
+# hurt, the first one is hardly hurt and goes on chasing
 seed 7
 ticks 900
 tick 100 controllers[1].aware.target == 0
 tick 400 controllers[1].brain.state == 1
 tick 500 controllers[1].aware.target == 1
-tick 899 controllers[1].brain.state == 2
-tick 899 controllers[2].brain.state == 1
+tick 899 controllers[1].brain.state == 1
+tick 899 controllers[2].brain.state == 2

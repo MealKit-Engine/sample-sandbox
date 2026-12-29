@@ -1,4 +1,4 @@
-// Vendored copy of module-dialogue 0.4.0; change it in that repo (tools\module.ps1 update), not here.
+// Vendored copy of module-dialogue 0.5.0; change it in that repo (tools\module.ps1 update), not here.
 // The guard at the gate, with the script beside the box it plays in.
 #include "dialogue/editor/Player.h"
 

@@ -1,13 +1,13 @@
 # The host's conversation (assets/dialogue/host.dialogue), started by a row of tables/flow.table when the round starts. Nobody presses, so
 # lines go on after lineTime (6 s) and the first choice is taken after choiceTime (12 s); its line's event gives everyone the effect "tough"
-# parts: one entry per object slot in game.compose order: [0] matchflow, [1] dialogue, [2..7] cooldown, [8..13] effects of the six Pawn slots
+# parts: one entry per object slot in game.compose order: [0] matchflow, [1] dialogue, [2] quest, [3..8] cooldown, [9..14] effects of the six Pawn slots
 seed 7
 tick 2.9s parts[1].talk.line == 4294967295
 tick 3.1s parts[1].talk.line == 0
 tick 9.2s parts[1].talk.line == 1
 tick 20.8s parts[1].talk.line == 1
-tick 20.8s parts[8].list.active[0].def == 0
+tick 20.8s parts[9].list.active[0].def == 0
 tick 21.2s parts[1].talk.line == 2
-tick 21.2s parts[8].list.active[0].def == 4
+tick 21.2s parts[9].list.active[0].def == 4
 tick 21.2s parts[10].list.active[0].def == 4
 tick 27.2s parts[1].talk.line == 4294967295

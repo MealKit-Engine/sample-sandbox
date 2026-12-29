@@ -18,3 +18,36 @@ from give_tough
 run effects.apply
 target All
 amount 4
+
+# the shared quest: the host gives it, the zone on the lookout counts, the host says thank you
+row view_given
+when dialogue.event
+from give_view
+run quest.start
+with see_the_view
+
+row view_reached
+when objects.trigger.enter
+from lookout
+run quest.count
+with see_the_view
+
+row view_thanks
+when quest.completed
+from see_the_view
+run dialogue.start
+with host.thanks
+
+row view_reward
+when dialogue.event
+from reward_view
+run effects.apply
+target All
+amount 4
+
+# a buggy that lands a jump gets more engine power for two seconds: 50 percent for every second it was in the air
+row jump_boost
+when vehicle.landed
+run vehicle.boost
+amount 50
+duration 2

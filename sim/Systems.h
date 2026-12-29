@@ -39,6 +39,11 @@ void startQuests(World& world, u32 slot);               // a player joined: from
 void countDeed(World& world, u32 slot, Deed deed, u32 amount);
 void stepQuests(World& world);                          // time limits
 
+// Platforms.cpp
+void addSceneKinds(std::vector<const char*>& kinds);     // the scene object kinds with parts, for Runner::setup
+void createPlatforms(World& world, const mealkit::scene::Scene& level); // match start, after every other body (and the nav grid: they are no floor)
+void movePlatforms(World& world);                        // toward where the module says they are (before the physics step)
+
 // Match.cpp
 void startMatch(World& world);         // match start: waiting/countdown (World::reset)
 void updateMatch(World& world);        // phase changes (at the start of step, after commands)

@@ -1,4 +1,4 @@
-// Vendored copy of module-dialogue 0.4.0; change it in that repo (tools\module.ps1 update), not here.
+// Vendored copy of module-dialogue 0.5.0; change it in that repo (tools\module.ps1 update), not here.
 // Registers dialogue for module composition (docs/index.md "Designer surface"): a match system, one conversation at a time
 #include "dialogue/sim/DialogueSystem.h"
 
@@ -17,7 +17,7 @@ using mealkit::systems::kNoObject;
 using mealkit::systems::SourceFile;
 
 enum Event : u32 { kStart, kEvent, kEnded };
-enum Action : u32 { kStartNamed, kNext, kChoose, kClose };
+enum Action : u32 { kStartNamed, kNext, kChoose, kClose, kSet, kClear };
 
 // Lines and flags are kept by number, so a running match has to notice that edited scripts number them differently
 u32 numberingOf(const Script& s) {
@@ -35,6 +35,7 @@ bool load(Script& script, const std::vector<SourceFile>& files, FileNames& names
     build(script, sources, &errors);
     script.numbering = numberingOf(script);
     for (const src::Conversation& c : sources.conversations) names.with.push_back(c.name);
+    for (const std::string& flag : script.flags) names.with.push_back(flag); // for set and clear
     names.events = script.events;
     return errors.size() == before;
 }
@@ -85,6 +86,13 @@ bool act(Context& c, Talk& t, u32 slot, u32 action, f32 amount) {
         r.ok = r.ended = isOpen(t.talk);
         close(t.talk);
         break;
+    case kSet:
+    case kClear: { // a choice waiting on the flag shows or goes at once
+        const u8 bit = c.name ? s.flag(c.name) : u8{0};
+        if (!bit || test(t.story, bit) == (action == kSet)) return false;
+        put(t.story, bit, action == kSet);
+        return true;
+    }
     }
     if (r.ok) report(c, slot, s, r);
     return r.ok;
@@ -98,8 +106,8 @@ MEALKIT_SYSTEM(dialogue, "dialogue") {
     system.tuningType<Tuning>();
     system.files<Script, &load>("dialogue", ".dialogue");
     system.events = {"start", "event", "end"};
-    system.actions = {"start", "next", "choose", "close"};
-    system.named = {"start"};
+    system.actions = {"start", "next", "choose", "close", "set", "clear"};
+    system.named = {"start", "set", "clear"};
     system.onInit<Talk, &init>();
     system.onStep<Talk, &step>();
     system.onAct<Talk, &act>();
