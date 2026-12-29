@@ -22,7 +22,7 @@ struct WorldView {
         Quat rotation;
         u32 generation = 0;
     };
-    std::vector<DrawnPose> propPoses, pawnPoses, carPoses, wheelPoses, platformPoses; // wheels: car slot * 4 + wheel
+    std::vector<DrawnPose> propPoses, pawnPoses, carPoses, wheelPoses, platformPoses, breakablePoses, piecePoses; // wheels: car slot * 4 + wheel
     std::vector<std::vector<mealkit::asset::BoneMatrix>> figurePalettes; // the skinned character's palette of last frame per Pawn slot (empty = none)
     std::vector<f32> facing;      // facing direction per Pawn slot (radians)
     std::vector<mealkit::f64> hitTime; // view time each Pawn slot was last pushed (flash, negative if none)
@@ -63,6 +63,9 @@ void drawScene(const mealkit::scene::Scene& scene, mealkit::asset::ModelCache& m
 // The moving platforms, between their places at the previous and the current tick
 void drawPlatforms(const mealkit::scene::Scene& scene, const World& world, const WorldState& previous, const WorldState& current, f32 alpha,
                    mealkit::asset::ModelCache& models, WorldView& view, mealkit::render::DrawList& out);
+// Breakable objects at their place in the match: whole, or their pieces, which shrink away at the end of their time
+void drawBreakables(const World& world, const WorldState& previous, const WorldState& current, f32 alpha, mealkit::asset::ModelCache& models,
+                    WorldView& view, mealkit::render::DrawList& out);
 // Draws boxes, cars and Pawns interpolated by alpha between the previous and current tick. localOffset: only my character is drawn moved further (prediction)
 void drawWorld(const WorldState& previous, const WorldState& current, f32 alpha, u8 localPlayer, mealkit::f64 now,
                mealkit::f64 viewTime, const ViewTuning& look, const vehicle::Tuning& carTuning, mealkit::asset::ModelCache& models, WorldView& view,

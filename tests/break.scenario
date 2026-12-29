@@ -1,0 +1,14 @@
+# assets/scenes/break.scene: boxes fall on a crate and break it, then the bot's pushes break the others and three of the four walls. The pieces lie
+# where they fell and are gone 8 s later; the tougher wall in the middle stands (update with --update-expected when rules change)
+seed 7
+scene scenes/break.scene
+ticks 600
+tick 5 breakables[8].broken == false
+tick 30 breakables[8].broken == true
+tick 30 breakables[3].broken == false
+tick 30 pieces[0].position == 4.0042453 0.10997355 2.2762291
+tick 150 breakables[3].broken == true
+tick 150 pieces[191].position == -5.361919 0.3933576 -9.610817
+tick 599 breakables[0].broken == true
+tick 599 breakables[1].broken == false
+tick 599 pieces[191].position == 3.2610075 0.66415447 -3.9942884

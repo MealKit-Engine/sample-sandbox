@@ -11,6 +11,11 @@ action jump
   keys Space
   pad A
 
+action dive
+  label Swim down (hold)
+  keys C
+  pad B
+
 action push
   label Push
   mouse Left

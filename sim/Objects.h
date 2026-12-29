@@ -50,6 +50,14 @@ MEALKIT_OBJECT(Platform) {
     MEALKIT_FIELD(std::string, tag, "", "이름표 (flow.table의 from, to)|pick=list:flow.from");
 };
 
+// Breaks into the pieces of its model (Blender add-on, Cut into Pieces) when it has been hit enough: impacts of 4 m/s and more, and pushes, add up
+// (tuning "breaking"). Whole again in the next round
+MEALKIT_OBJECT(Breakable) {
+    static constexpr const char* kObjectLabel = "부서지는 물체";
+    MEALKIT_FIELD(mealkit::f32, toughness, 1.0f, "튼튼함 (튜닝 '부서지는 힘'의 배수)|range=0.1..10");
+    MEALKIT_FIELD(bool, moves, false, "부서지기 전에도 밀림 (끄면 고정)");
+};
+
 // An area whose enter and exit events drive rows of tables/flow.table. Composed as `kind Zone`
 MEALKIT_OBJECT(Zone) {
     static constexpr const char* kObjectLabel = "영역";

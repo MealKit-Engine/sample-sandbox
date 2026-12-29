@@ -47,6 +47,16 @@ priority 30
 maxInstances 6
 steal quietest
 
+event break
+clips sounds/break.wav
+volume 0.9
+pitchRandom 0.1
+minDistance 4
+maxDistance 60
+priority 60
+maxInstances 4
+subtitle sub.break
+
 event push
 clips sounds/push.wav
 pitchRandom 0.05

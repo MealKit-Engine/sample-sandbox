@@ -369,6 +369,7 @@ void GameSession::buildFrame(game::GameContext& ctx, f64 now, render::FrameParam
 
     drawScene(m_scene, ctx.models, frame.cameraPos, m_viewTime, out, &sim().world());
     drawPlatforms(m_scene, sim().world(), previous, current, alpha, ctx.models, m_view, out);
+    drawBreakables(sim().world(), previous, current, alpha, ctx.models, m_view, out);
     m_view.animEvents.clear();
     drawWorld(previous, current, alpha, localPlayer, now, m_viewTime, look, sim().world().tuning.car, ctx.models, m_view, out, m_prediction.offset);
     for (const WorldView::AnimEvent& e : m_view.animEvents) { // footsteps etc. (feedback table rows)
