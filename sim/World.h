@@ -80,66 +80,66 @@ enum class ControllerKind : u8 { None, Player, AI };
 enum class AiState : u32 { Wander, Chase, Flee }; // ai::Brain::state of an AI controller (decided in sim/Pawns.cpp thinkAI)
 
 MEALKIT_STRUCT(Pawn) {
-    MEALKIT_FIELD(PawnKind, kind, PawnKind::Runner, "종류");
-    MEALKIT_FIELD(Id<Controller>, owner, {}, "조종하는 컨트롤러");
-    MEALKIT_FIELD(Vec3, position, {}, "위치");
-    MEALKIT_FIELD(Vec3, velocity, {}, "속도");
-    MEALKIT_FIELD(mealkit::sim::Mover, mover, {}, "이동 (모드, 물리 바디, 땅에 닿음)");
-    MEALKIT_FIELD(Id<Car>, car, {}, "운전하는 차"); // while driving it has no body of its own (mover is empty) and position is the seat
+    MEALKIT_FIELD(PawnKind, kind, PawnKind::Runner, "Kind");
+    MEALKIT_FIELD(Id<Controller>, owner, {}, "Controller that steers it");
+    MEALKIT_FIELD(Vec3, position, {}, "Position");
+    MEALKIT_FIELD(Vec3, velocity, {}, "Velocity");
+    MEALKIT_FIELD(mealkit::sim::Mover, mover, {}, "Movement (mode, physics body, on the ground)");
+    MEALKIT_FIELD(Id<Car>, car, {}, "Car it drives"); // while driving it has no body of its own (mover is empty) and position is the seat
 };
 
 // A car (vehicle module). Made from the scene's CarSpawn objects at match start and never destroyed: one that falls comes back to its place
 MEALKIT_STRUCT(Car) {
-    MEALKIT_FIELD(vehicle::Car, drive, {}, "차 (바디, 바퀴, 핸들)");
-    MEALKIT_FIELD(Vec3, position, {}, "위치");
-    MEALKIT_FIELD(Quat, rotation, {}, "회전");
-    MEALKIT_FIELD(Id<Pawn>, driver, {}, "운전자");
-    MEALKIT_FIELD(Vec3, home, {}, "처음 자리");
-    MEALKIT_FIELD(f32, homeYaw, 0.0f, "처음 방향 (라디안)");
+    MEALKIT_FIELD(vehicle::Car, drive, {}, "Car (body, wheels, steering)");
+    MEALKIT_FIELD(Vec3, position, {}, "Position");
+    MEALKIT_FIELD(Quat, rotation, {}, "Rotation");
+    MEALKIT_FIELD(Id<Pawn>, driver, {}, "Driver");
+    MEALKIT_FIELD(Vec3, home, {}, "Starting place");
+    MEALKIT_FIELD(f32, homeYaw, 0.0f, "Starting direction (radians)");
 };
 
 MEALKIT_STRUCT(Controller) {
-    MEALKIT_FIELD(ControllerKind, kind, ControllerKind::None, "종류");
-    MEALKIT_FIELD(u32, slot, 0, "플레이어 슬롯"); // kind == Player
-    MEALKIT_FIELD(u32, spawnIndex, 0, "스폰 번호");
-    MEALKIT_FIELD(Id<Pawn>, pawn, {}, "빙의한 Pawn"); // if none, waiting to respawn (spectating)
-    MEALKIT_FIELD(TickTimer, respawn, {}, "리스폰");
-    MEALKIT_FIELD(ai::Brain, brain, {}, "AI 두뇌 (상태: 0 배회, 1 추격, 2 도망)");
-    MEALKIT_FIELD(ai::Awareness, aware, {}, "AI가 아는 것 (목표, 마지막 위치)");
-    MEALKIT_FIELD(ai::Route, route, {}, "AI 경로");
-    MEALKIT_FIELD(ai::Patrol, patrol, {}, "AI 순찰 (경로를 따라간 거리)");
-    MEALKIT_FIELD(TickTimer, retarget, {}, "AI 다음 목표 정하기");
-    MEALKIT_FIELD(Vec3, facing, {}, "AI가 바라보는 방향 (시야 방향)");
+    MEALKIT_FIELD(ControllerKind, kind, ControllerKind::None, "Kind");
+    MEALKIT_FIELD(u32, slot, 0, "Player slot"); // kind == Player
+    MEALKIT_FIELD(u32, spawnIndex, 0, "Spawn number");
+    MEALKIT_FIELD(Id<Pawn>, pawn, {}, "Pawn it controls"); // if none, waiting to respawn (spectating)
+    MEALKIT_FIELD(TickTimer, respawn, {}, "Respawn");
+    MEALKIT_FIELD(ai::Brain, brain, {}, "AI brain (state 0: wanders, 1: chases, 2: flees)");
+    MEALKIT_FIELD(ai::Awareness, aware, {}, "What the AI knows (target, last position)");
+    MEALKIT_FIELD(ai::Route, route, {}, "AI route");
+    MEALKIT_FIELD(ai::Patrol, patrol, {}, "AI patrol (way along the path)");
+    MEALKIT_FIELD(TickTimer, retarget, {}, "AI picks its next target");
+    MEALKIT_FIELD(Vec3, facing, {}, "Direction the AI looks in");
 };
 
 MEALKIT_STRUCT(PlayerSlot) {
-    MEALKIT_FIELD(bool, connected, false, "접속");
-    MEALKIT_FIELD(u32, body, 0, "몸 종류 (bodies.table 행 번호, 매치 시작 데이터)");
-    MEALKIT_FIELD(u32, team, 0, "팀");
-    MEALKIT_FIELD(u32, falls, 0, "떨어진 횟수");
-    MEALKIT_FIELD(u32, score, 0, "라운드 점수"); // +1 when another side's player falls
-    MEALKIT_FIELD(u32, lives, 0, "남은 목숨 (tuning lives가 0이면 안 씀)");
-    MEALKIT_FIELD(quest::Log, quests, {}, "퀘스트 (tables/quests.table)");
-    MEALKIT_FIELD(f32, driven, 0.0f, "차로 달린 거리 중 아직 퀘스트에 안 센 부분 (m)");
-    MEALKIT_FIELD(Id<Controller>, controller, {}, "컨트롤러");
+    MEALKIT_FIELD(bool, connected, false, "Connected");
+    MEALKIT_FIELD(u32, body, 0, "Body (row of bodies.table, match start data)");
+    MEALKIT_FIELD(u32, team, 0, "Team");
+    MEALKIT_FIELD(u32, falls, 0, "Falls");
+    MEALKIT_FIELD(u32, score, 0, "Round score"); // +1 when another side's player falls
+    MEALKIT_FIELD(u32, lives, 0, "Lives left (unused when the tuning value lives is 0)");
+    MEALKIT_FIELD(quest::Log, quests, {}, "Quests (tables/quests.table)");
+    MEALKIT_FIELD(f32, driven, 0.0f, "Way driven that quests haven't counted yet (m)");
+    MEALKIT_FIELD(Id<Controller>, controller, {}, "Controller");
 };
 
 // Scattered boxes
 MEALKIT_STRUCT(Prop) {
-    MEALKIT_FIELD(Vec3, position, {}, "위치");
-    MEALKIT_FIELD(Quat, rotation, {}, "회전");
-    MEALKIT_FIELD(Vec3, halfExtents, {}, "반 크기");
-    MEALKIT_FIELD(u32, colorIndex, 0, "색 번호"); // 0..kPropColorCount-1
-    MEALKIT_FIELD(mealkit::physics::BodyId, body, mealkit::physics::kInvalidBody, "물리 바디");
+    MEALKIT_FIELD(Vec3, position, {}, "Position");
+    MEALKIT_FIELD(Quat, rotation, {}, "Rotation");
+    MEALKIT_FIELD(Vec3, halfExtents, {}, "Half size");
+    MEALKIT_FIELD(u32, colorIndex, 0, "Color number"); // 0..kPropColorCount-1
+    MEALKIT_FIELD(mealkit::physics::BodyId, body, mealkit::physics::kInvalidBody, "Physics body");
 };
 
 // The scene's jump pads (created from the scene at match start)
 MEALKIT_STRUCT(Pad) {
-    MEALKIT_FIELD(Vec3, center, {}, "중심");
-    MEALKIT_FIELD(Vec3, halfExtents, {}, "반 크기");
-    MEALKIT_FIELD(f32, power, 0.0f, "점프 힘");
-    MEALKIT_FIELD(u32, cooldownTicks, 0, "재사용 대기");
-    MEALKIT_FIELD(mealkit::sim::TickTimer, ready, {}, "다음 사용");
+    MEALKIT_FIELD(Vec3, center, {}, "Center");
+    MEALKIT_FIELD(Vec3, halfExtents, {}, "Half size");
+    MEALKIT_FIELD(f32, power, 0.0f, "Jump power");
+    MEALKIT_FIELD(u32, cooldownTicks, 0, "Cooldown");
+    MEALKIT_FIELD(mealkit::sim::TickTimer, ready, {}, "Ready again");
 };
 
 // Simulation → view notifications (sound/effects/shake). sim/ only writes them and never reads.
@@ -149,10 +149,10 @@ MEALKIT_ENUM(EventKind, u8, Push, Bounce, Spawn, Fall, Jump, Impact, Countdown, 
 inline constexpr u8 kNoPlayer = 0xFF;
 
 MEALKIT_STRUCT(GameEvent) {
-    MEALKIT_FIELD(EventKind, kind, EventKind::Push, "종류");
-    MEALKIT_FIELD(u8, player, kNoPlayer, "플레이어 슬롯 (AI면 255)");
-    MEALKIT_FIELD(Vec3, position, {}, "위치");
-    MEALKIT_FIELD(f32, value, 0.0f, "밀치기: 범위 (m), 충돌: 다가오던 속도 (m/s), 카운트다운: 남은 초, 차 착지: 떠 있던 초, 부서짐: 조각 수");
+    MEALKIT_FIELD(EventKind, kind, EventKind::Push, "Kind");
+    MEALKIT_FIELD(u8, player, kNoPlayer, "Player slot (255: AI)");
+    MEALKIT_FIELD(Vec3, position, {}, "Position");
+    MEALKIT_FIELD(f32, value, 0.0f, "Push: range (m), Impact: speed of approach (m/s), Countdown: seconds left, Car landing: seconds in the air, Break: number of pieces");
 };
 
 inline GameEvent makeEvent(EventKind kind, u8 player, Vec3 position, f32 value) {
@@ -173,21 +173,21 @@ using MatchPhase = matchflow::FlowPhase;
 // The whole simulation state (the real state of physics bodies is inside PhysicsWorld; positions/rotations are copied here every tick).
 // The view draws by interpolating the WorldState of the previous tick and this tick.
 MEALKIT_STRUCT(WorldState) {
-    MEALKIT_FIELD(u32, tick, 0, "틱");
-    MEALKIT_FIELD(u32, playerCount, 0, "플레이어 수");
-    MEALKIT_ARRAY(PlayerSlot, mealkit::session::kMaxPlayers, slots, "플레이어 슬롯");
-    MEALKIT_FIELD(mealkit::sim::Pool<Controller>, controllers, {}, "컨트롤러");
+    MEALKIT_FIELD(u32, tick, 0, "Tick");
+    MEALKIT_FIELD(u32, playerCount, 0, "Player count");
+    MEALKIT_ARRAY(PlayerSlot, mealkit::session::kMaxPlayers, slots, "Player slot");
+    MEALKIT_FIELD(mealkit::sim::Pool<Controller>, controllers, {}, "Controller");
     MEALKIT_FIELD(mealkit::sim::Pool<Pawn>, pawns, {}, "Pawn");
-    MEALKIT_FIELD(mealkit::Pcg32, aiRng, {}, "AI 난수");
-    MEALKIT_FIELD(ai::NoiseList, noises, {}, "최근 소리 (AI가 들음)");
-    MEALKIT_FIELD(mealkit::sim::Pool<Prop>, props, {}, "상자");
-    MEALKIT_FIELD(mealkit::sim::Pool<Pad>, pads, {}, "점프대");
-    MEALKIT_FIELD(mealkit::sim::Pool<Car>, cars, {}, "차");
+    MEALKIT_FIELD(mealkit::Pcg32, aiRng, {}, "AI random numbers");
+    MEALKIT_FIELD(ai::NoiseList, noises, {}, "Recent sounds (heard by the AI)");
+    MEALKIT_FIELD(mealkit::sim::Pool<Prop>, props, {}, "Crates");
+    MEALKIT_FIELD(mealkit::sim::Pool<Pad>, pads, {}, "Jump pad");
+    MEALKIT_FIELD(mealkit::sim::Pool<Car>, cars, {}, "Car");
     // By platform slot. State, because the number of players at the start decides which bodies these are: who joins later starts with another number
-    MEALKIT_ARRAY(mealkit::physics::BodyId, kMaxPlatforms, platformBodies, "승강기 바디");
-    MEALKIT_FIELD(mealkit::sim::Pool<mealkit::sim::Breakable>, breakables, {}, "부서지는 물체");
-    MEALKIT_FIELD(mealkit::sim::Pool<mealkit::sim::BreakPiece>, pieces, {}, "부서진 조각");
-    MEALKIT_FIELD(mealkit::systems::ComponentStore, parts, {}, "모듈 컴포넌트 (assets/game.compose)");
+    MEALKIT_ARRAY(mealkit::physics::BodyId, kMaxPlatforms, platformBodies, "Lift bodies");
+    MEALKIT_FIELD(mealkit::sim::Pool<mealkit::sim::Breakable>, breakables, {}, "Breakable object");
+    MEALKIT_FIELD(mealkit::sim::Pool<mealkit::sim::BreakPiece>, pieces, {}, "Broken pieces");
+    MEALKIT_FIELD(mealkit::systems::ComponentStore, parts, {}, "Module components (assets/game.compose)");
 };
 
 // The whole simulation. sim/ system functions (Systems.h) take only this (World&).

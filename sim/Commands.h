@@ -9,7 +9,7 @@ namespace sandbox {
 
 // Debug: pushes boxes away around the sending player's character (same force as a push, no cooldown). Does nothing while waiting to respawn.
 MEALKIT_STRUCT(DebugShockwave) {
-    MEALKIT_FIELD(mealkit::u32, pushes, 1, "밀치기 횟수");
+    MEALKIT_FIELD(mealkit::u32, pushes, 1, "Pushes");
 };
 
 } // namespace sandbox
