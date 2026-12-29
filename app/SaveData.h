@@ -12,12 +12,12 @@ namespace sandbox {
 inline constexpr mealkit::u32 kSaveVersion = 1;
 
 MEALKIT_STRUCT(SaveData) {
-    MEALKIT_FIELD(mealkit::u32, matchesStarted, 0, "시작한 매치 수");
-    MEALKIT_FIELD(mealkit::u32, falls, 0, "내가 떨어진 횟수 (모든 매치)");
-    MEALKIT_FIELD(mealkit::u32, pushes, 0, "내 밀치기 수 (모든 매치)");
-    MEALKIT_FIELD(mealkit::f32, playSeconds, 0.0f, "플레이 시간 (초)");
-    MEALKIT_FIELD(mealkit::u32, lobbyChoice, 0, "로비에서 고른 몸 종류 (bodies.table 행 번호, 다음 매치의 로드아웃)");
-    MEALKIT_FIELD(std::string, playerName, {}, "로비에 보이는 내 이름 (비어 있으면 계정·사용자 이름)");
+    MEALKIT_FIELD(mealkit::u32, matchesStarted, 0, "Matches started");
+    MEALKIT_FIELD(mealkit::u32, falls, 0, "My falls (all matches)");
+    MEALKIT_FIELD(mealkit::u32, pushes, 0, "My pushes (all matches)");
+    MEALKIT_FIELD(mealkit::f32, playSeconds, 0.0f, "Time played (s)");
+    MEALKIT_FIELD(mealkit::u32, lobbyChoice, 0, "Body picked in the lobby (row of bodies.table, the next match's loadout)");
+    MEALKIT_FIELD(std::string, playerName, {}, "My name in the lobby (empty: the account's or user's name)");
 };
 
 } // namespace sandbox

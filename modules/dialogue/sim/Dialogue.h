@@ -1,4 +1,4 @@
-// Vendored copy of module-dialogue 0.5.0; change it in that repo (tools\module.ps1 update), not here.
+// Vendored copy of module-dialogue 0.6.1; change it in that repo (tools\module.ps1 update), not here.
 #pragma once
 
 #include "mealkit/core/Reflect.h"
@@ -47,6 +47,7 @@ struct Node {
     u8 choiceCount = 0;
     Choice choices[kMaxChoices];
     std::string speaker, text; // as written (string keys or the text itself; the view resolves them)
+    std::string voice;         // sound event with the recording of the line, "" = none. The view plays it
 };
 
 struct Script {
@@ -137,6 +138,7 @@ struct Emit {
             Node& n = s.nodes[at[k]];
             n.speaker = l.speaker;
             n.text = l.text;
+            n.voice = l.voice;
             n.next = target(l.where, l.jump, after);
             n.event = s.event(l.event);
             n.set = flagRef(l.set);

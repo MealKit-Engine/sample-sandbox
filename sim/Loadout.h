@@ -8,7 +8,7 @@
 namespace sandbox {
 
 MEALKIT_STRUCT(Loadout) {
-    MEALKIT_FIELD(mealkit::u32, body, 0, "몸 종류 (tables/bodies.table 행 번호)");
+    MEALKIT_FIELD(mealkit::u32, body, 0, "Body (row of tables/bodies.table)");
 };
 
 } // namespace sandbox

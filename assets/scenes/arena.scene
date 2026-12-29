@@ -387,7 +387,7 @@ end
 
 entity
 id 31
-name 점광원 31
+name Point light 31
 kind point_light
 position 0 0.9 5.742668
 rotation 0 0 0 1
@@ -401,7 +401,7 @@ end
 
 entity
 id 32
-name 순찰 경로
+name Patrol path
 kind path
 position 0 0 0
 rotation 0 0 0 1
