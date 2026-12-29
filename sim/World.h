@@ -164,6 +164,7 @@ inline GameEvent makeEvent(EventKind kind, u8 player, Vec3 position, f32 value) 
     return e;
 }
 inline constexpr u32 kMaxEventsPerTick = 64;
+inline constexpr u32 kMaxPlatforms = 16; // lifts and moving platforms of a scene
 
 // Match phase (matchflow module modules/matchflow, composed under `kind Match`, driven by sim/Match.cpp): nobody moves outside Playing. The screen flow
 // opens the results screen at Results. Read it with matchFlow(state).
@@ -182,6 +183,8 @@ MEALKIT_STRUCT(WorldState) {
     MEALKIT_FIELD(mealkit::sim::Pool<Prop>, props, {}, "상자");
     MEALKIT_FIELD(mealkit::sim::Pool<Pad>, pads, {}, "점프대");
     MEALKIT_FIELD(mealkit::sim::Pool<Car>, cars, {}, "차");
+    // By platform slot. State, because the number of players at the start decides which bodies these are: who joins later starts with another number
+    MEALKIT_ARRAY(mealkit::physics::BodyId, kMaxPlatforms, platformBodies, "승강기 바디");
     MEALKIT_FIELD(mealkit::sim::Pool<mealkit::sim::Breakable>, breakables, {}, "부서지는 물체");
     MEALKIT_FIELD(mealkit::sim::Pool<mealkit::sim::BreakPiece>, pieces, {}, "부서진 조각");
     MEALKIT_FIELD(mealkit::systems::ComponentStore, parts, {}, "모듈 컴포넌트 (assets/game.compose)");
@@ -244,10 +247,8 @@ struct World {
     struct PlatformBody { // the scene's Platform objects in scene order = component slot (kind Platform); where each is, is state
         u32 entity = 0;   // scene object id
         mealkit::scene::ScenePath path;
-        mealkit::physics::BodyId body = mealkit::physics::kInvalidBody;
     };
-    std::vector<PlatformBody> platforms;
-    std::vector<mealkit::physics::BodyId> platformBodies; // their bodies, for sim::standsOn
+    std::vector<PlatformBody> platforms; // their bodies: state.platformBodies
     struct BreakSpot { // the scene's Breakable objects in scene order = slot in state.breakables
         u32 entity = 0; // scene object id
         Vec3 position;
