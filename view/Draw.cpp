@@ -48,7 +48,7 @@ void drawScene(const scene::Scene& scene, asset::ModelCache& models, const Vec3&
     const render::MeshId box = models.boxMesh();
     for (const scene::Entity& e : scene.entities) {
         if (!scene::visibleInGame(e, &reflect::moduleObjectTypes())) continue; // spawn points/areas are invisible in the game
-        if (world && e.is<Platform>()) continue; // drawPlatforms
+        if (world && (e.is<Platform>() || e.is<Breakable>())) continue; // drawPlatforms, drawBreakables
         Vec3 position = e.position;
         Quat rotation = e.rotation;
         if (world) // a solid a joint made dynamic is drawn where the physics has it (the current tick, not interpolated)
@@ -122,6 +122,33 @@ void drawPlatforms(const scene::Scene& scene, const World& world, const WorldSta
             trackMotion(instance, view.platformPoses, slot, 1);
             out.add(models.boxMesh(), instance);
         }
+    }
+}
+
+void drawBreakables(const World& world, const WorldState& previous, const WorldState& current, f32 alpha, asset::ModelCache& models, WorldView& view,
+                    render::DrawList& out) {
+    for (auto [id, b] : current.breakables) {
+        if (b.broken) continue;
+        const World::BreakSpot& spot = world.breakSpots[id.slot];
+        const asset::Model* model = models.view(spot.model);
+        if (!model) continue;
+        const sim::Breakable* before = previous.breakables.get(id);
+        const sim::Breakable& a = before && !before->broken ? *before : b;
+        render::InstanceData instance{lerp(a.position, b.position, alpha), spot.color, nlerp(a.rotation, b.rotation, alpha), b.scale, 0};
+        trackMotion(instance, view.breakablePoses, id.slot, id.generation);
+        out.add(model->lods[0], instance);
+    }
+    const u32 shrink = Ticks::seconds(0.5f).value; // const-ok: how long a piece takes to vanish
+    for (auto [id, b] : current.pieces) {
+        const World::BreakSpot& spot = world.breakSpots[b.thing];
+        const asset::Model* model = models.view(spot.model);
+        if (!model || b.piece >= model->pieces.size()) continue;
+        const sim::BreakPiece* before = previous.pieces.get(id);
+        const sim::BreakPiece& a = before ? *before : b;
+        render::InstanceData instance{lerp(a.position, b.position, alpha), spot.color, nlerp(a.rotation, b.rotation, alpha),
+                                      spot.scale * sim::pieceScale(b, current.tick, alpha, shrink), 0};
+        trackMotion(instance, view.piecePoses, id.slot, id.generation);
+        out.add(model->pieces[b.piece].mesh, instance);
     }
 }
 

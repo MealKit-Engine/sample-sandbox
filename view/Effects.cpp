@@ -23,6 +23,7 @@ void Effects::onEvent(const GameEvent& event, f64 now, const ShockwaveLook& look
     case EventKind::Fall:
     case EventKind::Jump:
     case EventKind::Impact:
+    case EventKind::Break:
     case EventKind::Countdown:
     case EventKind::MatchStart:
     case EventKind::MatchEnd: break;

@@ -39,6 +39,13 @@ void startQuests(World& world, u32 slot);               // a player joined: from
 void countDeed(World& world, u32 slot, Deed deed, u32 amount);
 void stepQuests(World& world);                          // time limits
 
+// Breakables.cpp
+void createBreakables(World& world, const mealkit::scene::Scene& level, mealkit::asset::ModelCache& models); // match start, in scene order
+void pushBreakables(World& world, const Vec3& center);
+void floatBreakables(World& world);
+void stepBreakables(World& world);  // impacts, breaking, pieces whose time is over, positions (after the physics step)
+void resetBreakables(World& world); // a new round: all whole again
+
 // Platforms.cpp
 void addSceneKinds(std::vector<const char*>& kinds);     // the scene object kinds with parts, for Runner::setup
 void createPlatforms(World& world, const mealkit::scene::Scene& level); // match start, after every other body (and the nav grid: they are no floor)

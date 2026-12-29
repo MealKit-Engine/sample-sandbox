@@ -3,6 +3,7 @@
 #include "ai/sim/Utility.h" // source module modules/ai
 #include "mealkit/core/Math.h"
 #include "mealkit/core/Reflect.h"
+#include "mealkit/sim/Fracture.h"
 #include "mealkit/sim/Movement.h"
 #include "mealkit/sim/NavGrid.h"
 #include "vehicle/sim/Vehicle.h" // source module modules/vehicle
@@ -82,6 +83,8 @@ MEALKIT_STRUCT(Tuning) {
     MEALKIT_FIELD(mealkit::f32, carPushed, 0.4f, "밀치기가 차를 미는 비율 (상자 = 1)|range=0..2");
     MEALKIT_FIELD(mealkit::Ticks, carJump, mealkit::Ticks::seconds(0.5f), "차가 이만큼 떠 있다 내려오면 점프로 친다 (초)");
     MEALKIT_FIELD(mealkit::u32, questEffect, 4, "퀘스트를 끝낸 사람이 받는 효과 번호 (game.compose의 effects, 0이면 없음)");
+    // Things that break (the scene's Breakable objects, engine mealkit/sim/Fracture.h)
+    MEALKIT_FIELD(mealkit::sim::BreakTuning, breaking, {}, "부서지는 물체|group=부서지는 물체");
     // Scene
     MEALKIT_FIELD(mealkit::f32, solidFriction, 0.8f, "씬 충돌 물체 마찰|group=씬|range=0..2");
     MEALKIT_FIELD(mealkit::f32, padBelow, 0.3f, "점프대 윗면 아래로 감지 (m)");
