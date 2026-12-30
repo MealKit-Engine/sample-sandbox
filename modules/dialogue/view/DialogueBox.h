@@ -1,4 +1,4 @@
-// Vendored copy of module-dialogue 0.6.1; change it in that repo (tools\module.ps1 update), not here.
+// Vendored copy of module-dialogue 0.6.2; change it in that repo (tools\module.ps1 update), not here.
 #pragma once
 
 #include "dialogue/sim/DialogueSystem.h"
@@ -45,6 +45,7 @@ public:
         }
         return out;
     }
+#if MEALKIT_HAS_AUDIO
     // After update(): plays the line's <<voice>> and says how the speaker's mouth moves (DialogueSpeech.h). at: where the speaker stands, for a
     // sound with a place. Call it every frame, also while nothing is open: a voice stops when its conversation closes
     const Speech& speak(mealkit::audio::Engine& audio, const mealkit::systems::Runner& systems, const mealkit::systems::ComponentStore& parts,
@@ -55,6 +56,7 @@ public:
         else m_speech.stop(audio);
         return m_speech;
     }
+#endif
     void stop(mealkit::ui::System& ui) {
         if (m_screen) ui.close(m_screen);
         m_screen = 0;
@@ -75,7 +77,9 @@ private:
     mealkit::ui::ScreenId m_screen = 0;
     DialogueVm m_vm;
     Reveal m_reveal;
+#if MEALKIT_HAS_AUDIO
     Speech m_speech;
+#endif
 };
 
 } // namespace dialogue
