@@ -73,10 +73,15 @@ bool GameSession::reloadData(std::vector<std::string>& errors) {
     return ok;
 }
 
-void GameSession::start(game::GameContext& ctx, const scene::Scene& scene, const game::PlayOptions& options) {
-    const session::Session& session = ctx.session;
+void GameSession::setScene(const scene::Scene& scene) {
     m_scene = scene::flattened(scene); // flattens the parent/child hierarchy to world coordinates (simulation and drawing only see the flat list)
     m_sceneSource = &scene;
+    m_sceneDraw.load(m_scene, &reflect::moduleObjectTypes(), [](const scene::Entity& e) { return e.is<Platform>() || e.is<Breakable>(); }); // drawPlatforms, drawBreakables
+}
+
+void GameSession::start(game::GameContext& ctx, const scene::Scene& scene, const game::PlayOptions& options) {
+    const session::Session& session = ctx.session;
+    setScene(scene);
     m_options = options;
     Tuning tuning;
     game::loadTuning(reflect::typeOf<Tuning>(), &tuning, options.tuningPath);
@@ -193,8 +198,7 @@ void GameSession::update(game::GameContext& ctx, f64 dt) {
     if (m_flow.takeSaveChanged()) game::writeSave(m_save, ctx.userFolder, "progress", kSaveVersion);
     if (!sim().started()) {
         if (ctx.scene && ctx.scene != m_sceneSource) { // arena shown behind the menu
-            m_scene = scene::flattened(*ctx.scene);
-            m_sceneSource = ctx.scene;
+            setScene(*ctx.scene);
         }
         return;
     }
@@ -329,9 +333,9 @@ void GameSession::buildFrame(game::GameContext& ctx, f64 now, render::FrameParam
         menu.update(in);
         menu.apply(ctx.viewport, look.camera.nearPlane, look.camera.farPlane, frame);
         applyEnvironment(m_scene.environment, ctx.models, frame);
-        applyProbes(m_scene, ctx.models, m_probes, frame);
-        applyLights(m_scene, m_view, m_viewTime, m_lights, frame);
-        drawScene(m_scene, ctx.models, frame.cameraPos, m_viewTime, out);
+        applyProbes(m_sceneDraw.undrawn(), ctx.models, m_probes, frame);
+        applyLights(m_sceneDraw.undrawn(), m_view, m_viewTime, m_lights, frame);
+        m_sceneDraw.draw(ctx.models, frame, m_viewTime, out);
         return;
     }
     // When hitstop starts, hold the image of that moment, and return to the current state when it ends
@@ -366,10 +370,14 @@ void GameSession::buildFrame(game::GameContext& ctx, f64 now, render::FrameParam
     m_camera.apply(ctx.viewport, look.camera, frame);
     for (const std::string& row : m_cameraEvents) ctx.feedback.play(row, frame.cameraPos); // cutscene events
     applyEnvironment(m_scene.environment, ctx.models, frame);
-    applyProbes(m_scene, ctx.models, m_probes, frame);
-    applyLights(m_scene, m_view, m_viewTime, m_lights, frame);
+    applyProbes(m_sceneDraw.undrawn(), ctx.models, m_probes, frame);
+    applyLights(m_sceneDraw.undrawn(), m_view, m_viewTime, m_lights, frame);
 
-    drawScene(m_scene, ctx.models, frame.cameraPos, m_viewTime, out, &sim().world());
+    // A solid a joint made dynamic is drawn where the physics has it (the current tick, not interpolated)
+    m_movedSolids.clear();
+    for (const World::LinkedSolid& l : sim().world().linkedSolids)
+        m_movedSolids.push_back({l.entity, sim().world().physics.position(l.body), sim().world().physics.rotation(l.body)});
+    m_sceneDraw.draw(ctx.models, frame, m_viewTime, out, {.ownedByGame = false, .moved = &m_movedSolids});
     drawPlatforms(m_scene, sim().world(), previous, current, alpha, ctx.models, m_view, out);
     drawBreakables(sim().world(), previous, current, alpha, ctx.models, m_view, out);
     m_view.animEvents.clear();

@@ -43,37 +43,6 @@ void applyProbes(const scene::Scene& scene, asset::ModelCache& models, std::vect
     frame.probeCount = static_cast<u32>(probes.size());
 }
 
-void drawScene(const scene::Scene& scene, asset::ModelCache& models, const Vec3& eye, f64 viewTime, render::DrawList& out,
-               const World* world) {
-    render::addSceneOccluders(scene, out); // boxes that hide what is behind them
-    const render::MeshId box = models.boxMesh();
-    for (const scene::Entity& e : scene.entities) {
-        if (!scene::visibleInGame(e, &reflect::moduleObjectTypes())) continue; // spawn points/areas are invisible in the game
-        if (world && (e.is<Platform>() || e.is<Breakable>())) continue; // drawPlatforms, drawBreakables
-        Vec3 position = e.position;
-        Quat rotation = e.rotation;
-        if (world) // a solid a joint made dynamic is drawn where the physics has it (the current tick, not interpolated)
-            for (const World::LinkedSolid& l : world->linkedSolids)
-                if (l.entity == e.id) {
-                    position = world->physics.position(l.body);
-                    rotation = world->physics.rotation(l.body);
-                }
-        if (e.is(scene::kTypeScatter)) { // view-only instances painted in the editor
-            render::addScatter(out, models, e, eye);
-            continue;
-        }
-        if (e.is(scene::kTypeTerrain)) {
-            if (asset::Terrain* terrain = models.terrain(scene::terrainFile(e)))
-                render::addTerrain(out, models, *terrain, e.position, e.scale, e.color, e.flags, eye);
-            continue;
-        }
-        const asset::Model* model = e.model.empty() ? nullptr : models.view(e.model);
-        const render::MeshId mesh = model ? models.pickLod(*model, eye, position, e.scale) : box;
-        if (model) render::addModel(out, *model, mesh, {position, e.color, rotation, e.scale, e.flags}, scene::animField(e), viewTime);
-        else out.add(mesh, {position, e.color, rotation, e.scale, e.flags});
-    }
-}
-
 void onWorldEvent(const GameEvent& e, const WorldState& state, f64 viewTime, WorldView& view) {
     if (e.kind != EventKind::Push) return;
     std::erase_if(view.flashes, [&](const WorldView::Flash& f) { return viewTime - f.time > 0.25; });
