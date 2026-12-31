@@ -1,4 +1,4 @@
-// Vendored copy of module-camrig 0.3.2; change it in that repo (tools\module.ps1 update), not here.
+// Vendored copy of module-camrig 0.4.0; change it in that repo (tools\module.ps1 update), not here.
 #pragma once
 
 #include "mealkit/camera/Brain.h"

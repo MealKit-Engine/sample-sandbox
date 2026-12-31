@@ -84,3 +84,29 @@ cam.apply(ctx.viewport, rig, frame);        // orthographic view → frame
 - 0.3.1: short summary, features, Korean text, cover and demo clip for the registry site
 - 0.3.0: demo in the editor (`editor/`)
 - 0.1.0: first version, from the engine 0.9.7 samples' orbit input and the `empty2d` template's follow camera
+
+## Cutscenes from rules
+
+A flow row can play a cutscene (`assets/cutscenes/<name>.cutscene`) when something happens, such as a won round, a reached checkpoint or a finished quest. Turn the system on in `assets/game.compose`:
+
+```
+kind Match
+  use camrig.cutscene
+
+order
+  camrig.cutscene
+  flow
+```
+
+and add a row to `assets/tables/flow.table`:
+
+```
+row ending
+when matchflow.roundEnd
+run camrig.cutscene.play
+with ending
+```
+
+Every player sees it start on the same tick, and the game goes on behind it. A name with no file is reported when the match starts.
+
+The game's view code shows it: keep a `camrig::CutsceneCue` (`view/CutsceneCue.h`) beside each camera brain and call `cue.update(world.state.parts, brain, cutscenes)` after each confirmed tick. The co-op sample does this.

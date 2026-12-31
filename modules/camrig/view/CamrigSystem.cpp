@@ -1,4 +1,4 @@
-// Vendored copy of module-camrig 0.3.2; change it in that repo (tools\module.ps1 update), not here.
+// Vendored copy of module-camrig 0.4.0; change it in that repo (tools\module.ps1 update), not here.
 // Registers camrig for module composition (docs/index.md "Designer surface"): a view system, so composition turns it on and
 // gives its numbers; nothing of it is simulation state
 #include "camrig/view/CamrigSystem.h"
