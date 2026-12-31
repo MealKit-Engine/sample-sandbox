@@ -25,6 +25,7 @@
 #include "mealkit/session/Session.h"
 #include "mealkit/render/DrawList.h"
 #include "mealkit/render/Renderer.h"
+#include "mealkit/render/SceneDraw.h"
 #include "mealkit/scene/Scene.h"
 
 #include <array>
@@ -56,12 +57,15 @@ public:
     void lobby(mealkit::session::Session& session, const mealkit::game::PlayOptions& options,
                const std::string& userFolder) override;
     void loadSave(const std::string& userFolder);
+    void setScene(const mealkit::scene::Scene& scene);
     void debugUi(mealkit::game::GameContext& ctx) override;
 
 private:
     screens::Flow m_flow; // screen flow (menu, lobby, pause, results)
     mealkit::scene::Scene m_scene;                       // the flattened match scene (also drawn behind menus)
     const mealkit::scene::Scene* m_sceneSource = nullptr; // the source m_scene was made from
+    mealkit::render::SceneDraw m_sceneDraw;               // draws m_scene
+    std::vector<mealkit::render::SceneDraw::Moved> m_movedSolids; // filled every frame
     mealkit::game::PlayOptions m_options;
     GameCamera m_camera;     // virtual cameras of the match scene + cutscenes
     camrig::CutsceneCue m_cutsceneCue; // cutscenes that rows of tables/flow.table ask for
