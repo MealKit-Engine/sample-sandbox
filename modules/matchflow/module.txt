@@ -1,10 +1,14 @@
 # MealKit source module (docs/MODULES.md in the engine). Read by the engine build and tools\module.ps1.
 @format module 1
 name matchflow
-version 0.3.0
+version 0.3.2
 engine 0.9
 title Match flow
-summary Waiting, start countdown, rounds (best of N, score limit, time limit, elimination, teams, co-op) and results
+summary Match phases: waiting, countdown, rounds and results
+category match
+features Best of N rounds | Score and time limits | Elimination, teams and co-op
+summary.ko 대기, 카운트다운, 라운드, 결과로 이어지는 매치 진행
+features.ko 여러 판 중 다승제 | 점수 제한과 시간 제한 | 탈락전, 팀전, 협동전
 tags gameplay rules rounds
-icon flag
+icon game
 requires sim 0.1 session 0.1

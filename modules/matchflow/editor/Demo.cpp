@@ -1,4 +1,4 @@
-// Vendored copy of module-matchflow 0.3.0; change it in that repo (tools\module.ps1 update), not here.
+// Vendored copy of module-matchflow 0.3.2; change it in that repo (tools\module.ps1 update), not here.
 // A whole match in a minute: countdown, rounds, results, with every rule to change.
 #include "matchflow/sim/MatchFlow.h"
 

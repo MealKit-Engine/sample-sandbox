@@ -254,6 +254,8 @@ void GameSession::update(game::GameContext& ctx, f64 dt) {
 #endif
             m_lastPhase = phase;
         }
+        // Cutscenes flow rows ask for (camrig.cutscene in game.compose): after the staging above, so a row wins over it
+        m_cutsceneCue.update(world.state.parts, m_camera.brain, m_camera.cutscenes);
     };
     if (!m_flow.pausesSimulation()) sim().update(session, dt, sample, onTick); // pause in solo play halts the match
 #if MEALKIT_HAS_AUDIO

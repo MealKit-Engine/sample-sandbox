@@ -1,5 +1,6 @@
 #pragma once
 
+#include "camrig/view/CutsceneCue.h" // source module modules/camrig
 #include "dialogue/view/DialogueBox.h" // source module modules/dialogue
 #include "quest/sim/QuestSystem.h"      // source module modules/quest
 #include "quest/view/QuestView.h"
@@ -63,6 +64,7 @@ private:
     const mealkit::scene::Scene* m_sceneSource = nullptr; // the source m_scene was made from
     mealkit::game::PlayOptions m_options;
     GameCamera m_camera;     // virtual cameras of the match scene + cutscenes
+    camrig::CutsceneCue m_cutsceneCue; // cutscenes that rows of tables/flow.table ask for
     GameCamera m_menuCamera; // behind the menu/lobby
     std::vector<std::string> m_cameraEvents; // cutscene feedback rows fired this frame
     MatchPhase m_lastPhase = MatchPhase::Waiting;

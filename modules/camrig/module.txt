@@ -1,14 +1,14 @@
 # MealKit source module (docs/MODULES.md in the engine). Read by the engine build and tools\module.ps1.
 @format module 1
 name camrig
-version 0.3.2
+version 0.4.0
 engine 0.9
 title Camera rigs
-summary Orbit and zoom camera, and a 2D side-view follow camera
+summary Orbit and zoom camera, a 2D side-view follow camera, and cutscenes played by rules
 category characters
-features Orbit around a character | Zoom | 2D side-view follow
-summary.ko 캐릭터 주위를 도는 카메라와 2D 횡스크롤 카메라
-features.ko 캐릭터 주위 회전 | 확대와 축소 | 2D 옆모습 따라가기
+features Orbit around a character | Zoom | 2D side-view follow | Cutscenes played by flow rows
+summary.ko 캐릭터 주위를 도는 카메라, 2D 횡스크롤 카메라, 규칙으로 재생하는 컷신
+features.ko 캐릭터 주위 회전 | 확대와 축소 | 2D 옆모습 따라가기 | 흐름 표로 컷신 재생
 tags camera view 2d
 icon camera
-requires camera 0.1 input 0.1 render 0.4
+requires asset 0.1 sim 0.1 camera 0.1 input 0.1 render 0.4
