@@ -1,0 +1,104 @@
+# MealKit UI (hand-written): on-screen controls for phones and tablets (mealkit/game/TouchControls.h). The engine shows it during a match while
+# fingers play. A box named like a part of a gamepad is that part (LeftStick, A, RightTrigger ...): what it does is its "pad" in input.bindings.
+# Dragging anywhere else turns the camera. View model: TouchControlsVm.
+@format ui 1
+style touchButton
+  fill #10141C80
+  stroke 3 #FFFFFF59
+  layout column
+  justify center
+  align center
+end
+style touchLabel
+  font Pretendard-Medium
+  fontSize 30
+  color #FFFFFFE6
+  textAlign center
+end
+style touchHeld
+  absolute
+  fill #FFFFFF59
+end
+board touch 1920 1080
+  safeArea
+  frame LeftStick
+    pos 70 650
+    size 360 360
+    constraints left bottom
+    radius 180
+    fill #10141C66
+    stroke 3 #FFFFFF40
+    frame knob
+      pos 110 110
+      size 140 140
+      radius 70
+      fill #FFFFFF80
+      offsetField leftX leftY
+    end
+  end
+  frame A
+    style touchButton
+    pos 1640 810
+    size 200 200
+    constraints right bottom
+    radius 100
+    frame held
+      style touchHeld
+      pos 0 0
+      size 200 200
+      radius 100
+      opacityField a
+    end
+    text label
+      style touchLabel
+      key touch.jump
+    end
+  end
+  frame X
+    style touchButton
+    pos 1410 850
+    size 170 170
+    constraints right bottom
+    radius 85
+    frame held
+      style touchHeld
+      pos 0 0
+      size 170 170
+      radius 85
+      opacityField x
+    end
+    text label
+      style touchLabel
+      key touch.push
+    end
+  end
+  frame Y
+    style touchButton
+    pos 1660 600
+    size 160 160
+    constraints right bottom
+    radius 80
+    frame held
+      style touchHeld
+      pos 0 0
+      size 160 160
+      radius 80
+      opacityField y
+    end
+    text label
+      style touchLabel
+      key touch.use
+    end
+  end
+  frame Start
+    style touchButton
+    pos 1110 24
+    size 90 74
+    constraints center top
+    radius 20
+    text label
+      style touchLabel
+      content II
+    end
+  end
+end

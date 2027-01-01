@@ -138,3 +138,8 @@ sub.bounce = [jump pad bounce]
 sub.splash = [splash]
 sub.spawn = [someone appears]
 sub.fall = [falling scream]
+
+# On-screen controls (assets/ui/touch.ui)
+touch.jump = Jump
+touch.push = Push
+touch.use = Car
