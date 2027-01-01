@@ -81,6 +81,7 @@ settings.controls.invertY = マウスY反転
 settings.controls.padSensitivity = ゲームパッド感度
 settings.controls.padInvertY = ゲームパッドY反転
 settings.controls.toggleHolds = 長押しを切り替えに
+settings.controls.padRumble = ゲームパッドの振動
 settings.gameplay.language = 言語
 settings.gameplay.uiScale = UIサイズ
 settings.gameplay.subtitles = 字幕

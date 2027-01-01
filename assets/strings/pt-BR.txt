@@ -81,6 +81,7 @@ settings.controls.invertY = Inverter Y do mouse
 settings.controls.padSensitivity = Sensibilidade do controle
 settings.controls.padInvertY = Inverter Y do controle
 settings.controls.toggleHolds = Alternar em vez de segurar botões
+settings.controls.padRumble = Vibração do controle
 settings.gameplay.language = Idioma
 settings.gameplay.uiScale = Tamanho da interface
 settings.gameplay.subtitles = Legendas

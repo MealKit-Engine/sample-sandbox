@@ -81,6 +81,7 @@ settings.controls.invertY = Maus Y invertieren
 settings.controls.padSensitivity = Gamepad-Empfindlichkeit
 settings.controls.padInvertY = Gamepad Y invertieren
 settings.controls.toggleHolds = Umschalten statt Tasten halten
+settings.controls.padRumble = Gamepad-Vibration
 settings.gameplay.language = Sprache
 settings.gameplay.uiScale = Oberflächengröße
 settings.gameplay.subtitles = Untertitel

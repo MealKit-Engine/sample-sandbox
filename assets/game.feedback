@@ -15,6 +15,9 @@ reaction Push.local
   flash 0.06
   flashSeconds 0.08
   hitStop 0.05
+  rumble 0.5
+  rumbleHigh 0.4
+  rumbleSeconds 0.18
 
 reaction Bounce
   sound bounce
@@ -38,6 +41,8 @@ reaction Fall.local
   flash 0.35
   flashSeconds 0.35
   flashColor #E04030
+  rumble 0.8
+  rumbleSeconds 0.35
 
 reaction Jump
   sound jump
