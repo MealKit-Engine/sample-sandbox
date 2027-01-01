@@ -1,6 +1,11 @@
 # MealKit UI theme: "color <name> #RRGGBB[AA]" and "number <name> <value>", used as $name in assets/ui/*.ui.
 # Penpot design tokens map to these (Penpot plugin, later).
 @format ui 1
+# Japanese and Chinese draw the same character differently: each language looks in its own font first
+fonts ja Pretendard-Medium NotoSansCJKjp-Common
+fonts zh-Hans Pretendard-Medium NotoSansCJKsc-Common
+fonts zh-Hant Pretendard-Medium NotoSansCJKtc-Common
+
 color panel #10141CCC
 color panelStroke #FFFFFF26
 color text #F2F4F8
