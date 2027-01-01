@@ -138,3 +138,8 @@ sub.bounce = [점프대 튕기는 소리]
 sub.splash = [첨벙 소리]
 sub.spawn = [나타나는 소리]
 sub.fall = [떨어지는 비명]
+
+# 화면 조작 버튼 (assets/ui/touch.ui)
+touch.jump = 점프
+touch.push = 밀기
+touch.use = 차
