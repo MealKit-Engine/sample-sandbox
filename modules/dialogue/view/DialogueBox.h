@@ -1,4 +1,4 @@
-// Vendored copy of module-dialogue 0.7.0; change it in that repo (tools\module.ps1 update), not here.
+// Vendored copy of module-dialogue 0.7.1; change it in that repo (tools\module.ps1 update), not here.
 #pragma once
 
 #include "dialogue/sim/DialogueSystem.h"
@@ -75,7 +75,7 @@ public:
             m_screen = ui.open("modules/dialogue/ui/dialogue_box.ui", 1); // above the HUD
             ui.bind(m_screen, m_vm);
         }
-        if (m_scrollIn && m_logOpen && --m_scrollIn < 4) ui.runtime().scrollTo(m_screen, "logEnd", false);
+        if (m_scrollIn && m_logOpen && --m_scrollIn < 4) ui.scrollTo(m_screen, "logEnd", false);
         return out;
     }
     void toggleLog() {
