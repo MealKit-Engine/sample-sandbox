@@ -1,4 +1,4 @@
-// Vendored copy of module-dialogue 0.7.0; change it in that repo (tools\module.ps1 update), not here.
+// Vendored copy of module-dialogue 0.7.1; change it in that repo (tools\module.ps1 update), not here.
 #pragma once
 
 // Plays conversations in the editor on the module's real functions: the box, the flags and where the conversation is. Used by the
