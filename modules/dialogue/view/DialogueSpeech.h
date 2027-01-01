@@ -1,4 +1,4 @@
-// Vendored copy of module-dialogue 0.6.2; change it in that repo (tools\module.ps1 update), not here.
+// Vendored copy of module-dialogue 0.7.0; change it in that repo (tools\module.ps1 update), not here.
 #pragma once
 
 #include "dialogue/view/DialogueView.h"
@@ -35,6 +35,8 @@ public:
             }
         }
         m_with = d.with;
+        m_face = node.face;
+        m_pose = node.pose;
         if (m_speaker.empty()) return; // a narrator has no face
         const bool voice = audio.playing(m_voice);
         if (voice && m_measured) {
@@ -51,6 +53,8 @@ public:
         m_measured = false;
         m_line = kEnd;
         m_speaker.clear();
+        m_face.clear();
+        m_pose.clear();
         m_mouth = {};
     }
 
@@ -58,12 +62,14 @@ public:
     const std::string& speaker() const { return m_speaker; } // "" = nobody
     u32 with() const { return m_with; }                      // Dialogue::with, to find the character in a game that has one per conversation
     const mealkit::asset::MouthShape& mouth() const { return m_mouth; }
+    const std::string& face() const { return m_face; } // <<face>> of the line, "" = as usual: a shape key or picture of the game's model
+    const std::string& pose() const { return m_pose; } // <<pose>> of the line: a clip or animation parameter of the game's
 
 private:
     mealkit::audio::Handle m_voice;
     bool m_measured = false;
     u32 m_line = kEnd, m_shownAt = 0, m_with = 0;
-    std::string m_speaker;
+    std::string m_speaker, m_face, m_pose;
     mealkit::asset::MouthShape m_mouth;
 };
 

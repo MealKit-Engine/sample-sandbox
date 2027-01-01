@@ -1,4 +1,4 @@
-// Vendored copy of module-dialogue 0.6.2; change it in that repo (tools\module.ps1 update), not here.
+// Vendored copy of module-dialogue 0.7.0; change it in that repo (tools\module.ps1 update), not here.
 // The Scripts window: plays the conversations in the project's assets/dialogue/*.dialogue as they are written, and names their mistakes.
 #include "dialogue/editor/Player.h"
 
@@ -28,6 +28,8 @@ MEALKIT_MODULE_WINDOW(dialogue_scripts, "dialogue", "Scripts", "Play the convers
                 if (mealkit::readTextFile(f.path, text)) dialogue::parse(sources, text, f.asset, errors);
                 else errors.push_back("can't read " + f.asset);
             }
+            for (const dialogue::src::Portrait& p : sources.portraits) // the game leaves a missing picture out without a word on screen
+                if (mealkit::findAssetFile(p.path).empty()) errors.push_back(p.where + ": there is no file assets/" + p.path);
             player.load(sources, std::move(errors));
             if (!player.script().nodes.empty()) player.start(0);
         }
