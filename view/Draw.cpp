@@ -50,9 +50,11 @@ void onWorldEvent(const GameEvent& e, const WorldState& state, f64 viewTime, Wor
     view.hitTime.resize(state.pawns.capacity(), -1.0);
     for (auto [id, pawn] : state.pawns) {
         const Vec3 d = pawn.position - e.position;
-        const f32 dist2 = d.x * d.x + d.y * d.y + d.z * d.z;
-        if (dist2 > 1e-4f && dist2 <= e.value * e.value) view.hitTime[id.slot] = viewTime; // excluding the pushing Pawn (distance 0)
-        else if (dist2 <= 1e-4f && id.slot < view.anims.size()) view.anims[id.slot].params.trigger("push"); // the pusher's animation
+        if (id == e.pawn) { // the pusher's animation. By id: it has moved since the event was made
+            if (id.slot < view.anims.size()) view.anims[id.slot].params.trigger("push");
+        } else if (d.x * d.x + d.y * d.y + d.z * d.z <= e.value * e.value) {
+            view.hitTime[id.slot] = viewTime;
+        }
     }
 }
 
