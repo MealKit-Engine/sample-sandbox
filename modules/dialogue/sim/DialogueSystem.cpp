@@ -1,8 +1,9 @@
-// Vendored copy of module-dialogue 0.7.2; change it in that repo (tools\module.ps1 update), not here.
+// Vendored copy of module-dialogue 0.7.3; change it in that repo (tools\module.ps1 update), not here.
 // Registers dialogue for module composition (docs/index.md "Designer surface"): a match system, one conversation at a time
 #include "dialogue/sim/DialogueSystem.h"
 
 #include "mealkit/core/Hash.h"
+#include "mealkit/core/Services.h"
 #include "mealkit/core/SystemRegistry.h"
 
 namespace dialogue {
@@ -61,6 +62,7 @@ void step(Context& c, Components<Talk> all) {
         if (t.scripts != s.numbering && isOpen(t.talk)) c.emit(kEnded, slot);
         followScripts(t, s);
         if (!isOpen(t.talk)) return;
+        if (const Watcher* w = mealkit::services::find<Watcher>()) w->open();
         const u32 shown = c.tick - t.talk.shownAt;
         if (waitingForChoice(t.talk, s, t.story)) {
             if (tuning.choiceTime.value && shown >= tuning.choiceTime.value) report(c, slot, s, choose(t.talk, s, t.story, 0, c.tick));

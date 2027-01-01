@@ -1,4 +1,4 @@
-// Vendored copy of module-dialogue 0.7.2; change it in that repo (tools\module.ps1 update), not here.
+// Vendored copy of module-dialogue 0.7.3; change it in that repo (tools\module.ps1 update), not here.
 #pragma once
 
 #include "dialogue/sim/Dialogue.h"
@@ -30,6 +30,12 @@ MEALKIT_STRUCT(Talk) {
 MEALKIT_STRUCT(DialogueInput) {
     MEALKIT_FIELD(u32, line, kEnd, "Line shown when it was pressed");
     MEALKIT_FIELD(u32, choice, kMaxChoices, "Choice picked (kMaxChoices: next)");
+};
+
+// Someone who wants to know that a conversation is open (mealkit::services, view/DialogueShown.cpp: warns when the game draws none). Called every
+// tick while one is. Nothing comes back from it, so the simulation is the same with and without it
+struct Watcher {
+    void (*open)() = nullptr;
 };
 
 inline const Talk* talkOf(const mealkit::systems::ComponentStore& parts) { return parts.find<Talk>(mealkit::systems::kMatchKind, 0, "dialogue"); }
