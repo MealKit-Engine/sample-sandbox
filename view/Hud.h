@@ -24,6 +24,7 @@ MEALKIT_STRUCT(PlayerRowVm) {
 };
 
 MEALKIT_VIEWMODEL(HudVm) {
+    MEALKIT_FIELD(bool, devBuild, false, "Development build (shows debug buttons, never in an exported game)");
     MEALKIT_FIELD(mealkit::f32, time, 0.0f, "Match time left (s, time played in an endless match)");
     MEALKIT_FIELD(mealkit::u32, countdown, 0, "Countdown to the start (s, 0: none)");
     MEALKIT_FIELD(bool, go, false, "The match has just begun (shows Go!)");
