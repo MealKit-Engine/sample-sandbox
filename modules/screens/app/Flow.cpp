@@ -1,9 +1,12 @@
-// Vendored copy of module-screens 0.3.3; change it in that repo (tools\module.ps1 update), not here.
+// Vendored copy of module-screens 0.5.2; change it in that repo (tools\module.ps1 update), not here.
 #include "screens/app/Flow.h"
 
 #include "mealkit/core/Version.h"
 #include "mealkit/game/Loadout.h"
 #include "mealkit/game/MatchService.h"
+#if __has_include("mealkit/game/Moderation.h")
+#include "mealkit/game/Moderation.h"
+#endif
 #include "mealkit/input/Actions.h"
 #include "mealkit/loc/Strings.h"
 #include "mealkit/platform/Paths.h"
@@ -12,6 +15,8 @@
 
 #include <algorithm>
 #include <array>
+#include <utility>
+#include <vector>
 
 using namespace mealkit;
 
@@ -22,6 +27,7 @@ namespace {
 constexpr i32 kMenuLayer = 10;
 constexpr i32 kResultsLayer = 15;
 constexpr i32 kPauseLayer = 20;
+constexpr i32 kPlayersLayer = 25; // over the lobby or the pause menu
 
 // The game's own copy (assets/ui/<name>.ui) when it has one, else the module's
 std::string screenFile(const char* name) {
@@ -29,7 +35,65 @@ std::string screenFile(const char* name) {
     return findAssetFile(own).empty() ? "modules/screens/" + own : own;
 }
 
+// Several players on this PC, in engines that have them (templates: an older engine's classes lack the members)
+template <class Session>
+bool onThisPc(const Session& session, u32 player) {
+    if constexpr (requires { session.isLocalPlayer(player); }) return session.isLocalPlayer(player);
+    else return player == session.localPlayer();
+}
+template <class Match>
+u32 localPlayers(const Match& match) {
+    if constexpr (requires { match.localPlayers(); }) return match.localPlayers();
+    else return 1;
+}
+template <class Match>
+void setLocalPlayers(Match& match, u32 count) {
+    if constexpr (requires { match.setLocalPlayers(count); }) match.setLocalPlayers(count);
+}
+template <class Context>
+bool anyonePressed(const Context& ctx, const char* action) {
+    bool pressed = ctx.actions.pressed(action);
+    if constexpr (requires { ctx.actionsOf(1u); })
+        for (u32 i = 1; i < ctx.session.localPlayerCount(); ++i) pressed = pressed || ctx.actionsOf(i).pressed(action);
+    return pressed;
+}
+
+// Chat, names and people who misbehave, in engines that have game::Moderation (0.9.75). In an older one everything is shown as written
+template <class Context>
+std::string shown(const Context& ctx, const std::string& written) {
+    if constexpr (requires { ctx.moderation; }) return ctx.moderation.text(written);
+    else return written;
+}
+template <class Context, class Who>
+bool isBlocked(const Context& ctx, const Who& who) {
+    if constexpr (requires { ctx.moderation; }) return ctx.moderation.blocked(who);
+    else return false;
+}
+template <class Context>
+void block(Context& ctx, u32 player, bool on) {
+    if constexpr (requires { ctx.moderation; }) ctx.moderation.setBlocked(ctx.session, player, on);
+}
+// The string key of what became of the report
+const char* report([[maybe_unused]] game::GameContext& ctx, [[maybe_unused]] u32 player, [[maybe_unused]] u32 reason) {
+#if __has_include("mealkit/game/Moderation.h")
+    switch (ctx.moderation.report(ctx.match, player, static_cast<game::ReportReason>(reason))) {
+    case game::ReportResult::Sent: return "players.sent";
+    case game::ReportResult::Saved: return "players.saved";
+    case game::ReportResult::Again: return "players.again";
+    case game::ReportResult::None: break;
+    }
+#endif
+    return "players.failed";
+}
+// For the screen reader, when it is on
+template <class Context>
+void say(Context& ctx, const std::string& text) {
+    if constexpr (requires { ctx.ui.say(text); }) ctx.ui.say(text);
+}
+
 } // namespace
+
+std::string Flow::playerName(const game::GameContext& ctx, u32 slot) { return shown(ctx, playerName(ctx.session, slot)); }
 
 std::string Flow::playerName(const session::Session& session, u32 slot) {
     for (const session::LobbyMember& m : session.lobbyMembers())
@@ -48,7 +112,7 @@ bool Flow::takeSaveChanged() {
 
 void Flow::closeAll(game::GameContext& ctx) {
     for (ui::ScreenId* id : {&m_ids.title, &m_ids.menu, &m_ids.join, &m_ids.lobby, &m_ids.loading, &m_ids.message,
-                             &m_ids.pause, &m_ids.results}) {
+                             &m_ids.pause, &m_ids.results, &m_ids.players}) {
         if (*id) ctx.ui.close(*id);
         *id = 0;
     }
@@ -76,6 +140,8 @@ void Flow::show(game::GameContext& ctx, Screen screen) {
     case Screen::Lobby:
         m_lobby.ready = ctx.session.localReady();
         m_lobby.chatDraft.clear();
+        m_known.clear();
+        m_lobby.localPlayers = localPlayers(ctx.match) - 1;
         m_ids.lobby = ctx.ui.open(screenFile("lobby"), kMenuLayer);
         ctx.ui.bind(m_ids.lobby, m_lobby);
         break;
@@ -90,7 +156,7 @@ void Flow::show(game::GameContext& ctx, Screen screen) {
 }
 
 void Flow::stop(game::GameContext& ctx) {
-    for (ui::ScreenId* id : {&m_ids.pause, &m_ids.results}) {
+    for (ui::ScreenId* id : {&m_ids.pause, &m_ids.results, &m_ids.players}) {
         if (*id) ctx.ui.close(*id);
         *id = 0;
     }
@@ -214,7 +280,7 @@ void Flow::updateJoin(game::GameContext& ctx) {
     m_join.roomsCount = std::min<u32>(static_cast<u32>(rooms.size()), 12);
     for (u32 i = 0; i < m_join.roomsCount; ++i) {
         RoomRowVm& row = m_join.rooms[i];
-        row.hostName = rooms[i].hostName;
+        row.hostName = shown(ctx, rooms[i].hostName);
         row.players = std::to_string(rooms[i].players) + "/" + std::to_string(rooms[i].maxPlayers);
         row.address = rooms[i].address;
         row.compatible = rooms[i].compatible;
@@ -265,16 +331,24 @@ void Flow::updateLobby(game::GameContext& ctx, const FlowGame& game, FlowSave sa
     }
     m_lobby.choice = m_choice;
 
+    // Players on this PC: the room may be full, so the screen shows what it came to
+    const u32 most = std::min<u32>(game.localPlayers, 4);
+    m_lobby.hasLocalPlayers = most > 1 && !m_lobby.connecting;
+    if (!m_lobby.connecting && m_lobby.localPlayers + 1 != localPlayers(ctx.match) && m_lobby.localPlayers < std::max(most, 1u))
+        setLocalPlayers(ctx.match, m_lobby.localPlayers + 1);
+    m_lobby.localPlayers = localPlayers(ctx.match) - 1;
+    m_lobby.needPads = m_lobby.localPlayers > 0;
+
     const std::vector<session::LobbyMember>& members = session.lobbyMembers();
     m_lobby.playersCount = std::min<u32>(static_cast<u32>(members.size()), session::kMaxPlayers);
     bool allReady = true;
     for (u32 i = 0; i < m_lobby.playersCount; ++i) {
         const session::LobbyMember& m = members[i];
         LobbyRowVm& row = m_lobby.players[i];
-        row.name = m.name;
+        row.name = shown(ctx, m.name);
         row.ready = m.ready;
         row.host = m.host;
-        row.you = m.player == session.localPlayer();
+        row.you = onThisPc(session, m.player);
         row.color = game.playerColors.empty() ? Color{} : game.playerColors[i % game.playerColors.size()];
         row.choice.clear();
         if (choices > 0 && game.memberChoice) row.choice = ctx.strings.get(game.choices[std::min(game.memberChoice(m), choices - 1)]);
@@ -293,10 +367,13 @@ void Flow::updateLobby(game::GameContext& ctx, const FlowGame& game, FlowSave sa
     if (const u32 slow = ctx.match.slowPlayers()) { // people farther than the input delay cap (mealkit.project)
         std::string names;
         for (const session::LobbyMember& m : members)
-            if (m.player < 32 && (slow & (1u << m.player))) names += (names.empty() ? "" : ", ") + m.name;
+            if (m.player < 32 && (slow & (1u << m.player))) names += (names.empty() ? "" : ", ") + shown(ctx, m.name);
         m_lobby.slowWarning = ctx.strings.format("lobby.slow", {{"names", names}});
     }
-    fillChat(session, m_lobby.chat.data(), m_lobby.chatCount, 8);
+    fillChat(ctx, m_lobby.chat.data(), m_lobby.chatCount, 8);
+    sayNews(ctx);
+    m_lobby.hasOthers = hasOthers(session);
+    updatePlayers(ctx);
 
     for (const ui::Action& a : ctx.ui.actions()) {
         if (a.name == "lobby.start" && m_lobby.canStart) ctx.match.start();
@@ -311,14 +388,119 @@ void Flow::updateLobby(game::GameContext& ctx, const FlowGame& game, FlowSave sa
     }
 }
 
-void Flow::fillChat(const session::Session& session, ChatLineVm* lines, u32& count, u32 capacity) {
-    const std::vector<session::ChatMessage>& log = session.chatLog();
-    count = std::min<u32>(static_cast<u32>(log.size()), capacity);
-    const size_t first = log.size() - count;
+// The last lines, without those of people I blocked
+void Flow::fillChat(const game::GameContext& ctx, ChatLineVm* lines, u32& count, u32 capacity) {
+    const std::vector<session::ChatMessage>& log = ctx.session.chatLog();
+    std::vector<const session::ChatMessage*> last;
+    for (size_t i = log.size(); i-- > 0 && last.size() < capacity;)
+        if (!isBlocked(ctx, log[i])) last.push_back(&log[i]);
+    count = static_cast<u32>(last.size());
     for (u32 i = 0; i < count; ++i) {
-        lines[i].name = log[first + i].name;
-        lines[i].text = log[first + i].text;
+        lines[i].name = shown(ctx, last[count - 1 - i]->name);
+        lines[i].text = shown(ctx, last[count - 1 - i]->text);
     }
+}
+
+bool Flow::hasOthers(const session::Session& session) {
+    return !session.isOffline() && std::any_of(session.lobbyMembers().begin(), session.lobbyMembers().end(), [&](const session::LobbyMember& m) { return !onThisPc(session, m.player); });
+}
+
+// For the screen reader: who came and went, and what others write. Returns whether there is a new line to show
+bool Flow::sayNews(game::GameContext& ctx) {
+    std::vector<std::pair<u32, std::string>> here;
+    if (!ctx.session.isOffline())
+        for (const session::LobbyMember& m : ctx.session.lobbyMembers())
+            if (!onThisPc(ctx.session, m.player)) here.emplace_back(m.player, m.name);
+    if (m_screen == Screen::Lobby) {
+        const auto missing = [](const auto& list, const std::string& name) { return std::none_of(list.begin(), list.end(), [&](const auto& e) { return e.second == name; }); };
+        for (const auto& [player, name] : here)
+            if (missing(m_known, name)) say(ctx, ctx.strings.format("say.joined", {{"name", shown(ctx, name)}}));
+        for (const auto& [player, name] : m_known)
+            if (missing(here, name)) say(ctx, ctx.strings.format("say.left", {{"name", shown(ctx, name)}}));
+        m_known = std::move(here);
+    }
+    const std::vector<session::ChatMessage>& log = ctx.session.chatLog();
+    if (log.empty() || log.back().serial == m_lastChatSerial) return false;
+    if (log.back().serial < m_lastChatSerial) m_lastChatSerial = 0; // another session
+    bool news = false;
+    for (const session::ChatMessage& line : log) {
+        if (line.serial <= m_lastChatSerial || isBlocked(ctx, line)) continue;
+        news = true;
+        if (!onThisPc(ctx.session, line.player)) say(ctx, ctx.strings.format("say.chat", {{"name", shown(ctx, line.name)}, {"text", shown(ctx, line.text)}}));
+    }
+    m_lastChatSerial = log.back().serial;
+    return news;
+}
+
+// The players screen (players.open in the lobby and the pause menu): block, report, remove
+void Flow::updatePlayers(game::GameContext& ctx) {
+    session::Session& session = ctx.session;
+    if (!m_ids.players) {
+        for (const ui::Action& a : ctx.ui.actions())
+            if (a.name == "players.open" && !m_ids.players) {
+                m_players = {};
+                m_ids.players = ctx.ui.open(screenFile("players"), kPlayersLayer);
+                ctx.ui.bind(m_ids.players, m_players);
+            }
+        if (!m_ids.players) return;
+    }
+    const std::vector<session::LobbyMember>& members = session.lobbyMembers();
+    const auto fill = [&] {
+        m_players.playersCount = 0;
+        for (const session::LobbyMember& m : members) {
+            if (onThisPc(session, m.player) || m_players.playersCount >= m_players.players.size()) continue;
+            m_playerOf[m_players.playersCount] = m.player;
+            PlayersRowVm& row = m_players.players[m_players.playersCount++];
+            row.name = shown(ctx, m.name);
+            row.blocked = isBlocked(ctx, m);
+            row.removable = session.isHost();
+        }
+        m_players.nobody = m_players.playersCount == 0;
+    };
+    const auto ask = [&](u32 row, bool removing) {
+        m_askedPlayer = m_playerOf[row];
+        m_askedName = playerName(session, m_askedPlayer);
+        m_players.asking = true;
+        m_players.removing = removing;
+        m_players.reasonsCount = 0;
+        m_players.question = ctx.strings.format(removing ? "players.removeAsk" : "players.reportAsk", {{"name", m_players.players[row].name}});
+        if (removing) return;
+        for (const char* key : {"harassment", "cheating", "name", "spam", "other"}) // order of game::ReportReason
+            m_players.reasons[m_players.reasonsCount++].text = ctx.strings.get(std::string("players.reason.") + key);
+    };
+    const auto tell = [&](const char* key, const std::string& name) {
+        m_players.result = ctx.strings.format(key, {{"name", shown(ctx, name)}, {"folder", ctx.userFolder + "/reports"}});
+    };
+    for (const ui::Action& a : ctx.ui.actions()) {
+        if (a.screen != m_ids.players) continue;
+        const bool onRow = a.listIndex >= 0 && static_cast<u32>(a.listIndex) < m_players.playersCount;
+        const u32 row = onRow ? static_cast<u32>(a.listIndex) : 0;
+        // The one the question is about may have left meanwhile, and somebody else taken the place
+        const bool there = m_players.asking && playerName(session, m_askedPlayer) == m_askedName;
+        if (a.name == "players.block" && onRow) {
+            const std::string name = playerName(session, m_playerOf[row]);
+            const bool on = !m_players.players[row].blocked;
+            block(ctx, m_playerOf[row], on);
+            tell(on ? "players.blocked" : "players.unblocked", name);
+        } else if (a.name == "players.report" && onRow) {
+            ask(row, false);
+        } else if (a.name == "players.remove" && onRow && session.isHost()) {
+            ask(row, true);
+        } else if (a.name == "players.reason" && a.listIndex >= 0) {
+            tell(there ? report(ctx, m_askedPlayer, static_cast<u32>(a.listIndex)) : "players.failed", m_askedName);
+            m_players.asking = false;
+        } else if (a.name == "players.yes") {
+            if (there && session.kickPlayer(m_askedPlayer)) tell("players.removed", m_askedName);
+            m_players.asking = false;
+        } else if (a.name == "players.cancel" || (a.name == "players.close" && m_players.asking)) {
+            m_players.asking = false;
+        } else if (a.name == "players.close") {
+            ctx.ui.close(m_ids.players);
+            m_ids.players = 0;
+            return;
+        }
+    }
+    fill(); // after the actions: they name rows as they were shown
 }
 
 void Flow::fillResults(game::GameContext& ctx, const FlowGame& game) {
@@ -334,9 +516,9 @@ void Flow::fillResults(game::GameContext& ctx, const FlowGame& game) {
         const u32 slot = order[i];
         ResultRowVm& row = m_results.rows[i];
         row.rank = i > 0 && game.score[slot] == game.score[order[i - 1]] ? m_results.rows[i - 1].rank : i + 1;
-        row.name = playerName(ctx.session, slot);
+        row.name = playerName(ctx, slot);
         row.score = game.score[slot];
-        row.you = slot == ctx.session.localPlayer();
+        row.you = onThisPc(ctx.session, slot);
         row.winner = row.rank == 1;
         row.color = game.playerColors.empty() ? Color{} : game.playerColors[slot % game.playerColors.size()];
     }
@@ -351,8 +533,10 @@ void Flow::updateMatch(game::GameContext& ctx, const FlowGame& game, FlowChat ch
 
     // Results: when the simulation says it's over (on the same tick for everyone)
     if (game.results && !m_ids.results) {
-        if (m_ids.pause) ctx.ui.close(m_ids.pause);
-        m_ids.pause = 0;
+        for (ui::ScreenId* id : {&m_ids.pause, &m_ids.players}) {
+            if (*id) ctx.ui.close(*id);
+            *id = 0;
+        }
         m_paused = m_chatOpen = false;
         m_resultsTime = m_time;
         m_ids.results = ctx.ui.open(screenFile("results"), kResultsLayer);
@@ -362,7 +546,7 @@ void Flow::updateMatch(game::GameContext& ctx, const FlowGame& game, FlowChat ch
 
     // Pause: Esc (menu.pause). When open, the screen's back (ui.back) closes it
     const bool pauseWasOpen = m_paused;
-    if (!pauseWasOpen && !m_ids.results && !m_chatOpen && !ctx.settings.isOpen() && ctx.actions.pressed("menu.pause")) {
+    if (!pauseWasOpen && !m_ids.results && !m_chatOpen && !ctx.settings.isOpen() && anyonePressed(ctx, "menu.pause")) {
         m_paused = true;
         m_pause.offline = session.isOffline();
         m_pause.isHost = session.isHost() && !session.isOffline();
@@ -380,15 +564,15 @@ void Flow::updateMatch(game::GameContext& ctx, const FlowGame& game, FlowChat ch
     } else if (m_chatOpen && !ctx.ui.editingText()) {
         m_chatOpen = false;
     }
-    const std::vector<session::ChatMessage>& log = session.chatLog();
-    if (!log.empty() && log.back().serial != m_lastChatSerial) {
-        m_lastChatSerial = log.back().serial;
-        m_chatShownUntil = m_time + game.chatShowSeconds;
-    }
+    if (sayNews(ctx)) m_chatShownUntil = m_time + game.chatShowSeconds;
     if (hasChat) {
-        fillChat(session, chat.lines, *chat.count, chat.capacity);
+        fillChat(ctx, chat.lines, *chat.count, chat.capacity);
         if (!m_chatOpen && m_time > m_chatShownUntil) *chat.count = 0;
         *chat.open = m_chatOpen;
+    }
+    if (m_paused) {
+        m_pause.hasOthers = hasOthers(session);
+        updatePlayers(ctx);
     }
 
     for (const ui::Action& a : ctx.ui.actions()) {

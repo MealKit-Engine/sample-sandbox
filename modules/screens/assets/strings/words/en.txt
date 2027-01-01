@@ -1,0 +1,18 @@
+# Bad words hidden in chat and names (engine: mealkit/game/WordFilter.h). A start, not a full list: put your own in assets/strings/words/<language>.txt
+# word: this word alone. word*: words that begin with it. *word*: anywhere. !word: never hidden
+*fuck*
+shit*
+*bullshit*
+!shiitake*
+bitch*
+asshole*
+bastard*
+cunt*
+dickhead*
+motherf*
+wanker*
+whore*
+slut*
+retard
+retarded
+kys

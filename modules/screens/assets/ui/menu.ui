@@ -17,6 +17,7 @@ board menu 1920 1080
     radius 16
     shadow 0 12 40 0 #000000AA
     text title
+      role heading
       size fill hug
       key game.title
       fontSize 44
@@ -41,6 +42,7 @@ board menu 1920 1080
         stroke 1 $panelStroke
         radius 10
         text playerName
+          label menu.name
           size fill hug
           textInput playerName
           placeholder menu.namePlaceholder
@@ -161,6 +163,7 @@ board menu 1920 1080
       end
     end
     text error
+      live now
       size fill hug
       content {error}
       visible error

@@ -1,4 +1,4 @@
-// Vendored copy of module-quest 0.2.0; change it in that repo (tools\module.ps1 update), not here.
+// Vendored copy of module-quest 0.2.2; change it in that repo (tools\module.ps1 update), not here.
 #pragma once
 
 #include "quest/sim/Quest.h"

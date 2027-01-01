@@ -1,7 +1,7 @@
 # Quests
 
 A quest is a title and up to four things to do, each with a count: pick up 5 logs, light 1 beacon. Quests can wait for one another, start by themselves and run out of time.
-- Version 0.2.0, engine 0.9 (0.9.74 or newer), no other source modules needed
+- Version 0.2.1, engine 0.9.74 or newer, no other source modules needed
 - State: `quest::Log` (whole numbers only: it is hashed, saved in snapshots and rewound like other state)
 - Simulation: `sim/Quest.h` (rules), `sim/QuestSave.h` (keeping them between matches), `sim/QuestSystem.h` (module composition), screen: `view/QuestView.h`
 - UI: `modules/quest/ui/quest_tracker.ui` (view model `quest::QuestVm`)
@@ -151,6 +151,8 @@ with ranger.thanks
 | UI bindings | `quest::QuestVm`: `open`, `title`, `about`, `timed`, `time`, `objectives` (`text`, `amount`, `counted`, `done`, `optional`) |
 | Rule conditions and effects | none |
 
+**Respawns.** On `kind Pawn`, a character's quests and their progress belong to that one character object. If your game makes a new Pawn at every respawn (projects from the templates do after a fall), the new one starts over. Either let the same Pawn come back, as `health` does with `respawn`, or have the game declare a `Player` kind and put the system there. That takes a little code: `systems.setup(composition, {"Pawn", "Player"}, ...)`, `systems.place(state.parts, "Player", slot, tick)` for every player at match start and when one joins, and `mealkit::sim::Id<PlayerSlot>{slot, 1}` as the id for `systems.act`. A flow row stays with the object that reported the event, so it does not reach from a `Pawn` system to a `Player` system.
+
 The tracker of composed quests, in view code:
 
 ```cpp
@@ -184,5 +186,7 @@ A mistake in a file is named with its line when the match starts, and then there
 
 ## Version history
 
+- 0.2.2: the game text in Japanese, Chinese (Simplified and Traditional), Spanish, French, German and Brazilian Portuguese (machine translated)
+- 0.2.1: the docs say what a respawn resets on `kind Pawn`, and how to keep it
 - 0.2.0: the composed system reads quests from `assets/quest/*.quest` and picks them by name. It replaces the numbered settings (`quest[0]...` in `game.compose`, `count1`, `completed1`). Needs engine 0.9.74
 - 0.1.0: first version

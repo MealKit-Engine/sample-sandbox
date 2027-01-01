@@ -1,0 +1,252 @@
+# MealKit UI (hand-written): the other players of the room, from the lobby and the pause menu: block, report, and remove (host). View model:
+# PlayersVm (modules/screens/app/Screens.h). Actions: players.block, players.report, players.remove (a row), players.reason (a row of reasons),
+# players.yes, players.cancel, players.close. Text: modules/screens/strings (a project line with the same key wins).
+@format ui 1
+board players 1920 1080
+  navigation
+  back players.close
+  frame dim
+    pos 0 0
+    size 1920 1080
+    constraints leftright topbottom
+    fill #05070C99
+  end
+  frame panel
+    pos 460 240
+    size 1000 hug
+    constraints center center
+    layout column
+    gap 16
+    padding 32 36
+    fill #10141CF6
+    stroke 1 $panelStroke
+    radius 16
+    shadow 0 12 40 0 #000000AA
+    visible !asking
+    text title
+      role heading
+      key players.title
+      fontSize 40
+      color $text
+    end
+    text about
+      size fill hug
+      key players.about
+      fontSize 20
+      color $textDim
+    end
+    frame rows
+      size fill hug
+      layout column
+      gap 8
+      list players
+      frame row
+        size fill 60
+        layout row
+        align center
+        gap 10
+        padding 0 12
+        radius 10
+        fill #FFFFFF0A
+        text name
+          size fill hug
+          content {name}
+          fontSize 26
+          color $text
+          maxLines 1
+          overflow ellipsis
+        end
+        text blockedTag
+          key players.blockedTag
+          visible blocked
+          fontSize 20
+          color #FF8A80
+        end
+        frame block
+          size 150 44
+          layout row
+          justify center
+          align center
+          fill $button
+          stroke 1 $panelStroke
+          radius 10
+          visible !blocked
+          button players.block
+          label players.blockSay
+          on hover fill $buttonHover
+          on pressed fill $buttonPressed
+          text label
+            key players.block
+            fontSize 22
+            color $text
+          end
+        end
+        frame unblock
+          size 150 44
+          layout row
+          justify center
+          align center
+          fill $button
+          stroke 1 $panelStroke
+          radius 10
+          visible blocked
+          button players.block
+          label players.unblockSay
+          on hover fill $buttonHover
+          on pressed fill $buttonPressed
+          text label
+            key players.unblock
+            fontSize 22
+            color $text
+          end
+        end
+        frame report
+          size 150 44
+          layout row
+          justify center
+          align center
+          fill $button
+          stroke 1 $panelStroke
+          radius 10
+          button players.report
+          label players.reportSay
+          on hover fill $buttonHover
+          on pressed fill $buttonPressed
+          text label
+            key players.report
+            fontSize 22
+            color $text
+          end
+        end
+        frame remove
+          size 150 44
+          layout row
+          justify center
+          align center
+          fill $button
+          stroke 1 $panelStroke
+          radius 10
+          visible removable
+          button players.remove
+          label players.removeSay
+          on hover fill $buttonHover
+          on pressed fill $buttonPressed
+          text label
+            key players.remove
+            fontSize 22
+            color $text
+          end
+        end
+      end
+    end
+    text nobody
+      key players.nobody
+      visible nobody
+      fontSize 24
+      color $textDim
+    end
+    text result
+      size fill hug
+      live
+      content {result}
+      visible result
+      fontSize 22
+      color $accent
+    end
+    frame close
+      size fill 60
+      layout row
+      justify center
+      align center
+      fill $accent
+      stroke 1 $panelStroke
+      radius 10
+      button players.close
+      on hover fill #FFD86A
+      text label
+        key players.close
+        fontSize 26
+        color #141922
+      end
+    end
+  end
+  frame ask
+    pos 660 260
+    size 600 hug
+    constraints center center
+    layout column
+    gap 12
+    padding 32 36
+    fill #10141CF6
+    stroke 1 $panelStroke
+    radius 16
+    shadow 0 12 40 0 #000000AA
+    visible asking
+    text question
+      role heading
+      size fill hug
+      live now
+      content {question}
+      fontSize 30
+      color $text
+    end
+    frame reasons
+      size fill hug
+      layout column
+      gap 10
+      list reasons
+      frame reason
+        size fill 56
+        layout row
+        justify center
+        align center
+        fill $button
+        stroke 1 $panelStroke
+        radius 10
+        button players.reason
+        on hover fill $buttonHover
+        on pressed fill $buttonPressed
+        text label
+          content {text}
+          fontSize 24
+          color $text
+        end
+      end
+    end
+    frame yes
+      size fill 56
+      layout row
+      justify center
+      align center
+      fill $button
+      stroke 1 $panelStroke
+      radius 10
+      visible removing
+      button players.yes
+      on hover fill $buttonHover
+      on pressed fill $buttonPressed
+      text label
+        key players.removeYes
+        fontSize 24
+        color $text
+      end
+    end
+    frame cancel
+      size fill 56
+      layout row
+      justify center
+      align center
+      fill $button
+      stroke 1 $panelStroke
+      radius 10
+      button players.cancel
+      on hover fill $buttonHover
+      on pressed fill $buttonPressed
+      text label
+        key players.cancel
+        fontSize 24
+        color $text
+      end
+    end
+  end
+end

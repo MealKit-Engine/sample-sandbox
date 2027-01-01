@@ -22,6 +22,7 @@ board results 1920 1080
     radius 16
     shadow 0 12 40 0 #000000AA
     text title
+      role heading
       size fill hug
       key results.title
       fontSize 48

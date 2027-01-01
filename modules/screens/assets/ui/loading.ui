@@ -8,6 +8,7 @@ board loading 1920 1080
     fill #05070CE6
   end
   text text
+    role heading
     pos 560 500
     size 800 hug
     constraints center center

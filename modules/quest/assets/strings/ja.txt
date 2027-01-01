@@ -1,0 +1,2 @@
+@format strings 1
+quest.optional = 任意
