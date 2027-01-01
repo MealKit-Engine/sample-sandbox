@@ -23,6 +23,7 @@ board pause 1920 1080
     radius 16
     shadow 0 12 40 0 #000000AA
     text title
+      role heading
       size fill hug
       key pause.title
       visible offline
@@ -31,6 +32,7 @@ board pause 1920 1080
       textAlign center
     end
     text titleOnline
+      role heading
       size fill hug
       key pause.titleOnline
       visible !offline
@@ -66,6 +68,24 @@ board pause 1920 1080
       on pressed fill $buttonPressed
       text label
         key pause.settings
+        fontSize 26
+        color $text
+      end
+    end
+    frame players
+      size fill 60
+      layout row
+      justify center
+      align center
+      fill $button
+      stroke 1 $panelStroke
+      radius $radius
+      visible hasOthers
+      button players.open
+      on hover fill $buttonHover
+      on pressed fill $buttonPressed
+      text label
+        key players.open
         fontSize 26
         color $text
       end

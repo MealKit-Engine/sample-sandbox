@@ -1,4 +1,4 @@
-// Vendored copy of module-quest 0.2.0; change it in that repo (tools\module.ps1 update), not here.
+// Vendored copy of module-quest 0.2.2; change it in that repo (tools\module.ps1 update), not here.
 // Registers quest for module composition (docs/index.md "Designer surface"): each object it is on has its own log
 #include "quest/sim/QuestSystem.h"
 

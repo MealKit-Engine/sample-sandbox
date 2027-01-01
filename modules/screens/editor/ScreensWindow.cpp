@@ -1,4 +1,4 @@
-// Vendored copy of module-screens 0.3.3; change it in that repo (tools\module.ps1 update), not here.
+// Vendored copy of module-screens 0.5.2; change it in that repo (tools\module.ps1 update), not here.
 // The Screens window: which file each screen comes from, a copy of it to restyle, and the module's text beside the project's.
 #include "mealkit/editor/ModuleDemo.h"
 
@@ -13,7 +13,7 @@ struct ScreenFile {
     const char* about;
 };
 constexpr ScreenFile kFiles[] = {{"title", "the first screen, press any key"},        {"menu", "name, solo, host, join, settings"},    {"join", "rooms on this network, an address"},
-                                 {"lobby", "players, ready, one choice, chat"},       {"loading", "until everyone has loaded"},        {"pause", "Escape during a match"},
+                                 {"lobby", "players, ready, one choice, chat"},       {"players", "block, report, remove"},  {"loading", "until everyone has loaded"},        {"pause", "Escape during a match"},
                                  {"results", "ranking, then back to the lobby"},      {"message", "why the connection ended"}};
 
 using Lines = std::map<std::string, std::string>;

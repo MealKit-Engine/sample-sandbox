@@ -1,8 +1,8 @@
 # MealKit source module (docs/MODULES.md in the engine). Read by the engine build and tools\module.ps1.
 @format module 1
 name quest
-version 0.2.0
-engine 0.9
+version 0.2.2
+engine 0.9.74
 title Quests
 summary Quests with counted objectives, time limits and follow-up quests
 category match

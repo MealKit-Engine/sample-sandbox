@@ -16,6 +16,7 @@ board join 1920 1080
     radius 16
     shadow 0 12 40 0 #000000AA
     text title
+      role heading
       key join.title
       fontSize 40
       color $text
@@ -31,6 +32,7 @@ board join 1920 1080
       gap 8
       scroll
       text searching
+        live
         size fill hug
         key join.searching
         visible noRooms
@@ -96,6 +98,7 @@ board join 1920 1080
         stroke 1 $panelStroke
         radius 10
         text address
+          label join.address
           size fill hug
           textInput address join.address
           placeholder join.addressPlaceholder
@@ -122,6 +125,7 @@ board join 1920 1080
       end
     end
     text error
+      live now
       size fill hug
       content {error}
       visible error

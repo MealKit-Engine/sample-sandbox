@@ -1,6 +1,6 @@
 # MealKit UI (hand-written): lobby before a match (solo, hosted room, joined room, Steam lobby). View model: LobbyVm
-# (modules/screens/app/Screens.h). Inputs: ready (toggle), choice (select, shown when hasChoice), chatDraft (text input, chat.send).
-# Actions: lobby.start (host), lobby.leave, lobby.invite (Steam), chat.send. Text: modules/screens/strings (a project line with the same key wins).
+# (modules/screens/app/Screens.h). Inputs: ready (toggle), choice (select, shown when hasChoice), localPlayers (select, shown when hasLocalPlayers), chatDraft (text input, chat.send).
+# Actions: lobby.start (host), players.open (block, report, remove), lobby.leave, lobby.invite (Steam), chat.send. Text: modules/screens/strings (a project line with the same key wins).
 @format ui 1
 board lobby 1920 1080
   navigation
@@ -22,6 +22,7 @@ board lobby 1920 1080
       radius 16
       shadow 0 12 40 0 #000000AA
       text title
+        role heading
         content {title}
         fontSize 40
         color $text
@@ -116,6 +117,7 @@ board lobby 1920 1080
           color $textDim
         end
         frame choice
+          label lobby.choice
           size 260 52
           visible hasChoice
           layout row
@@ -128,6 +130,7 @@ board lobby 1920 1080
           select choice lobby.option1,lobby.option2,lobby.option3
           on hover fill $buttonHover
           text arrowLeft
+            unread
             content <
             fontSize 22
             color $textDim
@@ -140,6 +143,7 @@ board lobby 1920 1080
             textAlign center
           end
           text arrowRight
+            unread
             content >
             fontSize 22
             color $textDim
@@ -167,7 +171,59 @@ board lobby 1920 1080
           end
         end
       end
+      frame here
+        size fill hug
+        layout row
+        align center
+        gap 12
+        visible hasLocalPlayers
+        text hereLabel
+          key lobby.localPlayers
+          fontSize 22
+          color $textDim
+        end
+        frame localPlayers
+          label lobby.localPlayers
+          size 260 52
+          layout row
+          justify center
+          align center
+          gap 12
+          fill $button
+          stroke 1 $panelStroke
+          radius 10
+          select localPlayers lobby.local1,lobby.local2,lobby.local3,lobby.local4
+          on hover fill $buttonHover
+          text arrowLeft
+            unread
+            content <
+            fontSize 22
+            color $textDim
+          end
+          text value
+            size 150 hug
+            content {option}
+            fontSize 24
+            color $text
+            textAlign center
+          end
+          text arrowRight
+            unread
+            content >
+            fontSize 22
+            color $textDim
+          end
+        end
+        text pads
+          size fill hug
+          key lobby.needPads
+          visible needPads
+          fontSize 20
+          color $textDim
+        end
+      end
       text status
+        live
         size fill hug
         key lobby.waitHost
         visible waiting
@@ -175,6 +231,7 @@ board lobby 1920 1080
         color $textDim
       end
       text needReady
+        live
         size fill hug
         key lobby.waitReady
         visible needReady
@@ -182,6 +239,7 @@ board lobby 1920 1080
         color $textDim
       end
       text slow
+        live
         size fill hug
         content {slowWarning}
         visible slowWarning
@@ -208,6 +266,24 @@ board lobby 1920 1080
             key lobby.start
             fontSize 28
             color #141922
+          end
+        end
+        frame playersButton
+          size 180 64
+          layout row
+          justify center
+          align center
+          fill $button
+          stroke 1 $panelStroke
+          radius $radius
+          visible hasOthers
+          button players.open
+          on hover fill $buttonHover
+          on pressed fill $buttonPressed
+          text label
+            key players.open
+            fontSize 24
+            color $text
           end
         end
         frame invite
@@ -304,6 +380,7 @@ board lobby 1920 1080
         stroke 1 $panelStroke
         radius 10
         text chatInput
+          label chat.title
           size fill hug
           textInput chatDraft chat.send
           placeholder chat.placeholder

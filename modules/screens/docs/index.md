@@ -2,9 +2,9 @@
 
 The screens around a match: title → menu → solo, create a room, join (LAN rooms or an address) or a Steam room → lobby (names, ready, one lobby choice, chat) → loading → match (chat, pause) → results → back to the lobby. On a disconnect or a refused connection, a notice explains why and returns to the menu.
 
-- Version 0.3.3, engine 0.9, requires the engine modules `game`, `ui`, `loc` 0.2, `settings`, `input`, `session`
+- Version 0.5.0, engine 0.9, requires the engine modules `game`, `ui`, `loc` 0.2, `settings`, `input`, `session`
 - Code: `app/Flow.h` (`screens::Flow`), view models `app/Screens.h`, the chat line `view/Chat.h` (for your HUD view model)
-- Screens: `modules/screens/ui/{title,menu,join,lobby,loading,pause,results,message}.ui`, text `modules/screens/strings/<lang>.txt`
+- Screens: `modules/screens/ui/{title,menu,join,lobby,players,loading,pause,results,message}.ui`, text `modules/screens/strings/<lang>.txt`
 
 Until engine 0.9.8 new projects got a copy of this code in `source/app/Flow.*` and `Screens.h` and the screens in `assets/ui/`. A project with that copy can keep it, or delete it and add this module (the calls are the same apart from the save and chat arguments below).
 
@@ -14,7 +14,7 @@ Until engine 0.9.8 new projects got a copy of this code in `source/app/Flow.*` a
 
 ![The screens demo](images/demo.png)
 
-**Screens** lists the eight screens and whether each comes from the module or from your project. *Make my own copy* puts the module's file in `assets/ui/` for you to edit; deleting the copy brings the module's back. Below it, the module's text beside your own.
+**Screens** lists the screens and whether each comes from the module or from your project. *Make my own copy* puts the module's file in `assets/ui/` for you to edit; deleting the copy brings the module's back. Below it, the module's text beside your own.
 
 ![The Screens window](images/screens.png)
 
@@ -81,6 +81,23 @@ if (m_flow.takeSaveChanged()) mealkit::game::writeSave(m_save, ctx.userFolder, "
 
 `FlowGame::choices` lists string keys of what a player can pick in the lobby (a character, a team, a car), and `memberChoice` reads another player's pick from their loadout. The module's `lobby.ui` names three options `lobby.option1..3`: give them your names in your `assets/strings/<lang>.txt` (`lobby.option1 = Knight`), or copy `lobby.ui` and change its `select` line for more options. The pick is saved in `lobbyChoice`; put it in the match with `game::setLoadout` in `GameInstance::lobby`.
 
+### Several players on one PC
+
+`FlowGame::localPlayers` is how many your game takes on one PC (split screen or a shared camera, up to 4). Above 1 the lobby shows "On this PC", in solo and in online rooms, and hands the choice to the engine (`MatchService::setLocalPlayers`): each further player gets a place in the room and a gamepad. Anyone's `menu.pause` opens the pause screen. Your game asks for everyone's input and draws the views: engine docs/CODING_MODEL.md "Several players on one PC". With an engine older than 0.9.74, leave it at 1.
+
+### Chat, names and players who misbehave
+
+Needs engine 0.9.75 (`game::Moderation`); with an older one everything is shown as written and the buttons only let the host remove someone.
+
+- **Players** in the lobby and the pause menu opens the players screen (`players.ui`): block or unblock, report with a reason, and for the host remove. A blocked player's chat is hidden; for voice chat call `m_voice.setBlockedPlayers(ctx.moderation.blockedMask(ctx.session))` each frame.
+- Bad words in chat and names are shown as `***`. The module has a short start in `assets/strings/words/en.txt` and `ko.txt`; put your game's own list in your `assets/strings/words/<lang>.txt`. Players switch it off in the settings (`gameplay.chatFilter`).
+- For names your game draws itself (name tags, score lists), use `Flow::playerName(ctx, slot)`: the same name with bad words hidden.
+- A lobby or pause screen you copied has no Players button yet: give a button the action `players.open`.
+
+### Screen reader
+
+With the player setting "Read menus aloud", the screens say their title, the button the focus is on, errors and status lines, who joined or left the lobby, and chat lines of others.
+
 ## Changing the screens
 
 The flow opens `assets/ui/<name>.ui` when your project has one, else the module's. To restyle a screen, copy it from `modules/screens/ui/` to `assets/ui/` and edit your copy: the module stays unmodified, so `module.ps1 update` keeps working. Text works the same way: a line in your `assets/strings/<lang>.txt` replaces the module's line with the same key.
@@ -91,6 +108,9 @@ Only the engine's `ctx.match` (`game::MatchService`) opens and closes sessions; 
 
 ## Version history
 
+- 0.5.2: the game text in Japanese, Chinese (Simplified and Traditional), Spanish, French, German and Brazilian Portuguese (machine translated)
+- 0.5.0: the players screen (block, report, remove), bad words hidden in chat and names, spoken labels for the screen reader
+- 0.4.0: the lobby lets the player choose how many play on this PC (`FlowGame::localPlayers`)
 - 0.3.3: the composed numbers in a header (`app/ScreensSystem.h`), so a game can read them
 - 0.3.2: short summary, features, Korean text, cover and demo clip for the registry site
 - 0.3.1: the text for a player the host removed

@@ -1,4 +1,4 @@
-// Vendored copy of module-screens 0.3.3; change it in that repo (tools\module.ps1 update), not here.
+// Vendored copy of module-screens 0.5.2; change it in that repo (tools\module.ps1 update), not here.
 #pragma once
 
 #include "screens/app/Screens.h"
@@ -9,6 +9,8 @@
 #include <array>
 #include <span>
 #include <string>
+#include <utility>
+#include <vector>
 
 // Screen flow (docs/index.md): title → menu → (solo / create room / join: LAN room or address / Steam) → lobby
 // (name/ready/choice/chat) → loading → match (chat, pause) → results → lobby. On disconnect, a notice → menu.
@@ -27,6 +29,9 @@ struct FlowGame {
     // (the module's lobby.ui uses lobby.option1..3). Empty = no choice (hidden)
     std::span<const char* const> choices;
     mealkit::u32 (*memberChoice)(const mealkit::session::LobbyMember& member) = nullptr; // another player's choice (from their loadout)
+    // Most players on one PC (a shared camera or split screen, up to 4). Above 1 the lobby lets the player choose how many; needs an engine with
+    // MatchService::setLocalPlayers (0.9.74)
+    mealkit::u32 localPlayers = 1;
     // The match (only while the simulation runs)
     bool inMatch = false;
     bool results = false; // the simulation reached its results phase (same tick for everyone)
@@ -72,6 +77,8 @@ public:
 
     // Name of a player index (name set in the lobby, P1.. if none)
     static std::string playerName(const mealkit::session::Session& session, mealkit::u32 slot);
+    // The same as it may be shown: without bad words, when the player wants them hidden (settings gameplay.chatFilter)
+    static std::string playerName(const mealkit::game::GameContext& ctx, mealkit::u32 slot);
 
 private:
     void show(mealkit::game::GameContext& ctx, Screen screen);
@@ -80,14 +87,17 @@ private:
     void updateJoin(mealkit::game::GameContext& ctx);
     void updateLobby(mealkit::game::GameContext& ctx, const FlowGame& game, FlowSave save);
     void updateMatch(mealkit::game::GameContext& ctx, const FlowGame& game, FlowChat chat);
-    void fillChat(const mealkit::session::Session& session, ChatLineVm* lines, mealkit::u32& count, mealkit::u32 capacity);
+    void updatePlayers(mealkit::game::GameContext& ctx);
+    bool sayNews(mealkit::game::GameContext& ctx);
+    static bool hasOthers(const mealkit::session::Session& session);
+    void fillChat(const mealkit::game::GameContext& ctx, ChatLineVm* lines, mealkit::u32& count, mealkit::u32 capacity);
     void fillResults(mealkit::game::GameContext& ctx, const FlowGame& game);
     std::string endText(mealkit::game::GameContext& ctx) const;
 
     Screen m_screen = Screen::None;
     Screen m_menuScreen = Screen::Title; // when there's no session (title, menu, join)
     struct Ids {
-        mealkit::ui::ScreenId title = 0, menu = 0, join = 0, lobby = 0, loading = 0, message = 0, pause = 0, results = 0;
+        mealkit::ui::ScreenId title = 0, menu = 0, join = 0, lobby = 0, loading = 0, message = 0, pause = 0, results = 0, players = 0;
     } m_ids;
     TitleVm m_title;
     MenuVm m_menu;
@@ -96,6 +106,11 @@ private:
     PauseVm m_pause;
     ResultsVm m_results;
     MessageVm m_message;
+    PlayersVm m_players;
+    std::array<mealkit::u32, mealkit::session::kMaxPlayers> m_playerOf{}; // player index of each row
+    mealkit::u32 m_askedPlayer = 0; // the question on the players screen is about them
+    std::string m_askedName;
+    std::vector<std::pair<mealkit::u32, std::string>> m_known; // the others in the lobby, for the screen reader
     std::string m_version; // "v0.1.0 (commit)"
     bool m_nameLoaded = false;
     bool m_saveChanged = false;
