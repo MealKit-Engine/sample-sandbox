@@ -81,6 +81,7 @@ settings.controls.invertY = Inverser l'axe Y souris
 settings.controls.padSensitivity = Sensibilité de la manette
 settings.controls.padInvertY = Inverser l'axe Y manette
 settings.controls.toggleHolds = Bascule au lieu de maintien
+settings.controls.padRumble = Vibration de la manette
 settings.gameplay.language = Langue
 settings.gameplay.uiScale = Taille de l'interface
 settings.gameplay.subtitles = Sous-titres

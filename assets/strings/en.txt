@@ -82,6 +82,7 @@ settings.controls.invertY = Invert mouse Y
 settings.controls.padSensitivity = Gamepad sensitivity
 settings.controls.padInvertY = Invert gamepad Y
 settings.controls.toggleHolds = Toggle instead of holding buttons
+settings.controls.padRumble = Gamepad rumble
 settings.gameplay.language = Language
 settings.gameplay.uiScale = Interface size
 settings.gameplay.subtitles = Subtitles

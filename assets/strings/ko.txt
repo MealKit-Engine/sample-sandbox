@@ -82,6 +82,7 @@ settings.controls.invertY = 마우스 Y축 반전
 settings.controls.padSensitivity = 게임패드 감도
 settings.controls.padInvertY = 게임패드 Y축 반전
 settings.controls.toggleHolds = 누르고 있기 대신 토글
+settings.controls.padRumble = 게임패드 진동
 settings.gameplay.language = 언어
 settings.gameplay.uiScale = 인터페이스 크기
 settings.gameplay.subtitles = 자막

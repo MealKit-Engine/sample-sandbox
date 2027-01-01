@@ -81,6 +81,7 @@ settings.controls.invertY = Invertir eje Y del ratón
 settings.controls.padSensitivity = Sensibilidad del mando
 settings.controls.padInvertY = Invertir eje Y del mando
 settings.controls.toggleHolds = Alternar en vez de mantener botones
+settings.controls.padRumble = Vibración del mando
 settings.gameplay.language = Idioma
 settings.gameplay.uiScale = Tamaño de interfaz
 settings.gameplay.subtitles = Subtítulos
