@@ -127,6 +127,7 @@ Jump power = 점프 힘
 Cooldown = 재사용 대기
 Ready again = 다음 사용
 Player slot (255: AI) = 플레이어 슬롯 (AI면 255)
+Pawn (Push) = 폰 (Push)
 Push: range (m), Impact: speed of approach (m/s), Countdown: seconds left, Car landing: seconds in the air, Break: number of pieces = 밀치기: 범위 (m), 충돌: 다가오던 속도 (m/s), 카운트다운: 남은 초, 차 착지: 떠 있던 초, 부서짐: 조각 수
 Player count = 플레이어 수
 AI random numbers = AI 난수
@@ -138,6 +139,7 @@ Module components (assets/game.compose) = 모듈 컴포넌트 (assets/game.compo
 
 # ---- view
 My row = 내 줄
+Development build (shows debug buttons, never in an exported game) = 개발 빌드 (디버그 버튼을 보인다, 내보낸 게임에는 없음)
 Player color = 플레이어 색
 Round trip to the host (ms) = 호스트와의 왕복 시간 (ms)
 Ping is shown (good) = 핑을 보인다 (좋음)

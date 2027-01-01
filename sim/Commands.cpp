@@ -27,7 +27,8 @@ void applyCommands(World& world, const mealkit::session::TickInputs& inputs) {
                 pushProps(world, pawn->position);
                 pushCars(world, pawn->position);
             }
-            world.events.push(makeEvent(EventKind::Push, c.player, pawn->position, world.tuning.pushRadius));
+            const Controller* controller = world.state.controllers.get(world.state.slots[c.player].controller);
+            world.events.push(makeEvent(EventKind::Push, c.player, pawn->position, world.tuning.pushRadius, controller->pawn));
         }
     });
 }

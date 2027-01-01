@@ -158,7 +158,8 @@ board hud 1920 1080
     end
   end
   frame shockwave
-    pos 1628 32
+    visible devBuild
+    pos 1628 104
     size 260 64
     constraints right top
     style hudButton
@@ -170,7 +171,7 @@ board hud 1920 1080
     end
   end
   frame settingsButton
-    pos 1628 108
+    pos 1628 32
     size 260 56
     constraints right top
     style hudButton

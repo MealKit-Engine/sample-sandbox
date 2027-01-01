@@ -186,7 +186,7 @@ void push(World& world, Id<Pawn> pawnId, const Pawn& p, u8 player) {
         pushCars(world, p.position, p.car);
         ai::emit(world.state.noises, p.position, t.pushNoise, selfId, world.state.tick); // AI hears it
         knockRagdolls(world, p.position);
-        world.events.push(makeEvent(EventKind::Push, player, p.position, t.pushRadius));
+        world.events.push(makeEvent(EventKind::Push, player, p.position, t.pushRadius, pawnId));
     }
 }
 
