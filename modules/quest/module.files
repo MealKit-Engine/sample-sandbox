@@ -1,5 +1,5 @@
 # MealKit module files (sha256  path). tools\module.ps1 update replaces a file only while its hash matches.
-source git https://github.com/KingProtea99/module-quest v0.2.2 c13a990090447affa2ae4ee20eadd59edd3f3195
+source git https://github.com/MealKit-Engine/module-quest v0.2.2 c13a990090447affa2ae4ee20eadd59edd3f3195
 f1a91f0798061ef523fc7d0aedfdf31cd81e6784a3db1f3a9bf250e2caaa5b30  assets/strings/de.txt
 4a5edf48fe48470535da74ce9ea9f5d9617cb03b4bde016a31d96b3d20ba36ed  assets/strings/en.txt
 eaf3fdca41d79dd6684ac15332aeee6bacbd684287e1e4eb99614d152be45a26  assets/strings/es.txt

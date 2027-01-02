@@ -1,5 +1,5 @@
 # MealKit module files (sha256  path). tools\module.ps1 update replaces a file only while its hash matches.
-source registry matchflow 0.3.2 5fefff8e98c5bc78a8c2d84388a02d805fe9da68 https://github.com/KingProtea99/module-matchflow v0.3.2
+source registry matchflow 0.3.2 5fefff8e98c5bc78a8c2d84388a02d805fe9da68 https://github.com/MealKit-Engine/module-matchflow v0.3.2
 8c6462c3fa5881c83a67436f418f5e3b9a0c3eaec0ef8b15501aacb487b55a98  docs/images/demo.png
 9511d3dc88e0048001f393d561d75ac7fe912e84a5f2e137b4e1156d9edde4bb  docs/index.md
 c0ca6867ceccc1fd1c76bdaab412bc69172f7e5136b63eaf7580b8563c6543b3  editor/Demo.cpp

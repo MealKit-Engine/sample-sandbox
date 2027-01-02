@@ -1,5 +1,5 @@
 # MealKit module files (sha256  path). tools\module.ps1 update replaces a file only while its hash matches.
-source registry camrig 0.4.0 c0f2dc94ba080e2a1fc5e4a40697ced6497c4408 https://github.com/KingProtea99/module-camrig v0.4.0
+source registry camrig 0.4.0 c0f2dc94ba080e2a1fc5e4a40697ced6497c4408 https://github.com/MealKit-Engine/module-camrig v0.4.0
 2895078b333a503b7b998d9f74ac313f7893d73128f06d657453074528cdd52e  docs/images/demo.png
 fc8e74296ab1df7f7092edbf63464aded8fce44603ec3ad9e25a94a2ec5a1254  docs/index.md
 14557c241e078d2a70b37752dc2b75a053314546f553ac738fec9354d7d3459c  editor/Demo.cpp

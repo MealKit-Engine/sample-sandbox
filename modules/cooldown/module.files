@@ -1,5 +1,5 @@
 # MealKit module files (sha256  path). tools\module.ps1 update replaces a file only while its hash matches.
-source registry cooldown 0.3.0 08b7c94f58f340decf0d4298d7f4a43a3052e444 https://github.com/KingProtea99/module-cooldown v0.3.0
+source registry cooldown 0.3.0 08b7c94f58f340decf0d4298d7f4a43a3052e444 https://github.com/MealKit-Engine/module-cooldown v0.3.0
 001d7911aa7f1d5b0707ba778ca97bc74f45ce3e46f6c0ba787769af3f701749  assets/ui/cooldown_bar.ui
 caa19691341ce3ebd5cca00cc22b7aba24e51023f6eef4e54445f44c80bbbf11  docs/images/demo.png
 928b1304ef06dea2df1f08d69d558ed27e98015f717631ca08df66d0ccfab5ed  docs/index.md
