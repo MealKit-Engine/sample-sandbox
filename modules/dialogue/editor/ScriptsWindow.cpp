@@ -1,4 +1,4 @@
-// Vendored copy of module-dialogue 0.7.4; change it in that repo (tools\module.ps1 update), not here.
+// Vendored copy of module-dialogue 0.8.2; change it in that repo (tools\module.ps1 update), not here.
 // The Scripts window: plays the conversations in the project's assets/dialogue/*.dialogue as they are written, and names their mistakes.
 #include "dialogue/editor/Player.h"
 
