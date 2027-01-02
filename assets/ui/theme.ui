@@ -16,3 +16,8 @@ color button #2A3242E6
 color buttonHover #3A4560F0
 color buttonPressed #1A2030F0
 number radius 12
+
+# On a phone "<action:name>" in a text shows the word on that on-screen button (touch.ui)
+prompt touch.A touch.jump
+prompt touch.X touch.push
+prompt touch.Y touch.use
