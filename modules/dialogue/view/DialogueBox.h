@@ -1,4 +1,4 @@
-// Vendored copy of module-dialogue 0.7.4; change it in that repo (tools\module.ps1 update), not here.
+// Vendored copy of module-dialogue 0.8.2; change it in that repo (tools\module.ps1 update), not here.
 #pragma once
 
 #include "dialogue/sim/DialogueSystem.h"

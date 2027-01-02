@@ -1,4 +1,4 @@
-// Vendored copy of module-dialogue 0.7.4; change it in that repo (tools\module.ps1 update), not here.
+// Vendored copy of module-dialogue 0.8.2; change it in that repo (tools\module.ps1 update), not here.
 // Registers dialogue for module composition (docs/index.md "Designer surface"): a match system, one conversation at a time
 #include "dialogue/sim/DialogueSystem.h"
 
