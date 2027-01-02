@@ -314,11 +314,14 @@ void GameSession::update(game::GameContext& ctx, f64 dt) {
     }
     // Network display for players (turned off in player settings): per-player ping, and who it is when stalled waiting for input
     const bool showNet = ctx.settings.values().gameplay.showNetwork && !session.isOffline();
+    u32 hostPlayer = 0; // not always the first: another player takes over when the host leaves
+    for (const session::LobbyMember& member : session.lobbyMembers())
+        if (member.host) hostPlayer = member.player;
     for (u32 i = 0; i < m_hudVm.playersCount; ++i) {
         PlayerRowVm& row = m_hudVm.players[i];
         row.ping = session.pingMs(i);
-        row.pingBad = showNet && i != 0 && row.ping >= look.badPingMs;
-        row.pingGood = showNet && i != 0 && !row.pingBad;
+        row.pingBad = showNet && i != hostPlayer && row.ping >= look.badPingMs;
+        row.pingGood = showNet && i != hostPlayer && !row.pingBad;
     }
     m_hudVm.waiting.clear();
     if (const u32 mask = showNet ? session.waitingFor() : 0u) {
