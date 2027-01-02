@@ -1,6 +1,7 @@
 #pragma once
 
 #include "app/ProjectSettings.h"
+#include "sim/Loadout.h"
 #include "sim/World.h"
 
 #include "mealkit/game/Headless.h"
@@ -14,6 +15,7 @@ struct Headless {
     using World = sandbox::World;
     using TuningType = Tuning;
     using ProjectSettingsType = ProjectSettings;
+    using LoadoutType = Loadout; // balance runs list each player's choice and its win rate
 
     // Match start: box count from the scene's box spawn areas (or matchData if not 0). Boxes don't grow mid-match, so Pool capacity = box count
     static void startWorld(World& world, const mealkit::game::MatchInfo& match, const Tuning& tuning,

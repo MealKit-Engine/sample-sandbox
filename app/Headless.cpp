@@ -100,6 +100,10 @@ bool Headless::gymDone(const World& world) { return matchFlow(world.state).phase
 void Headless::round(const World& world, game::RoundInfo& out) {
     const matchflow::MatchFlow flow = matchFlow(world.state);
     out = {flow.round, flow.phase == MatchPhase::Playing, flow.roundWinner}; // kNoSide is game::kNoWinner
+    matchflow::MatchRules sides; // with teams the winner is a team: name its players, so each choice's wins are counted
+    if (const matchflow::Tuning* t = world.systems.matchSettings<matchflow::Tuning>("matchflow")) sides.teamCount = t->teamCount, sides.coop = t->coop;
+    for (u32 p = 0; p < world.state.playerCount; ++p)
+        if (matchflow::matchSide(sides, p) == flow.roundWinner) out.winners |= 1u << p;
 }
 
 void Headless::defaults(game::MatchOptions& options, const ProjectSettings& project) {
