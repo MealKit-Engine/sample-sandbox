@@ -1,4 +1,4 @@
-// Vendored copy of module-dialogue 0.8.2; change it in that repo (tools\module.ps1 update), not here.
+// Vendored copy of module-dialogue 0.8.3; change it in that repo (tools\module.ps1 update), not here.
 // The Story window: conversations, quests and the flow rows between them as one graph. The text files stay what the game reads: an edit here
 // changes only the lines it is about and is written at once (StoryText.h); undo writes the lines back. Flow rows are changed through the editor's
 // own table, so they wait there to be saved like any other edit of it.
@@ -1257,7 +1257,7 @@ private:
             ImGui::PopID();
             if (go) m_view.select(e.from.node, e.from.row), m_view.show(e.from.node);
         }
-        if (!any) ImGui::TextDisabled("  nothing here. The game's code may start it");
+        if (!any) ImGui::TextDisabled("  nothing here. Perhaps the game's code");
         ImGui::Spacing();
         if (first && mkkit::actionButton(icon::kPlay, "Play")) play(first);
     }
