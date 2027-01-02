@@ -4,6 +4,7 @@
 #include "view/ViewTuning.h"
 
 #include "mealkit/asset/AnimStates.h"
+#include "mealkit/asset/Deform.h"
 #include "mealkit/render/ModelDraw.h" // asset::ModelCache + its drawing
 #include "mealkit/render/DrawList.h"
 #include "mealkit/render/Renderer.h"
@@ -13,6 +14,9 @@
 
 // Scene drawing. Simulation state is only read.
 namespace sandbox {
+
+// Keys of WorldView::deforms: the scene's objects by id, Pawns from here on
+inline constexpr mealkit::u64 kPawnDeform = 1ull << 32;
 
 // State that exists only in the view (kept between frames)
 struct WorldView {
@@ -38,6 +42,7 @@ struct WorldView {
     };
     std::vector<Anim> anims;
     mealkit::asset::AnimStates animStates; // loaded by GameSession, reloaded when the file changes
+    mealkit::asset::DeformStates deforms;  // faces, hair, trails and effects (scene objects by id, Pawns by kPawnDeform | slot)
     mealkit::f64 animTime = -1.0;          // view time of the last animation update (negative = none yet)
     struct AnimEvent {
         std::string row; // feedback table row
