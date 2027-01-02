@@ -1,4 +1,4 @@
-// Vendored copy of module-screens 0.5.2; change it in that repo (tools\module.ps1 update), not here.
+// Vendored copy of module-screens 0.6.0; change it in that repo (tools\module.ps1 update), not here.
 #pragma once
 
 #include "mealkit/core/Reflect.h"
@@ -18,7 +18,7 @@ MEALKIT_VIEWMODEL(TitleVm) {
 
 MEALKIT_VIEWMODEL(MenuVm) {
     MEALKIT_FIELD(std::string, playerName, {}, "My name (text input, shown in the lobby)");
-    MEALKIT_FIELD(bool, onlineAvailable, false, "An online (Steam) room can be made");
+    MEALKIT_FIELD(bool, onlineAvailable, false, "An online room can be made (Epic, Steam)");
     MEALKIT_FIELD(std::string, error, {}, "Why the last action failed");
 };
 
@@ -31,7 +31,8 @@ MEALKIT_STRUCT(RoomRowVm) {
 };
 
 MEALKIT_VIEWMODEL(JoinVm) {
-    MEALKIT_FIELD(std::string, address, {}, "Address (text input)");
+    MEALKIT_FIELD(std::string, address, {}, "Address or room code (text input)");
+    MEALKIT_FIELD(bool, codes, false, "Room codes work here (a relay or Epic), not only addresses");
     MEALKIT_LIST(RoomRowVm, rooms, 12, "Rooms on the same network");
     MEALKIT_FIELD(bool, noRooms, true, "No rooms found");
     MEALKIT_FIELD(std::string, error, {}, "Why the last action failed");
@@ -49,11 +50,14 @@ MEALKIT_STRUCT(LobbyRowVm) {
 };
 
 MEALKIT_VIEWMODEL(LobbyVm) {
-    MEALKIT_FIELD(std::string, title, {}, "Room name (solo / address / Steam)");
+    MEALKIT_FIELD(std::string, title, {}, "Room name (solo / address / online)");
     MEALKIT_FIELD(bool, connecting, false, "Still connecting");
     MEALKIT_FIELD(bool, isHost, false, "I'm the host");
     MEALKIT_FIELD(bool, offline, false, "Solo");
-    MEALKIT_FIELD(bool, online, false, "Steam lobby (invite friends)");
+    MEALKIT_FIELD(bool, online, false, "Online room (Epic, Steam)");
+    MEALKIT_FIELD(bool, canInvite, false, "The platform has a window to invite friends");
+    MEALKIT_FIELD(std::string, roomCode, {}, "What others type to join (\"123 456\", empty = this room has no code)");
+    MEALKIT_FIELD(bool, codeCopied, false, "The code was just copied");
     MEALKIT_FIELD(bool, ready, false, "My ready (toggle)");
     MEALKIT_FIELD(bool, hasChoice, false, "There is something to pick in the lobby (FlowGame::choices)");
     MEALKIT_FIELD(mealkit::u32, choice, 0, "What I picked (select, FlowGame::choices index)");

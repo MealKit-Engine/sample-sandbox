@@ -1,6 +1,6 @@
 # MealKit UI (hand-written): lobby before a match (solo, hosted room, joined room, Steam lobby). View model: LobbyVm
 # (modules/screens/app/Screens.h). Inputs: ready (toggle), choice (select, shown when hasChoice), localPlayers (select, shown when hasLocalPlayers), chatDraft (text input, chat.send).
-# Actions: lobby.start (host), players.open (block, report, remove), lobby.leave, lobby.invite (Steam), chat.send. Text: modules/screens/strings (a project line with the same key wins).
+# Actions: lobby.start (host), players.open (block, report, remove), lobby.leave, lobby.invite (Steam), lobby.copyCode, chat.send. Text: modules/screens/strings (a project line with the same key wins).
 @format ui 1
 board lobby 1920 1080
   navigation
@@ -26,6 +26,48 @@ board lobby 1920 1080
         content {title}
         fontSize 40
         color $text
+      end
+      frame code
+        size fill hug
+        layout row
+        align center
+        gap 16
+        visible roomCode
+        text codeLabel
+          key lobby.code
+          fontSize 22
+          color $textDim
+        end
+        text codeValue
+          content {roomCode}
+          fontSize 36
+          color $accent
+        end
+        frame copy
+          size 160 48
+          layout row
+          justify center
+          align center
+          fill $button
+          stroke 1 $panelStroke
+          radius 10
+          button lobby.copyCode
+          on hover fill $buttonHover
+          on pressed fill $buttonPressed
+          text label
+            key lobby.copyCode
+            visible !codeCopied
+            fontSize 22
+            color $text
+          end
+          text done
+            live
+            key lobby.codeCopied
+            visible codeCopied
+            fontSize 22
+            color #7CE38B
+          end
+        end
       end
       text playersLabel
         key lobby.players
@@ -294,7 +336,7 @@ board lobby 1920 1080
           fill $button
           stroke 1 $panelStroke
           radius $radius
-          visible online
+          visible canInvite
           button lobby.invite
           on hover fill $buttonHover
           text label
