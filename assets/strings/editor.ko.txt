@@ -188,6 +188,7 @@ Flash when pushed: fades out in (s) = 밀쳐졌을 때 번쩍임이 사라지는
 Character model (skinned, empty: a box) = 캐릭터 모델 (스킨, 비면 상자)
 Body center to the feet (m) = 몸 중심에서 발까지 (m)
 Animation state set (assets/animation/<set>.anim) = 애니메이션 상태 세트 (assets/animation/<set>.anim)
+Player color on the model (0: the model's own colors, 1: full, -1: full only on a model without textures) = 플레이어 색을 모델에 입히는 정도 (0이면 모델 원래 색, 1이면 전부, -1이면 텍스처 없는 모델에만 전부)
 Spreads for (s) = 퍼지는 시간 (초)
 Pieces of the ring = 고리 조각 수
 Thickness at the start (m) = 처음 두께 (m)

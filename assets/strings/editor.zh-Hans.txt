@@ -182,6 +182,7 @@ Flash when pushed: fades out in (s) = 被推时闪光：淡出时间（秒）
 Character model (skinned, empty: a box) = 角色模型（蒙皮，空：盒体）
 Body center to the feet (m) = 身体中心到脚底（米）
 Animation state set (assets/animation/<set>.anim) = 动画状态集（assets/animation/<set>.anim）
+Player color on the model (0: the model's own colors, 1: full, -1: full only on a model without textures) = 模型上的玩家颜色（0：模型本来的颜色，1：完全，-1：仅对没有纹理的模型完全使用）
 Spreads for (s) = 扩散时间（秒）
 Pieces of the ring = 圆环分段数
 Thickness at the start (m) = 起始厚度（米）

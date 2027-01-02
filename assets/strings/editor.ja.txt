@@ -182,6 +182,7 @@ Flash when pushed: fades out in (s) = 押されたときの点滅: 消えるま�
 Character model (skinned, empty: a box) = キャラクターモデル(スキン付き、空: 箱)
 Body center to the feet (m) = ボディ中心から足元まで (m)
 Animation state set (assets/animation/<set>.anim) = アニメーションステートセット(assets/animation/<set>.anim)
+Player color on the model (0: the model's own colors, 1: full, -1: full only on a model without textures) = モデルに付けるプレイヤーの色（0: モデル本来の色、1: すべて、-1: テクスチャのないモデルだけにすべて）
 Spreads for (s) = 広がる時間(秒)
 Pieces of the ring = リングの分割数
 Thickness at the start (m) = 開始時の太さ (m)
