@@ -105,6 +105,7 @@ void GameSession::start(game::GameContext& ctx, const scene::Scene& scene, const
     m_water.load(m_scene);
     m_view.anims.clear();
     m_view.animTime = -1.0;
+    m_view.deforms.clear();
     m_view.animStates.load(); // assets/animation/<set>.anim (character animation states)
     m_hudVm = {};
     // Music (assets/sounds.events "music arena"): bass alone until the round starts, the tension parameter brings in drums and arpeggio
@@ -348,7 +349,8 @@ void GameSession::buildFrame(game::GameContext& ctx, f64 now, render::FrameParam
         applyEnvironment(m_scene.environment, ctx.models, frame);
         applyProbes(m_sceneDraw.undrawn(), ctx.models, m_probes, frame);
         applyLights(m_sceneDraw.undrawn(), m_view, m_viewTime, m_lights, frame);
-        m_sceneDraw.draw(ctx.models, frame, m_viewTime, out);
+        m_view.deforms.begin(m_viewTime, asset::windVelocity(frame.windDirection, frame.windStrength));
+        m_sceneDraw.draw(ctx.models, frame, m_viewTime, out, {.deforms = &m_view.deforms});
         return;
     }
     // When hitstop starts, hold the image of that moment, and return to the current state when it ends
@@ -390,7 +392,8 @@ void GameSession::buildFrame(game::GameContext& ctx, f64 now, render::FrameParam
     m_movedSolids.clear();
     for (const World::LinkedSolid& l : sim().world().linkedSolids)
         m_movedSolids.push_back({l.entity, sim().world().physics.position(l.body), sim().world().physics.rotation(l.body)});
-    m_sceneDraw.draw(ctx.models, frame, m_viewTime, out, {.ownedByGame = false, .moved = &m_movedSolids});
+    m_view.deforms.begin(m_viewTime, asset::windVelocity(frame.windDirection, frame.windStrength));
+    m_sceneDraw.draw(ctx.models, frame, m_viewTime, out, {.ownedByGame = false, .moved = &m_movedSolids, .deforms = &m_view.deforms});
     drawPlatforms(m_scene, sim().world(), previous, current, alpha, ctx.models, m_view, out);
     drawBreakables(sim().world(), previous, current, alpha, ctx.models, m_view, out);
     m_view.animEvents.clear();

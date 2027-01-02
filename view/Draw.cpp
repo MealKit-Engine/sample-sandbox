@@ -58,16 +58,27 @@ void onWorldEvent(const GameEvent& e, const WorldState& state, f64 viewTime, Wor
     }
 }
 
-// One skinned character: the state table's current pose (with its crossfade) into a palette
-// and last frame's palette (kept in lastPalette) for the velocity pass of TAA and motion blur
-void drawFigure(const asset::Model& figure, const asset::AnimStates& states, const asset::AnimInstance& anim,
-                const render::InstanceData& instance, render::DrawList& out, std::vector<asset::BoneMatrix>& lastPalette) {
+// How much of a character's color goes on its model (PawnLook::tint): textures are made in their own colors, so by itself only on a model without any
+static u32 modelColor(const asset::Model& model, const PawnLook& look, Color color) {
+    const f32 tint = look.tint < 0.0f ? (model.textures > 0 ? 0.0f : 1.0f) : std::min(look.tint, 1.0f);
+    const auto channel = [&](u32 shift) { return static_cast<u32>(255.5f - (255.0f - static_cast<f32>((color.value >> shift) & 0xFFu)) * tint) << shift; };
+    return channel(0) | channel(8) | channel(16) | (color.value & 0xFF000000u);
+}
+
+// One skinned character: the state table's current pose (with its crossfade) into a palette, and last frame's palette (kept in lastPalette) for the
+// velocity pass of TAA and motion blur. It blinks, its hair and clothes swing, and the trails and effects of its import settings play (asset/Attached.h)
+static void drawFigure(const asset::Model& figure, const asset::AnimStates& states, const asset::AnimInstance& anim, const render::InstanceData& instance,
+                       asset::DeformStates& deforms, u32 slot, render::DrawList& out, std::vector<asset::BoneMatrix>& lastPalette) {
     thread_local std::vector<asset::JointPose> pose;
     thread_local std::vector<asset::BoneMatrix> palette;
+    thread_local std::vector<f32> weights;
     asset::animPose(states, figure.skeleton, figure.clips, anim, pose);
     asset::skinPalette(figure.skeleton, pose, palette);
+    asset::animMorphs(states, figure.morphs, figure.clips, anim, weights);
+    asset::setMorph(figure.morphs, weights, "blink", asset::blinkWeight(deforms.seconds(), slot));
     const bool hasLast = lastPalette.size() == palette.size();
-    out.addSkinned(figure.lods[0], instance, palette.data(), static_cast<u32>(palette.size()), hasLast ? lastPalette.data() : nullptr);
+    render::addDeformed(out, figure, instance, palette, &weights, deforms.at(kPawnDeform | slot), deforms.seconds(), deforms.wind(), hasLast ? &lastPalette : nullptr,
+                        instance.position.y, &anim);
     lastPalette = palette;
 }
 
@@ -210,7 +221,10 @@ void drawWorld(const WorldState& previous, const WorldState& current, f32 alpha,
                               nlerp(ra.partRotations[i], rb.partRotations[i], alpha), sim::ragdollPartSize(i, rb.height), flags});
         } else if (figure) { // skinned character: the state table picks clips from movement parameters (assets/animation/<set>.anim)
             WorldView::Anim& anim = view.anims[id.slot];
-            if (!before) anim.instance = {};
+            if (!before) { // a new Pawn in this slot: its hair and trails don't come from where the last one was
+                anim.instance = {};
+                view.deforms.at(kPawnDeform | id.slot) = {};
+            }
             anim.params.set("speed", car ? 0.0f : std::sqrt(b.velocity.x * b.velocity.x + b.velocity.z * b.velocity.z));
             anim.params.set("grounded", car || b.mover.grounded != 0);
             const size_t firstEvent = events.size();
@@ -218,9 +232,9 @@ void drawWorld(const WorldState& previous, const WorldState& current, f32 alpha,
             for (size_t i = firstEvent; i < events.size(); ++i) view.animEvents.push_back({std::move(events[i]), pos});
             if (view.figurePalettes.size() <= id.slot) view.figurePalettes.resize(id.slot + 1);
             if (!before) view.figurePalettes[id.slot].clear(); // a new Pawn has no last palette
-            render::InstanceData body{pos - rotate(car ? facing : Quat{}, Vec3{0, pl.footOffset, 0}), color.value, facing, {1, 1, 1}, flags};
+            render::InstanceData body{pos - rotate(car ? facing : Quat{}, Vec3{0, pl.footOffset, 0}), modelColor(*figure, pl, color), facing, {1, 1, 1}, flags};
             trackMotion(body, view.pawnPoses, id.slot, id.generation);
-            drawFigure(*figure, view.animStates, anim.instance, body, out, view.figurePalettes[id.slot]);
+            drawFigure(*figure, view.animStates, anim.instance, body, view.deforms, id.slot, out, view.figurePalettes[id.slot]);
         } else {
             render::InstanceData body{pos, color.value, facing, pl.bodySize, flags};
             trackMotion(body, view.pawnPoses, id.slot, id.generation);

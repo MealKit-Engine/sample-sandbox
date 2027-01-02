@@ -70,6 +70,7 @@ MEALKIT_STRUCT(PawnLook) {
     MEALKIT_FIELD(std::string, model, "models/characters/rig_figure.glb", "Character model (skinned, empty: a box)");
     MEALKIT_FIELD(f32, footOffset, 0.9f, "Body center to the feet (m)");
     MEALKIT_FIELD(std::string, animSet, "pawn", "Animation state set (assets/animation/<set>.anim)");
+    MEALKIT_FIELD(f32, tint, -1.0f, "Player color on the model (0: the model's own colors, 1: full, -1: full only on a model without textures)|range=-1..1");
 };
 
 MEALKIT_STRUCT(ShockwaveLook) {

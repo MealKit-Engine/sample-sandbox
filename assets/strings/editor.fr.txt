@@ -180,6 +180,7 @@ Flash when pushed: fades out in (s) = Flash quand poussé : s'efface en (s)
 Character model (skinned, empty: a box) = Modèle de personnage (skinné, vide : une boîte)
 Body center to the feet (m) = Du centre du corps aux pieds (m)
 Animation state set (assets/animation/<set>.anim) = Jeu d'états d'animation (assets/animation/<set>.anim)
+Player color on the model (0: the model's own colors, 1: full, -1: full only on a model without textures) = Couleur du joueur sur le modèle (0 : couleurs du modèle, 1 : entière, -1 : entière seulement sur un modèle sans textures)
 Spreads for (s) = S'étend pendant (s)
 Pieces of the ring = Morceaux de l'anneau
 Thickness at the start (m) = Épaisseur au début (m)
