@@ -1,4 +1,4 @@
-// Vendored copy of module-dialogue 0.8.2; change it in that repo (tools\module.ps1 update), not here.
+// Vendored copy of module-dialogue 0.8.3; change it in that repo (tools\module.ps1 update), not here.
 // Says in the log when a conversation is open and nothing draws it (DialogueShown.h). In the game and the editor only: a headless run has no
 // view/ code, so nobody listens there.
 #include "dialogue/view/DialogueShown.h"

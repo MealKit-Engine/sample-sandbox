@@ -1,4 +1,4 @@
-// Vendored copy of module-dialogue 0.8.2; change it in that repo (tools\module.ps1 update), not here.
+// Vendored copy of module-dialogue 0.8.3; change it in that repo (tools\module.ps1 update), not here.
 #pragma once
 
 // The files behind the Story window: assets/dialogue/*.dialogue and assets/quest/*.quest as lines of text. The text is what is edited: an
