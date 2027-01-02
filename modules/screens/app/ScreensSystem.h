@@ -1,4 +1,4 @@
-// Vendored copy of module-screens 0.5.2; change it in that repo (tools\module.ps1 update), not here.
+// Vendored copy of module-screens 0.6.0; change it in that repo (tools\module.ps1 update), not here.
 #pragma once
 
 #include "screens/app/Flow.h"

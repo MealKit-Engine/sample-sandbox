@@ -1,4 +1,4 @@
-// Vendored copy of module-screens 0.5.2; change it in that repo (tools\module.ps1 update), not here.
+// Vendored copy of module-screens 0.6.0; change it in that repo (tools\module.ps1 update), not here.
 #pragma once
 
 #include "screens/app/Screens.h"
@@ -12,7 +12,7 @@
 #include <utility>
 #include <vector>
 
-// Screen flow (docs/index.md): title → menu → (solo / create room / join: LAN room or address / Steam) → lobby
+// Screen flow (docs/index.md): title → menu → (solo / create room / join: LAN room, address or room code / online) → lobby
 // (name/ready/choice/chat) → loading → match (chat, pause) → results → lobby. On disconnect, a notice → menu.
 // Which screen is decided by the session phase (ctx.match.phase()) and what the game reports (FlowGame::inMatch/results);
 // this class opens/closes screens and handles buttons. Only ctx.match (the engine's MatchService) opens and closes sessions,
@@ -119,6 +119,7 @@ private:
     bool m_chatFocusPending = false;
     mealkit::f64 m_resultsTime = 0.0;
     mealkit::f64 m_time = 0.0;
+    mealkit::f64 m_codeCopiedUntil = 0.0; // "Copied" on the lobby's copy button
     mealkit::f64 m_chatShownUntil = 0.0; // until when to show the HUD chat line mid-match (extended when new lines arrive)
     mealkit::u32 m_lastChatSerial = 0;
     mealkit::u32 m_choice = 0; // lobby choice (FlowSave::lobbyChoice when the game saves it)

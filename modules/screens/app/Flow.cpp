@@ -1,4 +1,4 @@
-// Vendored copy of module-screens 0.5.2; change it in that repo (tools\module.ps1 update), not here.
+// Vendored copy of module-screens 0.6.0; change it in that repo (tools\module.ps1 update), not here.
 #include "screens/app/Flow.h"
 
 #include "mealkit/core/Version.h"
@@ -84,6 +84,32 @@ const char* report([[maybe_unused]] game::GameContext& ctx, [[maybe_unused]] u32
     }
 #endif
     return "players.failed";
+}
+// Room codes, in engines whose match service has them for every kind of room (0.9.119)
+template <class Match>
+u64 roomCode(const Match& match) {
+    if constexpr (requires { match.roomCode(); }) return match.roomCode();
+    else return 0;
+}
+template <class Match>
+bool joinsByCode(const Match& match) {
+    if constexpr (requires { match.joinsByCode(); }) return match.joinsByCode();
+    else return false;
+}
+template <class Match>
+bool hasInviteWindow(const Match& match) {
+    if constexpr (requires { match.hasInviteWindow(); }) return match.hasInviteWindow();
+    else return match.usesOnline();
+}
+// A room that couldn't be opened or entered: the title and the text of the message, by string key. nullptr = something else ended
+template <class Match>
+const char* openFailureKey([[maybe_unused]] const Match& match, [[maybe_unused]] bool title) {
+    if constexpr (requires { match.openFailure(); }) {
+        using Failure = decltype(match.openFailure());
+        if (match.openFailure() == Failure::Host) return title ? "message.noHostTitle" : "message.noHost";
+        if (match.openFailure() == Failure::Join) return title ? "message.rejected" : "message.noRoom";
+    }
+    return nullptr;
 }
 // For the screen reader, when it is on
 template <class Context>
@@ -205,7 +231,8 @@ void Flow::update(game::GameContext& ctx, const FlowGame& game, FlowSave save, F
         break;
     case Screen::Message:
         m_message.text = endText(ctx);
-        m_message.title = ctx.strings.get(ctx.session.rejectInfo().reason != session::RejectReason::None ? "message.rejected" : "message.title");
+        if (const char* key = openFailureKey(ctx.match, true)) m_message.title = ctx.strings.get(key);
+        else m_message.title = ctx.strings.get(ctx.session.rejectInfo().reason != session::RejectReason::None ? "message.rejected" : "message.title");
         for (const ui::Action& a : ctx.ui.actions())
             if (a.name == "message.ok") {
                 ctx.match.leave();
@@ -219,6 +246,7 @@ void Flow::update(game::GameContext& ctx, const FlowGame& game, FlowSave save, F
 
 // Disconnect reason: for connection rejections, what differs (version, platform, game data), otherwise the session's reason
 std::string Flow::endText(game::GameContext& ctx) const {
+    if (const char* key = openFailureKey(ctx.match, false)) return ctx.strings.get(key);
     const session::RejectInfo& r = ctx.session.rejectInfo();
     switch (r.reason) {
     case session::RejectReason::Version:
@@ -289,6 +317,7 @@ void Flow::updateJoin(game::GameContext& ctx) {
                                           : ctx.strings.format("join.otherVersion", {{"version", rooms[i].version}});
     }
     m_join.noRooms = m_join.roomsCount == 0;
+    m_join.codes = joinsByCode(ctx.match);
     for (const ui::Action& a : ctx.ui.actions()) {
         if (a.name == "join.back") {
             m_menuScreen = Screen::Menu;
@@ -311,6 +340,10 @@ void Flow::updateLobby(game::GameContext& ctx, const FlowGame& game, FlowSave sa
     m_lobby.isHost = session.isHost() && !m_lobby.connecting;
     m_lobby.offline = session.isOffline();
     m_lobby.online = ctx.match.usesOnline();
+    m_lobby.canInvite = m_lobby.online && hasInviteWindow(ctx.match);
+    const std::string code = m_lobby.connecting || !roomCode(ctx.match) ? std::string() : std::to_string(roomCode(ctx.match));
+    m_lobby.roomCode = code.size() == 6 ? code.substr(0, 3) + " " + code.substr(3) : code; // easier to read out; join takes the space too
+    m_lobby.codeCopied = m_time < m_codeCopiedUntil;
     m_lobby.title = ctx.strings.get(m_lobby.offline ? "lobby.solo"
                                     : m_lobby.online ? "lobby.online"
                                     : m_lobby.isHost ? "lobby.hosting"
@@ -381,6 +414,10 @@ void Flow::updateLobby(game::GameContext& ctx, const FlowGame& game, FlowSave sa
             ctx.match.leave();
             m_menuScreen = Screen::Menu;
         } else if (a.name == "lobby.invite") ctx.match.inviteFriends();
+        else if (a.name == "lobby.copyCode" && !code.empty()) {
+            setClipboardText(code);
+            m_codeCopiedUntil = m_time + 2.0;
+        }
         else if (a.name == "chat.send") {
             session.sendChat(m_lobby.chatDraft);
             m_lobby.chatDraft.clear();

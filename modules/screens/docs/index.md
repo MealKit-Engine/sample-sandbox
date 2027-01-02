@@ -1,8 +1,8 @@
 # Screen flow
 
-The screens around a match: title → menu → solo, create a room, join (LAN rooms or an address) or a Steam room → lobby (names, ready, one lobby choice, chat) → loading → match (chat, pause) → results → back to the lobby. On a disconnect or a refused connection, a notice explains why and returns to the menu.
+The screens around a match: title → menu → solo, create a room, join (LAN rooms, an address or a room code) or an online room → lobby (names, ready, one lobby choice, chat) → loading → match (chat, pause) → results → back to the lobby. On a disconnect or a refused connection, a notice explains why and returns to the menu.
 
-- Version 0.5.0, engine 0.9, requires the engine modules `game`, `ui`, `loc` 0.2, `settings`, `input`, `session`
+- Version 0.6.0, engine 0.9, requires the engine modules `game`, `ui`, `loc` 0.2, `settings`, `input`, `session`
 - Code: `app/Flow.h` (`screens::Flow`), view models `app/Screens.h`, the chat line `view/Chat.h` (for your HUD view model)
 - Screens: `modules/screens/ui/{title,menu,join,lobby,players,loading,pause,results,message}.ui`, text `modules/screens/strings/<lang>.txt`
 
@@ -94,6 +94,10 @@ Needs engine 0.9.75 (`game::Moderation`); with an older one everything is shown 
 - For names your game draws itself (name tags, score lists), use `Flow::playerName(ctx, slot)`: the same name with bad words hidden.
 - A lobby or pause screen you copied has no Players button yet: give a button the action `players.open`.
 
+### Room codes
+
+With engine 0.9.119 or later, a room others can reach by code (the engine manual, "Multiplayer": Epic Online Services or a relay server) shows it in the lobby, with a **Copy** button. The others type it in the join screen's text field. A lobby or join screen you copied doesn't have these yet: show `{roomCode}` and give a button the action `lobby.copyCode`.
+
 ### Screen reader
 
 With the player setting "Read menus aloud", the screens say their title, the button the focus is on, errors and status lines, who joined or left the lobby, and chat lines of others.
@@ -108,6 +112,7 @@ Only the engine's `ctx.match` (`game::MatchService`) opens and closes sessions; 
 
 ## Version history
 
+- 0.6.0: the lobby shows the room code with a Copy button and the join screen says that it takes codes (relay rooms and Epic lobbies, engine 0.9.119); "Play online" instead of "Play with Steam friends"; the invite button only where the platform has an invite window; a room that can't be opened or entered says so in the player's language
 - 0.5.2: the game text in Japanese, Chinese (Simplified and Traditional), Spanish, French, German and Brazilian Portuguese (machine translated)
 - 0.5.0: the players screen (block, report, remove), bad words hidden in chat and names, spoken labels for the screen reader
 - 0.4.0: the lobby lets the player choose how many play on this PC (`FlowGame::localPlayers`)

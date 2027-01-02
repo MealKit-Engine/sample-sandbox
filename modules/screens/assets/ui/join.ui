@@ -1,5 +1,5 @@
 # MealKit UI (hand-written): join a room. View model: JoinVm (modules/screens/app/Screens.h). The LAN room list fills while
-# this screen is open (MatchService::setBrowsing). Actions: join.room (list item), join.address, join.back. Text: modules/screens/strings (a project line with the same key wins).
+# this screen is open (MatchService::setBrowsing). Actions: join.room (list item), join.address (an address or a room code), join.back. Text: modules/screens/strings (a project line with the same key wins).
 @format ui 1
 board join 1920 1080
   navigation
@@ -82,6 +82,13 @@ board join 1920 1080
     end
     text addressLabel
       key join.address
+      visible !codes
+      fontSize 22
+      color $textDim
+    end
+    text codeLabel
+      key join.code
+      visible codes
       fontSize 22
       color $textDim
     end
