@@ -1,5 +1,5 @@
 # MealKit module files (sha256  path). tools\module.ps1 update replaces a file only while its hash matches.
-source registry health 0.5.0 89b5e5adb45f4689e2bb06cf55612c34604a9230 https://github.com/KingProtea99/module-health v0.5.0
+source registry health 0.5.0 89b5e5adb45f4689e2bb06cf55612c34604a9230 https://github.com/MealKit-Engine/module-health v0.5.0
 cee5540f5185701fc918f02d5dfb502e49f0f124bc71587debf025287398a088  assets/ui/damage_number.ui
 0a2c13278639c6f707aaee2794ef8cb3949976720777ce8d8899a71f326cc5a7  assets/ui/health_bar.ui
 6a40ea495c9eab89573a69c805b26ae06c141dbcf57a38dffa5134e40ce02b1d  docs/images/demo.png

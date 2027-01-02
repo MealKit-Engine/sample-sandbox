@@ -1,5 +1,5 @@
 # MealKit module files (sha256  path). tools\module.ps1 update replaces a file only while its hash matches.
-source registry effects 0.3.0 e9de0133afc2540c8808d5bd9ca08ff3943cb868 https://github.com/KingProtea99/module-effects v0.3.0
+source registry effects 0.3.0 e9de0133afc2540c8808d5bd9ca08ff3943cb868 https://github.com/MealKit-Engine/module-effects v0.3.0
 065507690ba16ecb67dbf89c03d40d51cfb9e88d1d0fe9df659a721c921b82c4  docs/images/demo.png
 a3998a5b2390b37d506f2d1c911ae663b3109a5a53432d2c93530d7e110c1907  docs/index.md
 1a2bd570611cebc72e389593440f71b5b4d456345b9eb9db1b14b6d3671f7969  editor/Demo.cpp
