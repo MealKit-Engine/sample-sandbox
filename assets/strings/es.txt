@@ -15,7 +15,7 @@ hud.players = Jugadores
 hud.you = tú
 hud.youTag = tú
 hud.falls = caídas {falls}
-hud.push = Empujón listo (clic izq.)
+hud.push = Empujón listo (<action:push>)
 hud.shockwave = Onda de choque (F8)
 hud.respawn = Reapareciendo...
 hud.carSpeed = {carSpeed} km/h
@@ -44,7 +44,7 @@ dialogue.brave = ¡Valiente! Pues suerte.
 dialogue.work = Alguien debería mirar la arena desde arriba. ¡Sube en el elevador de la pared norte!
 dialogue.thanks = ¡Qué vista! Aquí tienen algo para todos.
 
-hud.settings = Ajustes (F10)
+hud.settings = Ajustes (<action:menu.settings>)
 settings.title = Ajustes
 settings.tab.display = Pantalla
 settings.tab.audio = Audio

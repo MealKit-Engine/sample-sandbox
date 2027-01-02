@@ -15,7 +15,7 @@ hud.players = プレイヤー
 hud.you = あなた
 hud.youTag = あなた
 hud.falls = 落下 {falls}
-hud.push = 押し出し可能(左クリック)
+hud.push = 押し出し可能(<action:push>)
 hud.shockwave = 衝撃波 (F8)
 hud.respawn = リスポーン中...
 hud.carSpeed = {carSpeed} km/h
@@ -44,7 +44,7 @@ dialogue.brave = 勇敢だね！じゃあ頑張って。
 dialogue.work = 誰かアリーナを上から見ておいで。北の壁のリフトに乗るんだ！
 dialogue.thanks = いい眺めだろう！みんなにご褒美だ。
 
-hud.settings = 設定 (F10)
+hud.settings = 設定 (<action:menu.settings>)
 settings.title = 設定
 settings.tab.display = 画面
 settings.tab.audio = オーディオ

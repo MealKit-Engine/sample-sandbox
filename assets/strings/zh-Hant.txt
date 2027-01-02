@@ -15,7 +15,7 @@ hud.players = 玩家
 hud.you = 你
 hud.youTag = 你
 hud.falls = 墜落 {falls}
-hud.push = 推擠就緒（左鍵）
+hud.push = 推擠就緒（<action:push>）
 hud.shockwave = 衝擊波（F8）
 hud.respawn = 重生中...
 hud.carSpeed = {carSpeed} km/h
@@ -44,7 +44,7 @@ dialogue.brave = 真勇敢！那祝你好運。
 dialogue.work = 該有人從上面看看競技場。搭北牆的升降台吧！
 dialogue.thanks = 好棒的風景！這是給大家的一點心意。
 
-hud.settings = 設定（F10）
+hud.settings = 設定（<action:menu.settings>）
 settings.title = 設定
 settings.tab.display = 顯示
 settings.tab.audio = 音訊
